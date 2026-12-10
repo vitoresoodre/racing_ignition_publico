@@ -1,0 +1,175 @@
+<title>Relatar um problema</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: o trecho "Problemas na corrida" da página do lobby. Em cima, o botão de relatar com os prazos; embaixo, "Meus relatos" em cartões curtos com etapas e o vídeo fechado; o relato novo abre numa folha à parte, passo a passo. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button, input, textarea, select { font-family: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 9px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+.celular { max-width: 400px; min-height: 640px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { padding: 16px 14px 24px; display: grid; gap: 12px; }
+.contexto { font-size: 11.5px; color: var(--creme-3); border: 1px dashed var(--linha); border-radius: 10px; padding: 8px 10px; }
+h2 { margin: 0; font: italic 900 20px var(--fonte); }
+
+/* chamada para relatar */
+.relatar { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; padding: 12px; border: 1px solid color-mix(in srgb, var(--laranja) 55%, var(--linha)); border-radius: 14px; background: radial-gradient(120% 140% at 0% 100%, rgb(238 138 44 / .16), transparent 60%), var(--breu-2); }
+.relatar .ic { width: 40px; height: 40px; border-radius: 11px; background: var(--laranja); color: var(--breu); display: grid; place-items: center; font-size: 19px; }
+.relatar b { font: italic 800 15px var(--fonte); display: block; }
+.relatar small { font-size: 11.5px; color: var(--creme-2); }
+.prazos { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.prazo { white-space: nowrap; font: 700 10.5px var(--fonte); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--linha); color: var(--creme-2); background: var(--breu); }
+.prazo b { color: var(--creme); font: inherit; }
+.prazo.fim { color: var(--creme-3); text-decoration: line-through; }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 10px; padding: 10px 12px; font: italic 800 13px var(--fonte); cursor: pointer; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+.bt.largo { grid-column: 1 / -1; width: 100%; }
+.bt:disabled { opacity: .45; cursor: not-allowed; }
+
+/* meus relatos */
+.rot { font: 800 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.rot::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+.relato { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); overflow: hidden; box-shadow: inset 4px 0 0 var(--c); }
+.relato .topo { padding: 10px 12px 8px 16px; display: grid; gap: 4px; }
+.linha1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tipo { font: 800 9.5px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.status { font: 800 10.5px var(--fonte); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, var(--breu)); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); white-space: nowrap; }
+.relato b.tit { font: 700 14px var(--fonte); }
+.relato .meta { font-size: 11.5px; color: var(--creme-3); }
+.relato .txt { font-size: 12.5px; color: var(--creme-2); font-style: italic; }
+/* etapas */
+.etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 12px 10px 16px; }
+.etapa { display: grid; gap: 4px; font: 700 10px var(--fonte); color: var(--creme-3); }
+.etapa i { height: 4px; border-radius: 4px; background: var(--breu-3); }
+.etapa.feita { color: var(--creme-2); } .etapa.feita i { background: var(--c); }
+.etapa.agora { color: var(--creme); } .etapa.agora i { background: linear-gradient(90deg, var(--c) 50%, var(--breu-3) 50%); }
+.acoes { display: flex; gap: 6px; padding: 8px 12px 10px 16px; border-top: 1px dashed var(--linha); flex-wrap: wrap; }
+.mini { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 8px; padding: 6px 10px; font: 700 11.5px var(--fonte); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.miniatura { width: 46px; height: 28px; border-radius: 5px; background: linear-gradient(160deg, #3a5576, #141c27); display: grid; place-items: center; font-size: 11px; }
+.decisao { padding: 8px 12px 10px 16px; font-size: 12.5px; border-top: 1px dashed var(--linha); display: grid; gap: 4px; }
+.decisao b { color: var(--creme); }
+.votos { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--creme-3); }
+.votos i { width: 14px; height: 14px; border-radius: 4px; background: var(--breu-3); border: 1px solid var(--linha); }
+.votos i.sim { background: var(--verde); border-color: var(--verde); }
+.votos i.nao { background: var(--creme-3); border-color: var(--creme-3); }
+.vazio { font-size: 12px; color: var(--creme-3); text-align: center; padding: 8px; }
+
+/* player aberto */
+.player { margin: 0 12px 10px 16px; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #3a5576, #0b0f16); display: grid; place-items: center; position: relative; }
+.player span { width: 48px; height: 48px; border-radius: 50%; background: rgb(246 238 227 / .2); display: grid; place-items: center; font-size: 18px; }
+.player button { position: absolute; top: 6px; right: 6px; }
+
+/* folha de relatar */
+.fundo { position: absolute; inset: 0; background: rgb(0 0 0 / .6); display: grid; align-items: end; z-index: 10; }
+.folha { background: var(--breu-2); border-top: 1px solid var(--linha); border-radius: 18px 18px 0 0; padding: 10px 14px 16px; display: grid; gap: 10px; max-height: 92%; overflow: auto; }
+.pegador { width: 40px; height: 4px; border-radius: 4px; background: var(--linha); justify-self: center; }
+.cab-folha { display: flex; justify-content: space-between; align-items: center; }
+.cab-folha h3 { margin: 0; font: italic 900 17px var(--fonte); }
+.passos { display: flex; gap: 4px; }
+.passos i { flex: 1; height: 4px; border-radius: 4px; background: var(--breu-3); }
+.passos i.on { background: var(--laranja); }
+.opcao { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--linha); background: var(--breu); color: var(--creme); border-radius: 12px; padding: 12px; cursor: pointer; }
+.opcao .ic { font-size: 22px; text-align: center; }
+.opcao b { font: 700 14px var(--fonte); display: block; }
+.opcao small { font-size: 11.5px; color: var(--creme-3); }
+.campo { display: grid; gap: 5px; }
+.campo > span { font: 700 12px var(--fonte); color: var(--creme-2); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 16%, var(--breu)); }
+input[type=text], textarea { width: 100%; background: var(--breu); color: var(--creme); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 10px; font-size: 13.5px; }
+.envio { border: 1px dashed color-mix(in srgb, var(--laranja) 55%, var(--linha)); border-radius: 10px; padding: 12px; text-align: center; font-size: 12px; color: var(--creme-2); display: grid; gap: 4px; }
+.envio b { color: var(--laranja); font-size: 13px; }
+.voltar { background: none; border: 0; color: var(--creme-3); font: 600 12px var(--fonte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; justify-self: start; padding: 0; }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+</style>
+
+<div class="painel"><span>Estado:</span><span class="seg" id="seg"><button type="button" data-e="nada">Sem relato</button><button type="button" data-e="aberto" aria-pressed="true">Aguardando</button><button type="button" data-e="votacao">Em votação</button><button type="button" data-e="decidido">Decidido</button></span></div>
+<div class="celular"><div class="tela" id="tela"></div><div id="folha"></div></div>
+<p class="nota">Esboço com dados de exemplo do trecho "Problemas na corrida" da página do lobby. Toque em "Relatar um problema" para ver a folha passo a passo, e em "Ver vídeo" para abrir o vídeo.</p>
+
+<script>
+let estado = 'aberto', folha = 0, onde = null, quem = null, tipo = null, player = false;
+const CORES = { aberto: 'var(--amarelo)', votacao: 'var(--roxo)', decidido: 'var(--verde)' };
+const STATUS = { aberto: 'Aguardando o comissário', votacao: 'Em votação · 2 de 5', decidido: 'Procedente' };
+
+function relato() {
+  if (estado === 'nada') return '<div class="vazio">Você ainda não relatou nada nesta corrida.</div>';
+  const c = CORES[estado], passo = { aberto: 1, votacao: 1, decidido: 2 }[estado];
+  return `<div class="relato" style="--c:${c}">
+    <div class="topo"><div class="linha1"><span class="tipo">Incidente · com um piloto na pista</span><span class="status">${STATUS[estado]}</span></div>
+      <b class="tit">Você apontou caio-wellington</b>
+      <span class="meta">Empurrão para fora · Volta 2, curva 2 · hoje 13:49</span>
+      <span class="txt">“Carro dele perdeu tração e me jogou no muro”</span></div>
+    <div class="etapas">${['Enviado', estado === 'votacao' ? 'Em votação' : 'Com os comissários', 'Decidido'].map((n, i) => `<span class="etapa ${i < passo ? 'feita' : i === passo ? 'agora' : ''}"><i></i>${n}</span>`).join('')}</div>
+    ${estado === 'votacao' ? '<div class="decisao"><span class="votos">Votos: <i class="sim"></i><i class="sim"></i><i></i><i></i><i></i> 2 de 5 (decide com 3)</span><span class="pequeno" style="font-size:11px;color:var(--creme-3)">Prazo da votação: até amanhã, 13:49.</span></div>' : ''}
+    ${estado === 'decidido' ? '<div class="decisao"><span><b>Procedente:</b> 5 pontos de PI para caio-wellington.</span><span style="color:var(--creme-2)">“O vídeo mostra o contato na saída da curva 2.”</span><span style="font-size:11px;color:var(--creme-3)">Discorda? Peça recurso em até 7 dias pelo e-mail do recurso.</span></div>' : ''}
+    ${player ? '<div class="player"><span>▶</span><button type="button" class="mini" data-player>Fechar</button></div>' : ''}
+    <div class="acoes"><button type="button" class="mini" data-player><span class="miniatura">▶</span>${player ? 'Fechar vídeo' : 'Ver vídeo (10 s)'}</button></div>
+  </div>`;
+}
+
+function desenhar() {
+  document.getElementById('tela').innerHTML = `
+    <div class="contexto">… resultado, prints e grid ficam acima, como hoje …</div>
+    <h2>Problemas na corrida</h2>
+    <div class="relatar"><span class="ic">⚑</span><span><b>Algo errado na corrida?</b><small>Resultado lançado errado ou um piloto que passou do limite na pista.</small></span>
+      <div class="prazos"><span class="prazo">Na pista: <b>até hoje 21:30</b></span><span class="prazo">No resultado: <b>até amanhã 22:10</b></span></div>
+      <button type="button" class="bt laranja largo" data-abrir>⚑ Relatar um problema</button></div>
+    <div class="rot">Meus relatos${estado === 'nada' ? '' : ' · 1'}</div>
+    ${relato()}
+    <div class="rot">Sobre você</div>
+    <div class="vazio">Ninguém apontou você nesta corrida.</div>`;
+  desenharFolha();
+}
+
+function desenharFolha() {
+  const f = document.getElementById('folha');
+  if (!folha) { f.innerHTML = ''; return; }
+  let corpo = '';
+  if (folha === 1) corpo = `<span style="font:700 13px var(--fonte)">Onde foi o problema?</span>
+    <button type="button" class="opcao" data-onde="pista"><span class="ic">🏁</span><span><b>Com um piloto na pista</b><small>Batida, empurrão, corte, conduta. Precisa do vídeo (até 10 s).</small></span></button>
+    <button type="button" class="opcao" data-onde="resultado"><span class="ic">📋</span><span><b>No lançamento do resultado</b><small>Posição, status ou volta errados. Vai para o comissário com o print.</small></span></button>`;
+  else if (onde === 'pista') corpo = `
+    <div class="campo"><span>Quem?</span><div class="chips">${['caio-wellington', 'Davi Prado', 'Ro.Pires', 'CarlosBraga'].map(n => `<button type="button" data-quem="${n}" aria-pressed="${quem === n}">${n}</button>`).join('')}</div></div>
+    <div class="campo"><span>O que aconteceu?</span><div class="chips">${['Empurrão para fora', 'Batida por trás', 'Fechada', 'Corte de pista', 'Conduta antidesportiva'].map(n => `<button type="button" data-tipo="${n}" aria-pressed="${tipo === n}">${n}</button>`).join('')}</div></div>
+    <div class="campo"><span>Onde? <small style="font-weight:600;color:var(--creme-3)">(volta e curva)</small></span><input type="text" placeholder="Ex.: volta 2, curva 2"></div>
+    <div class="campo"><span>Conte em uma frase</span><textarea rows="2" placeholder="Ex.: perdeu a traseira e me jogou no muro"></textarea></div>
+    <div class="campo"><span>Vídeo</span><div class="envio"><b>＋ Escolher o vídeo</b>Até 10 segundos e 20 MB. Corte só o lance.</div></div>
+    <button type="button" class="bt laranja" ${quem && tipo ? '' : 'disabled'}>Enviar para os comissários</button>
+    <span style="font-size:11px;color:var(--creme-3)">Um comissário que não correu esta corrida decide. Os dois pilotos recebem a decisão.</span>`;
+  else corpo = `<div class="campo"><span>O que está errado no resultado?</span><div class="chips">${['Minha posição', 'Meu status (DNF/DSQ/DNS)', 'Minha volta', 'Outro piloto'].map(n => `<button type="button" data-tipo="${n}" aria-pressed="${tipo === n}">${n}</button>`).join('')}</div></div>
+    <div class="campo"><span>Explique</span><textarea rows="3" placeholder="Ex.: terminei em 3º, o print mostra"></textarea></div>
+    <button type="button" class="bt laranja" ${tipo ? '' : 'disabled'}>Enviar contestação</button>`;
+  f.innerHTML = `<div class="fundo" data-fechar><div class="folha" role="dialog" aria-label="Relatar um problema"><span class="pegador"></span>
+    <div class="cab-folha"><h3>Relatar um problema</h3><button type="button" class="mini" data-fechar-bt>Fechar</button></div>
+    <div class="passos"><i class="on"></i><i class="${folha >= 2 ? 'on' : ''}"></i></div>
+    ${corpo}${folha === 2 ? '<button type="button" class="voltar" data-voltar>‹ Voltar</button>' : ''}</div></div>`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-fechar]'); if (!t) return;
+  if (t.dataset.e) { estado = t.dataset.e; player = false; document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b === t)); desenhar(); return; }
+  if ('abrir' in t.dataset) { folha = 1; onde = null; quem = null; tipo = null; }
+  else if ('fecharBt' in t.dataset || ('fechar' in t.dataset && e.target === t)) folha = 0;
+  else if (t.dataset.onde) { onde = t.dataset.onde; folha = 2; }
+  else if ('voltar' in t.dataset) { folha = 1; tipo = null; quem = null; }
+  else if (t.dataset.quem) quem = t.dataset.quem;
+  else if (t.dataset.tipo) tipo = t.dataset.tipo;
+  else if ('player' in t.dataset) { player = !player; desenhar(); return; }
+  else return;
+  desenharFolha();
+});
+desenhar();
+</script>

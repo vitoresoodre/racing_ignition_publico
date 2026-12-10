@@ -1,0 +1,287 @@
+<title>Criar lobby novo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; tipo em abas placar + "Onde", prévia do cartão do lobby ao vivo, etapas em lista (uma aberta por vez) e barra fixa de criar. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button, input, select, textarea { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { padding: 16px 14px 110px; display: grid; gap: 14px; }
+h1 { margin: 0; font: italic 900 28px var(--fonte); line-height: 1; }
+
+/* abas placar */
+.abas { display: flex; gap: 4px; }
+.abas button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 13px var(--fonte); }
+.abas .aba { display: flex; flex-direction: column; align-items: center; padding: 8px 10px 9px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgb(238 138 44 / .55); }
+.abas .aba small { font: 600 9.5px var(--fonte); color: var(--creme-3); font-style: normal; }
+.abas button[aria-pressed="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-pressed="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.abas button[aria-pressed="true"] .aba small { color: rgb(23 17 12 / .7); }
+.onde { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--creme-3); margin-top: -4px; }
+.chip { background: var(--breu-2); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 11px; font: 600 12px var(--fonte); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 16%, var(--breu-2)); }
+.chip.pad[aria-pressed="true"] { border-color: var(--roxo); background: color-mix(in srgb, var(--roxo) 16%, var(--breu-2)); }
+
+/* prévia (cartão da tela Lobbies) */
+.rotulo { font: 800 10px var(--fonte); letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); }
+.card { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: var(--breu-2); }
+.foto { position: relative; aspect-ratio: 10 / 4; max-width: 100%; background-size: cover; background-position: center; transition: background .3s; }
+.foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(23 17 12 / .05) 30%, rgb(23 17 12 / .92)); }
+.foto > * { position: absolute; z-index: 1; }
+.foto .hora { left: 12px; bottom: 9px; display: grid; line-height: 1; }
+.foto .hora b { font: italic 900 26px var(--fonte); font-variant-numeric: tabular-nums; }
+.foto .hora small { font: 700 10.5px var(--fonte); color: var(--creme-2); margin-top: 3px; text-transform: uppercase; letter-spacing: .06em; }
+.foto .pista { right: 12px; bottom: 10px; font: italic 800 12px var(--fonte); display: flex; align-items: center; gap: 6px; max-width: 60%; text-align: right; }
+.foto .pista svg { width: 34px; height: 26px; flex: none; }
+.foto .pista svg path { fill: none; stroke: var(--creme); stroke-width: 3.2; stroke-linejoin: round; }
+.foto .pista.vazia { color: var(--creme-3); font-style: normal; font-weight: 600; }
+.foto .selos { top: 9px; right: 10px; display: flex; gap: 5px; }
+.selo { font: 800 10px var(--fonte); padding: 3px 7px; border-radius: 6px; background: rgb(23 17 12 / .75); border: 1px solid rgb(246 238 227 / .2); color: var(--creme); }
+.selo.pi { background: var(--laranja); color: var(--breu); border-color: var(--laranja); font-style: italic; }
+.selo.pad { color: #d8c6ff; border-color: rgb(165 124 255 / .6); }
+.corpo { padding: 10px 12px 11px; display: grid; gap: 6px; }
+.corpo b { font: 700 14.5px var(--fonte); }
+.corpo b.vazio { color: var(--creme-3); font-weight: 600; font-style: italic; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--creme-3); }
+.tag { border: 1px solid var(--linha); border-radius: 5px; padding: 0 6px; font: 700 10.5px var(--fonte); color: var(--creme-2); }
+.tag.regras { color: var(--amarelo); border-color: color-mix(in srgb, var(--amarelo) 45%, var(--linha)); }
+.vagas-txt { margin-left: auto; font: 700 11.5px var(--fonte); color: var(--creme-2); }
+
+/* etapas */
+.etapas { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: var(--breu-2); }
+.etapa + .etapa { border-top: 1px solid var(--linha); }
+.cab-etapa { width: 100%; display: grid; grid-template-columns: 22px 1fr auto 14px; gap: 10px; align-items: center; padding: 12px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.marca { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--fonte); border: 1.5px solid var(--linha); color: var(--creme-3); }
+.marca.ok { background: var(--verde); border-color: var(--verde); color: var(--breu); }
+.marca.falta { border-color: var(--laranja); color: var(--laranja); }
+.cab-etapa b { font: 700 13.5px var(--fonte); display: block; }
+.cab-etapa small { font-size: 11px; color: var(--creme-3); }
+.resumo { font-size: 11.5px; color: var(--creme-2); text-align: right; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seta { color: var(--creme-3); transition: transform .2s; }
+.etapa.aberta .seta { transform: rotate(90deg); color: var(--laranja); }
+.etapa.aberta { background: color-mix(in srgb, var(--laranja) 4%, var(--breu-2)); }
+.conteudo { padding: 2px 12px 14px 44px; display: grid; gap: 12px; }
+
+.campo { display: grid; gap: 5px; }
+.campo > span { font: 700 12px var(--fonte); color: var(--creme-2); }
+.campo small { font-size: 11px; color: var(--creme-3); line-height: 1.4; }
+input[type=text], input[type=date], input[type=time], input[type=number], select, textarea { width: 100%; background: var(--breu); color: var(--creme); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 10px; font-size: 14px; font-weight: 600; }
+input:focus, select:focus, textarea:focus { border-color: var(--laranja); outline: none; }
+textarea { resize: vertical; line-height: 1.4; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.duas > * { min-width: 0; }
+.pistas-rapidas { display: flex; gap: 5px; flex-wrap: wrap; }
+.pistas-rapidas button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 4px 9px; font: 600 11px var(--fonte); cursor: pointer; }
+.pistas-rapidas button[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); }
+.fixo { font-size: 12.5px; color: var(--creme-2); padding: 9px 10px; border: 1px dashed var(--linha); border-radius: 8px; }
+.opcao { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.opcao input { accent-color: var(--laranja); width: 17px; height: 17px; }
+
+.passo { display: grid; grid-template-columns: 38px 1fr 38px; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; background: var(--breu); }
+.passo button { background: var(--breu-3); border: 0; color: var(--creme); font: 800 18px var(--fonte); cursor: pointer; }
+.passo button:disabled { color: var(--creme-3); cursor: default; }
+.passo span { display: grid; place-items: center; font: italic 900 17px var(--fonte); font-variant-numeric: tabular-nums; }
+.seg { display: flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; background: var(--breu); color: var(--creme-2); border: 0; padding: 8px 12px; font: 700 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+/* pneus: uma grade, cada ficha alterna entre fora / permitido / obrigatório */
+.pneus { display: grid; gap: 6px; }
+.pneus .linha-p { display: grid; grid-template-columns: 70px repeat(3, 1fr); gap: 5px; align-items: center; }
+.pneus .linha-p > span { font: 700 11px var(--fonte); color: var(--creme-3); }
+.pneu { border: 1px solid var(--linha); background: var(--breu); color: var(--creme-3); border-radius: 8px; padding: 7px 2px; font: 700 11.5px var(--fonte); cursor: pointer; display: grid; gap: 1px; }
+.pneu small { font: 600 9px var(--fonte); text-transform: uppercase; letter-spacing: .05em; color: inherit; opacity: .8; }
+.pneu.perm { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 14%, var(--breu)); }
+.pneu.obrig { border-color: var(--amarelo); color: var(--breu); background: var(--amarelo); }
+.legenda { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; color: var(--creme-3); }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--linha); }
+
+/* barra fixa */
+.barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, var(--breu) 30%); display: grid; gap: 5px; }
+.criar { width: 100%; border: 0; border-radius: 10px; padding: 12px; background: var(--laranja); color: var(--breu); font: italic 900 15px var(--fonte); cursor: pointer; }
+.criar:disabled { background: color-mix(in srgb, var(--laranja) 35%, var(--breu-3)); color: color-mix(in srgb, var(--breu) 70%, var(--creme-3)); cursor: not-allowed; }
+.barra small { text-align: center; color: var(--creme-3); font-size: 11px; }
+.barra small b { color: var(--laranja); }
+
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .seta, .foto { transition: none; } }
+</style>
+
+<div class="celular">
+  <div class="tela" id="tela"></div>
+  <div class="barra" id="barra"></div>
+</div>
+<p class="nota">Esboço interativo com dados de exemplo: escolha o tipo, abra cada etapa e veja a prévia do cartão mudar. As imagens das pistas são fundos desenhados no lugar das fotos.</p>
+
+<script>
+const PISTAS = {
+  'Circuit de Spa-Francorchamps': ['Spa-Francorchamps', 'radial-gradient(90% 120% at 80% 10%, #6f8a5a, #2a3a24 45%, #12160f 85%)', 'M6 22 C4 14 10 6 16 8 L26 4 C32 2 36 8 33 13 L27 19 C22 24 15 26 9 25 Z'],
+  'Suzuka Circuit': ['Suzuka', 'radial-gradient(100% 120% at 20% 0%, #8fb3d9, #3a5576 40%, #141c27 85%)', 'M5 14 C5 5 16 5 19 11 C22 17 30 19 33 13 C36 7 30 3 24 6 L10 22 C7 25 5 21 5 14 Z'],
+  'Autodromo de Interlagos': ['Interlagos', 'radial-gradient(100% 130% at 70% 0%, #d9a35c, #7a4a1f 45%, #1d140c 85%)', 'M7 7 L30 5 C36 7 34 14 28 14 L18 16 C13 17 16 23 22 23 L30 25 C22 28 9 26 6 19 Z'],
+  'Autodromo Nazionale Monza': ['Monza', 'radial-gradient(110% 120% at 30% 0%, #c9c3a3, #5d6b45 45%, #161a10 85%)', 'M6 24 L6 9 C6 4 10 4 13 6 L33 16 C36 19 34 24 30 24 Z'],
+  'Dragon Trail': ['Dragon Trail', 'radial-gradient(100% 120% at 60% 0%, #8fd0d6, #2f6f7a 45%, #0f1c1e 85%)', 'M6 8 L32 8 C36 8 36 14 32 14 L14 14 C10 14 10 20 14 20 L32 20 C36 20 36 26 30 26 L8 26 C4 26 4 8 6 8 Z'],
+};
+const VAZIA = 'repeating-linear-gradient(135deg, #201710 0 12px, #241a13 12px 24px)';
+const MULT = ['Desligado', '1x', '2x', '3x', '4x', '5x', '6x', '7x', '8x', '9x', '10x'];
+const GRUPOS = [['Conforto', ['Duro', 'Médio', 'Macio']], ['Esportivo', ['Duro', 'Médio', 'Macio']], ['Corrida', ['Duro', 'Médio', 'Macio']], ['Terra e neve', ['Terra', 'Neve']]];
+
+const f = {
+  tipo: 'competitiva', onde: 'publico', nome: '', pista: '', categoria: 'Gr.3', carro: '', bop: true, soRua: false,
+  data: '2026-10-08', horaLobby: '21:00', horaCorrida: '21:15', vagas: 16,
+  durTipo: 'voltas', duracao: '', paradas: null, pneus: {},
+  desgaste: '', combustivel: '', reabastecimento: '', ultrapassagem: '', clima: '', dano: '',
+  regras: '', regiao: '', codigo: '',
+};
+let aberta = 'basico';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const comp = () => f.tipo === 'competitiva';
+const pneusValidos = () => Object.entries(f.pneus).filter(([k, v]) => v && (!comp() || k.startsWith('Corrida|')));
+const regrasLinhas = () => f.regras.split('\n').map(s => s.trim()).filter(Boolean);
+const dataCurta = d => { const [, m, dd] = d.split('-'); return `${dd}/${m}`; };
+
+function faltas() {
+  const l = [];
+  if (f.nome.trim().length < 3) l.push('nome');
+  if (!f.pista) l.push('pista');
+  if (comp() && !pneusValidos().length) l.push('pneus');
+  if (comp() && f.paradas === null) l.push('paradas');
+  return l;
+}
+function estadoEtapa(id) {
+  const fl = faltas();
+  if (id === 'basico') return fl.includes('nome') || fl.includes('pista') ? 'falta' : 'ok';
+  if (id === 'corrida') return fl.includes('pneus') || fl.includes('paradas') ? 'falta' : 'ok';
+  if (id === 'carros' || id === 'horario') return 'ok';
+  const temAlgo = { ajustes: f.desgaste || f.combustivel || f.reabastecimento || f.ultrapassagem || f.clima || f.dano, extras: f.regras.trim() || f.regiao || f.codigo };
+  return temAlgo[id] ? 'ok' : 'opcional';
+}
+
+function previa() {
+  const p = PISTAS[f.pista];
+  const regras = regrasLinhas().length;
+  return `<div class="card">
+    <div class="foto" style="background-image:${p ? p[1] : VAZIA}">
+      <div class="selos">${f.onde !== 'publico' ? '<span class="selo pad">VITU</span>' : ''}${comp() ? '<span class="selo pi">Vale PI</span>' : ''}</div>
+      <div class="hora"><b>${f.horaLobby || '--:--'}</b><small>${f.data ? dataCurta(f.data) : ''}</small></div>
+      ${p ? `<div class="pista">${p[0]}<svg viewBox="0 0 40 30" aria-hidden="true"><path d="${p[2]}"/></svg></div>` : '<div class="pista vazia">Escolha a pista</div>'}
+    </div>
+    <div class="corpo">
+      <b class="${f.nome.trim() ? '' : 'vazio'}">${f.nome.trim() ? esc(f.nome) : 'Nome do lobby'}</b>
+      <div class="tags"><span class="tag">${comp() ? 'Competitiva · ' + f.categoria : 'Amistosa'}</span>${!comp() ? `<span>${esc(f.carro.trim() || 'Carro livre')}</span>` : ''}${regras ? '<span class="tag regras">⚠ Regras extras</span>' : ''}${f.regiao ? `<span>${f.regiao}</span>` : ''}<span class="vagas-txt">0/${f.vagas} no grid</span></div>
+    </div></div>`;
+}
+
+function etapa(id, titulo, sub, resumo, corpo) {
+  const st = estadoEtapa(id), on = aberta === id;
+  const marca = st === 'ok' ? '<span class="marca ok">✓</span>' : st === 'falta' ? '<span class="marca falta">!</span>' : '<span class="marca">·</span>';
+  return `<div class="etapa ${on ? 'aberta' : ''}"><button type="button" class="cab-etapa" data-etapa="${id}" aria-expanded="${on}">${marca}<span><b>${titulo}</b><small>${sub}</small></span><span class="resumo">${resumo}</span><span class="seta">›</span></button>${on ? `<div class="conteudo">${corpo}</div>` : ''}</div>`;
+}
+const passo = (id, v, min, max) => `<div class="passo"><button type="button" data-passo="${id}" data-d="-1" ${v <= min ? 'disabled' : ''} aria-label="Menos">−</button><span>${v}</span><button type="button" data-passo="${id}" data-d="1" ${v >= max ? 'disabled' : ''} aria-label="Mais">+</button></div>`;
+const selectHtml = (id, ops, v, primeiro = 'Não informar') => `<select id="${id}" data-campo="${id}"><option value="">${primeiro}</option>${ops.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+
+function pneusHtml() {
+  const grupos = comp() ? GRUPOS.filter(g => g[0] === 'Corrida') : GRUPOS;
+  return `<div class="pneus">${grupos.map(([g, ts]) => `<div class="linha-p"><span>${g}</span>${ts.map(t => {
+    const k = `${g}|${t}`, v = f.pneus[k];
+    return `<button type="button" class="pneu ${v === 1 ? 'perm' : v === 2 ? 'obrig' : ''}" data-pneu="${k}">${t}<small>${v === 1 ? 'pode' : v === 2 ? 'obrigatório' : 'fora'}</small></button>`;
+  }).join('')}</div>`).join('')}</div>
+  <div class="legenda"><span><i></i>fora</span><span><i style="background:color-mix(in srgb,#ee8a2c 14%,#17110c);border-color:#ee8a2c"></i>pode usar</span><span><i style="background:#f2c230;border-color:#f2c230"></i>obrigatório usar</span></div>
+  <small style="font-size:11px;color:var(--creme-3)">Toque para alternar. ${comp() ? 'Na competitiva, só pneus de Corrida e pelo menos um.' : 'Opcional na amistosa.'} Intermediário e chuva forte estão sempre liberados.</small>`;
+}
+
+function desenhar() {
+  const pv = pneusValidos();
+  const resumoPneus = pv.length ? pv.map(([k, v]) => (comp() ? k.split('|')[1] : k.replace('|', ' ')) + (v === 2 ? '*' : '')).join(', ') : 'sem pneus';
+  const ajustes = [f.desgaste && 'desgaste ' + f.desgaste, f.combustivel && 'comb. ' + f.combustivel, f.clima, f.dano && 'dano ' + f.dano.toLowerCase()].filter(Boolean);
+  const extras = [regrasLinhas().length && regrasLinhas().length + ' regra' + (regrasLinhas().length > 1 ? 's' : ''), f.regiao, f.codigo && 'código ok'].filter(Boolean);
+
+  document.getElementById('tela').innerHTML = `
+    <h1>Criar lobby</h1>
+    <div class="abas" role="group" aria-label="Tipo">
+      <button type="button" data-tipo="competitiva" aria-pressed="${comp()}"><span class="aba">Competitiva<small>Vale PI · Gr. + BoP · mín. 6</small></span></button>
+      <button type="button" data-tipo="amistosa" aria-pressed="${!comp()}"><span class="aba">Amistosa<small>Não mexe no PI · livre</small></span></button>
+    </div>
+    <div class="onde"><span>Onde:</span><button type="button" class="chip" data-onde="publico" aria-pressed="${f.onde === 'publico'}">Público</button><button type="button" class="chip pad" data-onde="vitu" aria-pressed="${f.onde !== 'publico'}">🔒 VITU · DOVITU</button><span>${f.onde === 'publico' ? 'Todos veem e entram.' : 'Todos veem, só membros entram.'}</span></div>
+    <span class="rotulo">Prévia na lista de lobbies</span>
+    ${previa()}
+    <div class="etapas">
+      ${etapa('basico', 'O básico', 'Nome e pista', f.nome.trim() || f.pista ? esc([f.nome.trim(), f.pista && PISTAS[f.pista][0]].filter(Boolean).join(' · ')) : 'falta preencher', `
+        <label class="campo"><span>Nome do lobby</span><input type="text" id="nome" data-campo="nome" value="${esc(f.nome)}" maxlength="60" placeholder="Ex.: Gr.3 de quinta"><small>De 3 a 60 caracteres.</small></label>
+        <div class="campo"><span>Pista</span>${selectHtml('pista', Object.keys(PISTAS), f.pista, 'Escolha a pista')}
+          <div class="pistas-rapidas">${Object.entries(PISTAS).slice(0, 4).map(([k, v]) => `<button type="button" data-pista="${k}" aria-pressed="${f.pista === k}">${v[0]}</button>`).join('')}</div>
+          <small>A imagem e o traçado aparecem na prévia.</small></div>`)}
+      ${etapa('carros', 'Carros', comp() ? 'Categoria e BoP' : 'Carro, BoP e tipo', comp() ? `${f.categoria} · BoP ligado` : `${esc(f.carro.trim() || 'Livre')}${f.bop ? ' · BoP' : ''}${f.soRua ? ' · rua' : ''}`, comp() ? `
+        <div class="duas"><label class="campo"><span>Categoria</span><select data-campo="categoria">${['Gr.1', 'Gr.2', 'Gr.3', 'Gr.4', 'Gr.B'].map(c => `<option ${c === f.categoria ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <div class="campo"><span>BoP</span><div class="fixo">Sempre ligado</div></div></div>` : `
+        <label class="campo"><span>Carro ou marca única</span><input type="text" data-campo="carro" value="${esc(f.carro)}" placeholder="Livre, ou digite a marca"></label>
+        <label class="opcao"><input type="checkbox" data-check="bop" ${f.bop ? 'checked' : ''}> BoP ligado</label>
+        <label class="opcao"><input type="checkbox" data-check="soRua" ${f.soRua ? 'checked' : ''}> Só carros de rua</label>`)}
+      ${etapa('horario', 'Horário e vagas', 'Quando e quantos', `${dataCurta(f.data)} ${f.horaLobby} · ${f.vagas} vagas`, `
+        <label class="campo"><span>Data</span><input type="date" data-campo="data" value="${f.data}"></label>
+        <div class="duas"><label class="campo"><span>Início do lobby</span><input type="time" data-campo="horaLobby" value="${f.horaLobby}"></label>
+        <label class="campo"><span>Início da corrida</span><input type="time" data-campo="horaCorrida" value="${f.horaCorrida}"></label></div>
+        <small style="font-size:11px;color:var(--creme-3);margin-top:-6px">O início do lobby é a hora de entrar na sala: confirmação e código contam dele. O da corrida é só informativo.</small>
+        <div class="campo"><span>Vagas</span>${passo('vagas', f.vagas, 2, 16)}</div>`)}
+      ${etapa('corrida', 'Corrida', comp() ? 'Duração, paradas e pneus' : 'Duração, paradas e pneus (opcional)', [f.duracao && `${f.duracao} ${f.durTipo === 'voltas' ? 'voltas' : 'min'}`, f.paradas !== null && (f.paradas === 0 ? 'sem parada' : f.paradas + ' parada' + (f.paradas > 1 ? 's' : '')), resumoPneus].filter(Boolean).join(' · '), `
+        <div class="campo"><span>Duração <small style="font-weight:600">(opcional)</small></span><div class="duas"><input type="number" data-campo="duracao" value="${f.duracao}" min="1" max="999" placeholder="Ex.: 12"><div class="seg"><button type="button" data-dur="voltas" aria-pressed="${f.durTipo === 'voltas'}">Voltas</button><button type="button" data-dur="minutos" aria-pressed="${f.durTipo === 'minutos'}">Minutos</button></div></div></div>
+        <div class="campo"><span>Parada obrigatória nos boxes${comp() ? '' : ' <small style="font-weight:600">(opcional)</small>'}</span><div class="pistas-rapidas">${[0, 1, 2, 3].map(n => `<button type="button" data-paradas="${n}" aria-pressed="${f.paradas === n}">${n === 0 ? 'Sem parada' : n + (n > 1 ? ' paradas' : ' parada')}</button>`).join('')}</div>${comp() ? '<small>Obrigatório escolher na competitiva.</small>' : ''}</div>
+        <div class="campo"><span>Pneus</span>${pneusHtml()}</div>`)}
+      ${etapa('ajustes', 'Especificações da pista', 'Opcional · desgaste, combustível, clima e dano', ajustes.join(' · ') || 'não informado', `
+        <div class="duas"><label class="campo"><span>Desgaste de pneus</span>${selectHtml('desgaste', MULT, f.desgaste)}</label><label class="campo"><span>Consumo de combustível</span>${selectHtml('combustivel', MULT, f.combustivel)}</label></div>
+        <div class="duas"><label class="campo"><span>Reabastecimento</span><input type="text" data-campo="reabastecimento" value="${esc(f.reabastecimento)}" maxlength="20" placeholder="Ex.: 1 L/s"></label><label class="campo"><span>Ultrapassagem</span><input type="text" data-campo="ultrapassagem" value="${esc(f.ultrapassagem)}" maxlength="20" placeholder="Ex.: Fraco"></label></div>
+        <small style="font-size:11px;color:var(--creme-3);margin-top:-6px">Reabastecimento é a velocidade de reabastecer; ultrapassagem é o multiplicador do Sistema de Ultrapassagem. Escreva como aparece no GT7.</small>
+        <div class="duas"><label class="campo"><span>Clima</span>${selectHtml('clima', ['Fixo (seco)', 'Chuva', 'Variável'], f.clima)}</label><label class="campo"><span>Dano</span>${selectHtml('dano', ['Nenhum', 'Leve', 'Pesado', 'Campeonato'], f.dano)}</label></div>`)}
+      ${etapa('extras', 'Regras, região e código', 'Opcional', extras.join(' · ') || 'nada informado', `
+        <label class="campo"><span>Regras do host</span><textarea data-campo="regras" rows="3" placeholder="Uma regra por linha. Ex.:&#10;Proibido o Porsche 911 RSR&#10;Sem cortar a chicane da reta">${esc(f.regras)}</textarea><small>Até 5 regras de 80 caracteres. Aparecem em destaque no lobby; quebrar uma pode dar DSQ.</small></label>
+        <label class="campo"><span>Região</span>${selectHtml('regiao', ['Brasil', 'América do Sul', 'América do Norte', 'Europa'], f.regiao)}</label>
+        <label class="campo"><span>Código da sala</span><input type="text" data-campo="codigo" value="${esc(f.codigo)}" maxlength="6" placeholder="Pode informar depois"><small>Obrigatório até 30 min antes do início do lobby. Só o grid vê.</small></label>`)}
+    </div>`;
+
+  const fl = faltas();
+  const nomes = { nome: 'nome', pista: 'pista', pneus: 'pneus', paradas: 'paradas' };
+  document.getElementById('barra').innerHTML = `<button type="button" class="criar" ${fl.length ? 'disabled' : ''}>Criar lobby</button>
+    <small>${fl.length ? `Falta: <b>${fl.map(x => nomes[x]).join(', ')}</b>` : `${comp() ? 'Competitiva' : 'Amistosa'} · ${dataCurta(f.data)} às ${f.horaLobby} · ${f.vagas} vagas`}</small>`;
+}
+
+function atualizarSemFoco() {
+  const ativo = document.activeElement, id = ativo && ativo.dataset ? ativo.dataset.campo : null;
+  const pos = ativo && 'selectionStart' in ativo ? ativo.selectionStart : null;
+  desenhar();
+  if (id) { const n = document.querySelector(`[data-campo="${id}"]`); if (n) { n.focus(); if (pos !== null && n.setSelectionRange && n.type !== 'number' && n.type !== 'date' && n.type !== 'time') n.setSelectionRange(pos, pos); } }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tipo) f.tipo = t.dataset.tipo;
+  else if (t.dataset.onde) f.onde = t.dataset.onde;
+  else if (t.dataset.etapa) aberta = aberta === t.dataset.etapa ? null : t.dataset.etapa;
+  else if (t.dataset.pista) f.pista = t.dataset.pista;
+  else if (t.dataset.passo) f[t.dataset.passo] = Math.max(2, Math.min(16, f[t.dataset.passo] + +t.dataset.d));
+  else if (t.dataset.dur) f.durTipo = t.dataset.dur;
+  else if (t.dataset.paradas) { const n = +t.dataset.paradas; f.paradas = f.paradas === n ? null : n; }
+  else if (t.dataset.pneu) { const k = t.dataset.pneu; f.pneus[k] = ((f.pneus[k] || 0) + 1) % 3; }
+  else return;
+  desenhar();
+});
+document.addEventListener('input', e => {
+  const c = e.target.dataset.campo; if (!c) return;
+  f[c] = e.target.value;
+  if (e.target.tagName === 'SELECT') desenhar(); else atualizarSemFoco();
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.check; if (!k) return;
+  f[k] = e.target.checked; desenhar();
+});
+desenhar();
+</script>

@@ -1,0 +1,228 @@
+<title>Enviar resultado compacto</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style>
+/* Layout: uma tela de celular; print numa faixa curta, lista arrastável que já é a conferência (PI na própria linha), barra de publicar fixa. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { padding: 16px 14px 104px; display: grid; gap: 14px; }
+
+.cab a { color: var(--laranja); font-size: 12px; }
+.cab h1 { margin: 2px 0 0; font: italic 900 24px var(--fonte); }
+
+/* faixa do print */
+.print { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 12px; padding: 8px; }
+.miniatura { width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(160deg, #2b2b33, #111 60%); border: 1px solid var(--linha); display: grid; place-items: center; color: var(--creme-3); font-size: 22px; cursor: pointer; position: relative; }
+.miniatura.vazia { border-style: dashed; background: var(--breu); }
+.miniatura .qtd { position: absolute; right: -5px; top: -5px; background: var(--laranja); color: var(--breu); font: 800 10px var(--fonte); border-radius: 999px; min-width: 18px; height: 18px; display: grid; place-items: center; }
+.print-texto { min-width: 0; display: grid; gap: 5px; }
+.print-texto b { font-size: 13px; }
+.print-texto small { color: var(--creme-3); font-size: 11px; line-height: 1.35; }
+.print-acoes { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 8px; padding: 6px 10px; font: 700 12px var(--fonte); cursor: pointer; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); font-style: italic; font-weight: 800; }
+.dica { background: none; border: 0; color: var(--creme-3); font: 600 11px var(--fonte); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+.dica-texto { grid-column: 1 / -1; font-size: 11.5px; color: var(--creme-2); line-height: 1.45; border-top: 1px solid var(--linha); padding-top: 8px; }
+
+/* pendências */
+.pendencias { border: 1px solid color-mix(in srgb, var(--vermelho) 55%, var(--linha)); background: color-mix(in srgb, var(--vermelho) 9%, var(--breu)); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.pendencias > b { color: #ff8a73; font-size: 12.5px; }
+.ausente { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; font-size: 12.5px; }
+.ausente span { min-width: 0; }
+.ausente span b { font-weight: 700; }
+.ausente span small { display: block; color: var(--creme-3); font-size: 10.5px; }
+.bt.mini { padding: 4px 8px; font-size: 11px; }
+
+/* lista */
+.titulo-lista { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.titulo-lista h2 { margin: 0; font: italic 800 16px var(--fonte); }
+.titulo-lista small { color: var(--creme-3); font-size: 11px; }
+.ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.linha { display: grid; grid-template-columns: 16px 30px 1fr auto auto; align-items: center; gap: 8px; min-height: 46px; padding: 5px 8px 5px 6px; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.linha.pendente { border-color: var(--vermelho); box-shadow: inset 3px 0 0 var(--vermelho); }
+.alca { color: var(--creme-3); font-size: 14px; line-height: 1; text-align: center; }
+.pos { font: italic 900 16px var(--fonte); text-align: center; font-variant-numeric: tabular-nums; }
+.pos.p1 { color: var(--amarelo); }
+.nome { min-width: 0; display: grid; gap: 1px; }
+.nome b { font: 700 13.5px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nome small { color: var(--creme-3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nome small.alerta { color: #ff8a73; }
+.nome select { background: var(--breu); color: var(--creme); border: 1px solid var(--vermelho); border-radius: 6px; font: 600 12.5px var(--fonte); padding: 4px 6px; max-width: 100%; }
+.st { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme-2); border-radius: 6px; font: 800 11px var(--fonte); padding: 4px 7px; min-width: 40px; cursor: pointer; letter-spacing: .03em; }
+.st.DNF { color: var(--amarelo); border-color: color-mix(in srgb, var(--amarelo) 45%, var(--linha)); }
+.st.DSQ { color: var(--vermelho); border-color: color-mix(in srgb, var(--vermelho) 55%, var(--linha)); }
+.st.DNS { color: var(--creme-3); border-style: dashed; }
+.st.falta { color: #ff8a73; border-color: var(--vermelho); }
+.delta { font: 700 12px var(--fonte); font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+.delta.sobe { color: var(--verde); } .delta.desce { color: var(--vermelho); } .delta.nada { color: var(--creme-3); }
+.fantasma { opacity: .35; }
+.escolhida { box-shadow: 0 8px 24px rgb(0 0 0 / .55); border-color: var(--laranja); cursor: grabbing; }
+
+/* menu de status */
+.menu-st { grid-column: 1 / -1; display: flex; gap: 4px; padding-top: 4px; }
+.menu-st button { flex: 1; background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 6px; padding: 6px 2px; font: 700 11px var(--fonte); cursor: pointer; display: grid; gap: 1px; }
+.menu-st button small { font-weight: 600; font-size: 9.5px; color: var(--creme-3); }
+.menu-st button[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 16%, var(--breu)); }
+
+.fora { border: 1px dashed var(--linha); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: var(--creme-3); }
+.fora b { color: var(--creme-2); }
+.aviso-min { font-size: 11.5px; color: var(--creme-3); }
+
+/* barra fixa */
+.barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, var(--breu) 30%); display: grid; gap: 5px; }
+.publicar { width: 100%; border: 0; border-radius: 10px; padding: 12px; background: var(--laranja); color: var(--breu); font: italic 900 15px var(--fonte); cursor: pointer; }
+.publicar:disabled { background: color-mix(in srgb, var(--laranja) 35%, var(--breu-3)); color: color-mix(in srgb, var(--breu) 70%, var(--creme-3)); cursor: not-allowed; }
+.barra small { text-align: center; color: var(--creme-3); font-size: 11px; }
+
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+</style>
+
+<div class="painel">
+  <span class="seg" id="seg-modo"><button type="button" data-modo="manual" aria-pressed="true">Ordem manual</button><button type="button" data-modo="print">Rascunho do print</button></span>
+  <span class="seg" id="seg-print"><button type="button" data-tem="0">Sem print</button><button type="button" data-tem="1" aria-pressed="true">Com print</button></span>
+</div>
+
+<div class="celular">
+  <div class="tela" id="tela"></div>
+  <div class="barra" id="barra"></div>
+</div>
+<p class="nota">Esboço interativo: arraste as linhas (no celular, segure um instante e arraste); toque no status para trocar. DNF, DSQ e DNS descem sozinhos para o fim, na ordem da regra. A coluna de PI é uma prévia de exemplo, só para mostrar onde fica.</p>
+
+<script>
+const GRID = [['CarlosBraga', null], ['Ren_Live', 'Renato'], ['vitorsoodre', 'Sodre'], ['FW_Speedkid', null], ['bia_nogueira', 'Bia'], ['Ry_Vuelta', null], ['Play_Fastt', null]];
+const NOME_ST = { FIN: 'terminou', DNF: 'não terminou', DSQ: 'desclass.', DNS: 'não largou' };
+const PESO = { FIN: 0, DNF: 1, DSQ: 1, DNS: 2 };
+
+let modo = 'manual', temPrint = true, aberto = null, dica = false;
+let manual, rascunho, ausentes;
+
+function reiniciar() {
+  manual = GRID.map(([psn, gt7]) => ({ id: psn, psn, gt7, st: 'FIN' }));
+  rascunho = [
+    { id: 'r1', psn: 'CarlosBraga', lido: 'CarlosBraga', st: 'FIN' },
+    { id: 'r2', psn: 'Ren_Live', gt7: 'Renato', lido: 'Renato', st: 'FIN' },
+    { id: 'r3', psn: null, lido: 'vltorsoodre', sugestao: 'vitorsoodre', st: 'FIN' },
+    { id: 'r4', psn: 'FW_Speedkid', lido: 'FW_Speedkid', st: null },
+    { id: 'r5', psn: 'bia_nogueira', gt7: 'Bia', lido: 'bia_nogueira', st: 'DNF' },
+  ];
+  ausentes = ['Ry_Vuelta', 'Play_Fastt'];
+}
+reiniciar();
+
+const lista = () => modo === 'manual' ? manual : rascunho;
+// DNF/DSQ/DNS vão para o fim mantendo a ordem relativa (FIN → DNF/DSQ → DNS)
+function reordenar(arr) { return arr.map((x, i) => [x, i]).sort((a, b) => (PESO[a[0].st] ?? 0) - (PESO[b[0].st] ?? 0) || a[1] - b[1]).map(x => x[0]); }
+const pendente = l => !l.psn || !l.st;
+
+function deltaDe(l, i, n) {
+  if (!l.psn || !l.st) return '';
+  if (l.st === 'DNS') return '−2,00';
+  if (l.st === 'DSQ') return '−14,10';
+  if (l.st === 'DNF') return '−7,00';
+  const v = ((n - 1) / 2 - i) * 2.4 + 0.3;
+  return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2).replace('.', ',');
+}
+
+function linhaHtml(l, i, arr) {
+  const fins = arr.filter(x => x.st === 'FIN');
+  const pos = l.st === 'FIN' ? fins.indexOf(l) + 1 : '—';
+  const pend = pendente(l);
+  let nome;
+  if (modo === 'print' && !l.psn) {
+    const ops = ['<option value="">— quem é? —</option>', ...GRID.map(([p, g]) => `<option value="${p}">${p}${g ? ` (${g})` : ''}${p === l.sugestao ? ' · sugerido' : ''}</option>`), '<option value="__fora">Não estava no lobby</option>'].join('');
+    nome = `<span class="nome"><select data-quem="${l.id}" aria-label="Quem é ${l.lido}">${ops}</select><small class="alerta">Lido no print: ${l.lido}</small></span>`;
+  } else {
+    const sub = modo === 'print' && l.lido && l.lido !== l.psn && l.lido !== l.gt7 ? `Lido: ${l.lido}` : l.gt7 ? `GT7: ${l.gt7}` : '';
+    nome = `<span class="nome"><b>${l.psn}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
+  }
+  const d = deltaDe(l, i, fins.length);
+  const st = l.st ? `<button type="button" class="st ${l.st}" data-st="${l.id}" aria-label="Status: ${l.st}, trocar">${l.st}</button>`
+    : `<button type="button" class="st falta" data-st="${l.id}">Status?</button>`;
+  const menu = aberto === l.id ? `<div class="menu-st">${['FIN', 'DNF', 'DSQ', 'DNS'].map(s => `<button type="button" data-escolhe="${s}" data-alvo="${l.id}" aria-pressed="${l.st === s}">${s}<small>${NOME_ST[s]}</small></button>`).join('')}</div>` : '';
+  return `<li class="linha ${pend ? 'pendente' : ''}" data-id="${l.id}"><span class="alca" aria-hidden="true">⠿</span><span class="pos ${pos === 1 ? 'p1' : ''}">${pos}</span>${nome}${st}<span class="delta ${d.startsWith('+') ? 'sobe' : d ? 'desce' : 'nada'}">${d}</span>${menu}</li>`;
+}
+
+function desenhar() {
+  const arr = lista();
+  const pendentes = modo === 'print' ? arr.filter(pendente).length + ausentes.length : 0;
+  const bloqueado = !temPrint || pendentes > 0;
+  const tela = document.getElementById('tela');
+  tela.innerHTML = `
+    <div class="cab"><a href="#">Gr.3 na Spa · quinta 21h</a><h1>Enviar resultado</h1></div>
+    <div class="print">
+      <div class="miniatura ${temPrint ? '' : 'vazia'}">${temPrint ? '<span class="qtd">1</span>' : '+'}</div>
+      <div class="print-texto">
+        <b>${temPrint ? 'Print enviado' : 'Envie o print do resultado'}</b>
+        <small>${temPrint ? (modo === 'print' ? 'Rascunho lido pela IA. 2 de 3 leituras restantes.' : 'A IA lê o print e monta a ordem para você conferir.') : 'Obrigatório na competitiva: é a prova do resultado.'}</small>
+        <div class="print-acoes">
+          ${temPrint ? `<button type="button" class="bt laranja" data-ler>${modo === 'print' ? 'Ler de novo' : 'Ler o print'}</button><button type="button" class="bt">+ Outro</button>` : '<button type="button" class="bt laranja">+ Enviar print</button>'}
+          <button type="button" class="dica" data-dica>${dica ? 'Fechar dica' : 'Dica'}</button>
+        </div>
+      </div>
+      ${dica ? '<div class="dica-texto">Tire o print no fim da corrida, com todos já tendo terminado. No GT7, aperte o botão de alternar entre apelido/ID para mostrar o ID da PSN.</div>' : ''}
+    </div>
+    ${modo === 'print' && pendentes ? `<div class="pendencias"><b>Antes de publicar, resolva ${pendentes} ${pendentes === 1 ? 'item' : 'itens'}:</b>
+      ${arr.filter(pendente).length ? `<small class="aviso-min" style="color:var(--creme-2)">As linhas com borda vermelha precisam de piloto ou status.</small>` : ''}
+      ${ausentes.map(a => `<div class="ausente"><span><b>${a}</b><small>não apareceu no print</small></span><button type="button" class="bt mini" data-incluir="${a}">Incluir</button><button type="button" class="bt mini" data-dns="${a}">Não largou</button></div>`).join('')}
+    </div>` : ''}
+    <div class="titulo-lista"><h2>Ordem de chegada</h2><small>Arraste para ordenar · toque no status</small></div>
+    <ol class="ordem" id="ordem">${arr.map((l, i) => linhaHtml(l, i, arr)).join('')}</ol>
+    ${modo === 'print' ? '<div class="fora"><b>Fora do resultado (1):</b> xX_Random_Xx apareceu no print, mas não estava no lobby. O PI dele não muda.</div>' : ''}`;
+  document.getElementById('barra').innerHTML = `<button type="button" class="publicar" ${bloqueado ? 'disabled' : ''}>Publicar resultado</button>
+    <small>${!temPrint ? 'Envie o print do resultado para publicar.' : pendentes ? `Resolva ${pendentes} ${pendentes === 1 ? 'item' : 'itens'} para publicar.` : 'O resultado fica oficial ao publicar.'}</small>`;
+  Sortable.create(document.getElementById('ordem'), {
+    animation: 160, delay: 140, delayOnTouchOnly: true, filter: '.st, select, .menu-st, .menu-st *', preventOnFilter: false,
+    ghostClass: 'fantasma', chosenClass: 'escolhida',
+    onEnd: () => {
+      const porId = Object.fromEntries(lista().map(l => [l.id, l]));
+      const nova = [...document.querySelectorAll('#ordem .linha')].map(el => porId[el.dataset.id]);
+      if (modo === 'manual') manual = reordenar(nova); else rascunho = reordenar(nova);
+      desenhar();
+    },
+  });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.modo) { modo = t.dataset.modo; aberto = null; document.querySelectorAll('#seg-modo button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else if (t.dataset.tem) { temPrint = t.dataset.tem === '1'; if (!temPrint) modo = 'manual'; document.querySelectorAll('#seg-print button').forEach(b => b.setAttribute('aria-pressed', b === t)); document.querySelectorAll('#seg-modo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === modo)); }
+  else if ('ler' in t.dataset) { modo = 'print'; reiniciar(); document.querySelectorAll('#seg-modo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === 'print')); }
+  else if ('dica' in t.dataset) { dica = !dica; }
+  else if (t.dataset.st) { aberto = aberto === t.dataset.st ? null : t.dataset.st; }
+  else if (t.dataset.escolhe) {
+    const l = lista().find(x => x.id === t.dataset.alvo); l.st = t.dataset.escolhe; aberto = null;
+    if (modo === 'manual') manual = reordenar(manual); else rascunho = reordenar(rascunho);
+  }
+  else if (t.dataset.incluir || t.dataset.dns) {
+    const nome = t.dataset.incluir || t.dataset.dns;
+    ausentes = ausentes.filter(a => a !== nome);
+    rascunho = reordenar([...rascunho, { id: 'a-' + nome, psn: nome, lido: null, st: t.dataset.incluir ? 'FIN' : 'DNS' }]);
+  }
+  else return;
+  desenhar();
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset.quem; if (!id) return;
+  if (e.target.value === '__fora') rascunho = rascunho.filter(l => l.id !== id);
+  else { const l = rascunho.find(x => x.id === id); l.psn = e.target.value || null; }
+  desenhar();
+});
+desenhar();
+</script>

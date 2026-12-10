@@ -1,0 +1,455 @@
+<title>Lobby · menu lateral dos pilotos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Esboço v2: o grid sai da página e vai para o menu lateral (como a lista de membros do Discord).
+   A página fica com tudo da corrida: capa, faixa pista/carros/corrida, linha do tempo, código, evento,
+   regras do host, carros, configuração completa e quem pode entrar. Tocar num piloto do menu abre o cartão dele. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --div-faisca: #c9a227; --div-chama: #ee8a2c; --div-combustao: #e0452b; --div-ignicao: #fff4e4;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding: 20px 16px 40px; }
+button { font-family: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 9px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; height: 800px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.rolagem { height: 100%; overflow-y: auto; padding-bottom: 96px; scrollbar-width: none; }
+.rolagem::-webkit-scrollbar { display: none; }
+.pad { padding: 0 14px; }
+.tela { display: grid; gap: 12px; }
+
+/* capa */
+.capa { position: relative; min-height: 230px; background: linear-gradient(180deg, rgb(23 17 12 / .1), var(--breu) 96%), radial-gradient(100% 120% at 20% 0%, #8fb3d9, #3a5576 40%, #141c27 85%); display: grid; align-content: space-between; padding: 12px 14px; gap: 8px; }
+.capa .linhaTopo { display: flex; align-items: center; gap: 8px; }
+.capa .voltar { background: rgb(23 17 12 / .6); border: 0; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.capa .esp { flex: 1; }
+.icone { background: rgb(23 17 12 / .6); border: 1px solid rgb(246 238 227 / .15); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 14px; }
+.btn-pilotos { display: flex; align-items: center; gap: 6px; background: rgb(23 17 12 / .72); border: 1px solid rgb(246 238 227 / .2); border-radius: 999px; padding: 4px 10px 4px 5px; cursor: pointer; font: 800 12px var(--fonte); }
+.btn-pilotos .pilha { display: flex; }
+.btn-pilotos .pilha span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--breu); margin-left: -8px; }
+.btn-pilotos .pilha span:first-child { margin-left: 0; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.chip { font: 800 10px var(--fonte); padding: 3px 7px; border-radius: 6px; background: rgb(23 17 12 / .72); border: 1px solid rgb(246 238 227 / .2); color: var(--creme); }
+.chip.pi { background: var(--laranja); color: var(--breu); border-color: var(--laranja); font-style: italic; }
+.chip.pad { color: #d8c6ff; border-color: rgb(165 124 255 / .6); }
+.chip.status { color: var(--verde); border-color: rgb(111 191 115 / .5); }
+.chip.ev { color: var(--amarelo); border-color: rgb(242 194 48 / .55); }
+.capa h1 { font: italic 900 25px/1.05 var(--fonte); margin: 4px 0 0; text-shadow: 0 2px 12px rgb(0 0 0 / .6); }
+.quando { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--creme-2); }
+.quando b { font: italic 900 28px var(--fonte); color: var(--creme); line-height: 1; font-variant-numeric: tabular-nums; }
+.quando .falta { color: var(--laranja); font-weight: 700; }
+.host { font-size: 12px; color: var(--creme-2); display: flex; align-items: center; gap: 6px; }
+.host .av-mini { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--div-ignicao); background: #3a2b1f; }
+.host b { color: var(--creme); }
+
+/* faixa pista/carros/corrida */
+.faixa { display: grid; grid-template-columns: 1.3fr 1fr 1fr; border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--breu-2); }
+.faixa > div { padding: 9px 10px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.faixa > div + div { border-left: 1px solid var(--linha); }
+.faixa small, .rotulo { font: 700 9px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); }
+.faixa b { font: 700 12.5px var(--fonte); line-height: 1.2; }
+.faixa span { font-size: 11px; color: var(--creme-2); }
+.faixa .pista { grid-template-columns: 30px 1fr; column-gap: 8px; align-items: center; }
+.faixa .pista svg { grid-row: span 3; width: 30px; height: 30px; }
+.tracado path { fill: none; stroke: var(--laranja); stroke-width: 6; stroke-linejoin: round; }
+
+/* linha do tempo do ciclo */
+.tempo { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 12px 12px 10px; }
+.tempo .trilho { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+.tempo .trilho::before { content: ''; position: absolute; left: 12%; right: 12%; top: 7px; height: 2px; background: var(--linha); }
+.tempo .trilho::after { content: ''; position: absolute; left: 12%; width: calc(76% * var(--feito)); top: 7px; height: 2px; background: var(--laranja); }
+.marco { position: relative; z-index: 1; text-align: center; font-size: 10.5px; color: var(--creme-3); display: grid; justify-items: center; gap: 3px; }
+.marco i { width: 16px; height: 16px; border-radius: 50%; background: var(--breu); border: 2px solid var(--linha); }
+.marco.feito i { background: var(--laranja); border-color: var(--laranja); }
+.marco.agora i { border-color: var(--laranja); box-shadow: 0 0 0 4px rgb(238 138 44 / .25); }
+.marco b { color: var(--creme); font: 800 12px var(--fonte); }
+.marco.agora { color: var(--laranja); }
+
+/* código */
+.codigo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--laranja) 55%, var(--linha)); border-radius: 12px; background: radial-gradient(120% 140% at 0% 100%, rgb(238 138 44 / .18), transparent 60%), var(--breu-2); }
+.codigo small { display: block; font: 700 9.5px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--laranja); }
+.codigo b { font: italic 900 24px var(--fonte); letter-spacing: .14em; }
+.bt { background: var(--breu-3); border: 1px solid var(--linha); border-radius: 9px; padding: 8px 12px; font: 700 12px var(--fonte); cursor: pointer; }
+.aviso { font-size: 12px; color: var(--creme-3); border: 1px dashed var(--linha); border-radius: 12px; padding: 10px 12px; text-align: center; }
+
+/* evento */
+.evento { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(242 194 48 / .5); background: linear-gradient(110deg, rgb(242 194 48 / .16), transparent 70%), var(--breu-2); }
+.evento .mult { width: 44px; height: 44px; border-radius: 10px; background: var(--amarelo); color: var(--breu); display: grid; place-items: center; font: italic 900 16px var(--fonte); }
+.evento b { font: italic 900 14px var(--fonte); display: block; }
+.evento small { font-size: 11px; color: var(--creme-2); }
+.evento span.seta { color: var(--amarelo); font-size: 18px; }
+
+/* seções */
+.secao { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); overflow: hidden; }
+.secao > h2 { margin: 0; padding: 10px 12px; font: italic 800 13.5px var(--fonte); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--linha); }
+.secao > h2 small { font: 600 10.5px var(--fonte); color: var(--creme-3); font-style: normal; }
+.secao .dentro { padding: 10px 12px; }
+.regras ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; }
+.regras p { margin: 8px 0 0; font-size: 11px; color: var(--creme-3); }
+.regras h2 { color: var(--amarelo); }
+.specs { display: grid; grid-template-columns: 1fr 1fr; }
+.spec { padding: 8px 12px; border-top: 1px solid var(--linha); display: grid; gap: 1px; }
+.spec:nth-child(odd) { border-right: 1px solid var(--linha); }
+.spec:nth-child(-n+2) { border-top: 0; }
+.spec.largo { grid-column: 1 / -1; border-right: 0; }
+.spec small { font: 700 9px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); }
+.spec b { font: 700 13px var(--fonte); }
+.pneus { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.pneu { font: 700 11px var(--fonte); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--laranja); background: rgb(238 138 44 / .14); }
+.pneu.obrig { border-color: var(--amarelo); background: var(--amarelo); color: var(--breu); }
+.carros { display: flex; gap: 6px; flex-wrap: wrap; }
+.carro { font: 600 11.5px var(--fonte); background: var(--breu-3); border: 1px solid var(--linha); border-radius: 8px; padding: 4px 9px; }
+.carro.fora { text-decoration: line-through; color: var(--creme-3); }
+.meu { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--creme-2); padding: 8px 10px; border-radius: 9px; background: var(--breu-3); }
+.meu b { color: var(--creme); }
+.acesso { display: grid; gap: 6px; font-size: 12.5px; }
+.acesso div { display: flex; justify-content: space-between; }
+.acesso span { color: var(--creme-3); }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.links button { background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; padding: 11px; font: 700 12.5px var(--fonte); cursor: pointer; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.links .discord { color: #aab4ff; border-color: rgb(114 137 218 / .5); }
+.gerenciar summary { list-style: none; cursor: pointer; padding: 11px 12px; display: flex; justify-content: space-between; font: italic 800 14px var(--fonte); }
+.gerenciar summary::-webkit-details-marker { display: none; }
+.gerenciar summary small { font: 600 11px var(--fonte); color: var(--creme-3); font-style: normal; }
+.ger-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-top: 1px solid var(--linha); font-size: 13px; font-weight: 700; }
+.ger-item small { display: block; font-weight: 400; font-size: 11px; color: var(--creme-3); }
+.ger-item.perigo { color: #ff8a73; }
+
+.barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, var(--breu) 30%); display: grid; gap: 5px; z-index: 4; }
+.principal { width: 100%; border: 0; border-radius: 11px; padding: 12px; background: var(--laranja); color: var(--breu); font: italic 900 15px var(--fonte); cursor: pointer; }
+.barra small { text-align: center; color: var(--creme-3); font-size: 11px; }
+
+/* ---------- menu lateral ---------- */
+.veu { position: absolute; inset: 0; background: rgb(0 0 0 / .55); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
+.veu.aberto { opacity: 1; pointer-events: auto; }
+.lateral { position: absolute; top: 0; right: 0; bottom: 0; width: 80%; background: var(--breu-2); border-left: 1px solid var(--linha); transform: translateX(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); z-index: 6; display: flex; flex-direction: column; }
+.lateral.aberto { transform: none; box-shadow: -18px 0 40px rgb(0 0 0 / .5); }
+.lateral header { padding: 14px 14px 10px; border-bottom: 1px solid var(--linha); }
+.lateral header b { font: italic 900 16px var(--fonte); }
+.lateral header small { display: block; color: var(--creme-3); font-size: 11.5px; margin-top: 2px; }
+.vagas { display: flex; gap: 3px; margin-top: 8px; }
+.vagas i { flex: 1; height: 5px; border-radius: 2px; background: var(--linha); }
+.vagas i.ok { background: var(--verde); }
+.vagas i.esp { background: var(--creme-3); }
+.busca { margin-top: 10px; width: 100%; background: var(--breu); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; color: var(--creme); font: 400 12.5px var(--fonte); }
+.lista { overflow-y: auto; padding: 6px 8px 20px; flex: 1; }
+.grupo { font: 700 10.5px var(--fonte); color: var(--creme-3); text-transform: uppercase; letter-spacing: .8px; padding: 12px 8px 4px; }
+.piloto { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; text-align: left; }
+.piloto:hover, .piloto.ativo { background: var(--breu-3); }
+.av { position: relative; width: 34px; height: 34px; flex: none; }
+.av .foto { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--cor); display: grid; place-items: center; font: 800 12px var(--fonte); background: linear-gradient(145deg, #3a2b1f, #17110c); }
+.av .pres { position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; border: 3px solid var(--breu-2); background: var(--creme-3); }
+.av .pres.ok { background: var(--verde); }
+.piloto .nome { flex: 1; min-width: 0; }
+.piloto .nome b { display: block; font: 700 13px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.piloto .nome small { color: var(--creme-3); font-size: 11px; }
+.piloto .nota { font: 800 13px var(--fonte); color: var(--cor); }
+.piloto .coroa { color: var(--amarelo); font-size: 11px; margin-left: 4px; }
+.piloto.fila { opacity: .6; }
+
+/* ---------- cartão do piloto ---------- */
+.cartao { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 8; background: var(--breu); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden; transform: translateY(115%); transition: transform .28s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 40px rgb(0 0 0 / .6); }
+.cartao.aberto { transform: none; }
+.cartao .banner { height: 84px; background: linear-gradient(120deg, var(--cor), #17110c 85%); position: relative; }
+.cartao .banner .div { position: absolute; right: 10px; top: 10px; font: 800 10.5px var(--fonte); text-transform: uppercase; letter-spacing: .8px; background: rgb(0 0 0 / .5); padding: 3px 8px; border-radius: 4px; color: var(--cor); }
+.cartao .fechar { position: absolute; left: 10px; top: 8px; background: rgb(0 0 0 / .5); border: 0; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+.cartao .corpo { padding: 0 14px 14px; }
+.cabeca { display: flex; gap: 12px; align-items: flex-end; margin-top: -42px; }
+.miniCarta { width: 72px; aspect-ratio: 3 / 4; border-radius: 8px; border: 3px solid var(--cor); background: linear-gradient(160deg, #4a3a2c, #17110c); position: relative; box-shadow: 0 8px 18px rgb(0 0 0 / .5); flex: none; }
+.miniCarta .n { position: absolute; top: 3px; left: 5px; font: italic 900 18px var(--fonte); color: var(--cor); }
+.miniCarta .rosto { position: absolute; inset: 22px 14px 18px; border-radius: 50% 50% 40% 40%; background: #8f7f6d55; }
+.cabeca .quem { flex: 1; padding-bottom: 2px; }
+.cabeca .quem b { font: italic 900 18px var(--fonte); display: block; }
+.cabeca .quem small { color: var(--creme-2); font-size: 12px; }
+.cartao .chips { margin: 10px 0; }
+.cartao .chip { font: 600 11px var(--fonte); background: var(--breu-3); border-color: var(--linha); border-radius: 999px; padding: 3px 9px; color: var(--creme-2); }
+.cartao .chip.ok { color: var(--verde); border-color: #2f4a30; }
+.cartao .chip.paddock { color: var(--laranja); }
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 4px; }
+.numeros b { display: block; font: 800 15px var(--fonte); }
+.numeros small { font-size: 10.5px; color: var(--creme-3); }
+.selos { display: flex; gap: 8px; margin: 10px 0 4px; }
+.selo { flex: 1; text-align: center; font-size: 10px; color: var(--creme-3); }
+.selo i { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 3px; border-radius: 50%; font-style: normal; font-size: 15px; background: var(--breu-3); border: 2px solid var(--s); }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.acoes button { background: var(--breu-3); border: 1px solid var(--linha); border-radius: 9px; padding: 10px; font: 700 12.5px var(--fonte); cursor: pointer; }
+.acoes button.principal2 { background: var(--laranja); color: var(--breu); border-color: var(--laranja); }
+.acoes .host { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--linha); }
+.acoes .host button.perigo { color: var(--vermelho); }
+.nota-rodape { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+
+/* v3: estrutura e visual da página de hoje (LobbyDetalhe + ConfiguracaoLobby) */
+.capa .linhaTopo { align-items: flex-start; }
+.chip.privado { color: #160b2e; background: #9a6cff; border-color: #9a6cff; }
+.chip.regras { color: var(--amarelo); border-color: rgb(242 194 48 / .55); }
+.hostLinha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.btn-pilotos small { color: var(--creme-3); font-size: 14px; }
+.ld-aviso { margin: 0; font-size: 12px; line-height: 1.45; color: var(--creme-2); border-left: 3px solid var(--amarelo); padding: 6px 10px; background: var(--breu-2); border-radius: 0 8px 8px 0; }
+.ld-aviso a { color: var(--amarelo); font-weight: 700; }
+.cod-vazio { margin: 0; font-size: 12px; color: var(--creme-3); text-align: center; }
+.bt.laranja { background: var(--laranja); color: var(--breu); border-color: var(--laranja); }
+.minha { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--creme-2); padding: 9px 12px; border: 1px solid var(--linha); border-radius: 10px; }
+.minha button { background: none; border: 0; color: #ff8a73; font: 700 12px var(--fonte); cursor: pointer; }
+.discords { display: grid; gap: 8px; }
+.ld-discord { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; border: 1px solid rgb(114 137 218 / .45); background: rgb(88 101 242 / .12); }
+.ld-discord .dc { color: #aab4ff; font-size: 18px; }
+.ld-discord b { display: block; font-size: 13px; } .ld-discord small { color: var(--creme-3); font-size: 11px; }
+.titulo { margin: 4px 0 0; font: italic 900 16px var(--fonte); }
+.ld-regras { border: 1px solid rgb(242 194 48 / .55); border-radius: 12px; padding: 10px 12px; background: linear-gradient(180deg, rgb(242 194 48 / .1), rgb(242 194 48 / .03)); }
+.ld-regras small { color: var(--amarelo); font: 800 10.5px var(--fonte); letter-spacing: .08em; }
+.ld-regras ul { margin: 6px 0 0; padding-left: 18px; font: 700 12px var(--fonte); display: grid; gap: 3px; }
+.ld-regras p { margin: 8px 0 0; font-size: 11px; color: var(--creme-3); }
+.cartaoC { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 10px 12px; display: grid; gap: 9px; }
+.cab2 { display: flex; justify-content: space-between; align-items: baseline; }
+.fraco { color: var(--creme-3); font-size: 11px; }
+.trilha { display: flex; height: 26px; border-radius: 5px; overflow: hidden; border: 1px solid var(--linha); }
+.trilha .q { width: 30%; background: repeating-linear-gradient(135deg, #2c2017 0 6px, #241a12 6px 12px); font: 800 9px var(--fonte); display: grid; place-items: center; color: var(--creme-2); }
+.trilha .c { flex: 1; position: relative; background: linear-gradient(90deg, #6b3a14, #4a2a12); display: grid; place-items: center; font: 800 9.5px var(--fonte); }
+.trilha .c span { position: relative; z-index: 1; }
+.trilha .box { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--creme); }
+.trilha .band { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 6px 6px; }
+.leg { display: flex; justify-content: space-between; font-size: 11px; color: var(--creme-3); } .leg b { color: var(--creme); font: italic 900 13px var(--fonte); }
+.pneus3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pn { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 0 4px; border-radius: 10px; background: radial-gradient(60% 60% at 50% 40%, rgb(238 138 44 / .18), transparent); }
+.pn b { font-size: 12px; }
+.pn .ob { position: absolute; top: 2px; right: 4px; font: 800 8px var(--fonte); background: var(--laranja); color: var(--breu); padding: 1px 4px; border-radius: 3px; }
+.roda { width: 50px; height: 50px; border-radius: 50%; background: #1b1b1b; border: 4px solid #2a2a2a; display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--c); }
+.roda i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #333 25%, #8a8a8a 26% 40%, #555 41%); }
+.sempre { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--creme-3); padding-top: 8px; border-top: 1px dashed var(--linha); }
+.sempre i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--c); margin-right: 4px; vertical-align: -1px; }
+.medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.medidor { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 9px 11px; display: grid; gap: 5px; }
+.medidor small { font: 800 9.5px var(--fonte); letter-spacing: .1em; text-transform: uppercase; }
+.medidor b { font: italic 900 20px var(--fonte); } .medidor em { font-size: 13px; } .medidor .extra { font: 700 9px var(--fonte); color: var(--creme-3); font-style: normal; text-transform: uppercase; }
+.niveis { display: flex; gap: 3px; } .niveis i { flex: 1; height: 5px; border-radius: 2px; }
+.icones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ic { border: 1px solid var(--linha); border-radius: 10px; background: var(--breu-2); padding: 9px 4px; text-align: center; display: grid; gap: 2px; }
+.ic i { font-style: normal; color: var(--c); font-size: 16px; } .ic small { font-size: 9px; color: var(--creme-3); text-transform: uppercase; letter-spacing: .08em; } .ic b { font-size: 12px; }
+.credito { margin: 0; font-size: 10.5px; color: var(--creme-3); }
+</style>
+
+<div class="painel">
+  Ver como
+  <div class="seg" id="papel">
+    <button aria-pressed="true" data-p="grid">No grid</button>
+    <button aria-pressed="false" data-p="host">Host</button>
+    <button aria-pressed="false" data-p="fora">De fora</button>
+  </div>
+</div>
+
+<div class="celular">
+  <div class="rolagem"><div class="tela" id="tela"></div></div>
+  <div class="barra" id="barra"></div>
+
+  <div class="veu" id="veu"></div>
+
+  <aside class="lateral" id="lateral" aria-label="Pilotos do lobby">
+    <header>
+      <b>Pilotos</b>
+      <small id="resumo"></small>
+      <div class="vagas" id="vagas"></div>
+      <input class="busca" placeholder="Buscar piloto">
+    </header>
+    <div class="lista" id="lista"></div>
+  </aside>
+
+  <section class="cartao" id="cartao" aria-label="Cartão do piloto">
+    <div class="banner"><button class="fechar" id="fechar" aria-label="Fechar">✕</button><span class="div" id="cDiv"></span></div>
+    <div class="corpo">
+      <div class="cabeca">
+        <div class="miniCarta"><span class="n" id="cNota"></span><span class="rosto"></span></div>
+        <div class="quem"><b id="cNome"></b><small id="cSub"></small></div>
+      </div>
+      <div class="chips" id="cChips"></div>
+      <div class="numeros" id="cNum"></div>
+      <div class="selos">
+        <div class="selo"><i style="--s:#c9a227">🏁</i>Vencedor</div>
+        <div class="selo"><i style="--s:#c2b3a1">⏱</i>Pole</div>
+        <div class="selo"><i style="--s:#6fbf73">🛡</i>Piloto limpo</div>
+      </div>
+      <div class="acoes" id="cAcoes"></div>
+    </div>
+  </section>
+</div>
+<p class="nota-rodape">Esboço com dados de exemplo, na ordem da página do lobby de hoje: capa (etiquetas, compartilhar, nome, horário, host), faixa pista · carros · corrida, avisos, código da sala, Discords, Configuração e Gerenciar. O que muda: as abas Grid · Configuração saem; o grid vai para o menu lateral (botão “11 de 16” ao lado do host, ou arrastando da borda direita) e a Configuração fica direto na página. Depois da corrida, o Resultado entra antes da Configuração.</p>
+
+<script>
+const D = { ignicao: ['Ignição','var(--div-ignicao)'], combustao: ['Combustão','var(--div-combustao)'], chama: ['Chama','var(--div-chama)'], faisca: ['Faísca','var(--div-faisca)'] };
+const VAGAS = 16;
+const pilotos = [
+  { nome:'vitorsoodre', div:'ignicao', nota:91, pi:1689.4, ok:true, host:true, paddock:'VITU', eq:'Volante', corr:84, vit:21, pod:47, carro:'Porsche 911 RSR' },
+  { nome:'CarlosBraga', div:'ignicao', nota:88, pi:1652.1, ok:true, paddock:'Paddock Exemplo', eq:'Volante', corr:66, vit:14, pod:33, carro:'Mazda RX-VISION GT3' },
+  { nome:'Ren_Live', div:'combustao', nota:82, pi:1544.0, ok:true, eq:'Controle', corr:52, vit:6, pod:19, carro:'BMW M6 GT3' },
+  { nome:'Lucas_Apex', div:'combustao', nota:80, pi:1521.7, ok:true, paddock:'VITU', eq:'Volante', corr:40, vit:4, pod:15 },
+  { nome:'bia_nogueira', div:'chama', nota:74, pi:1402.3, ok:true, eq:'Controle', corr:31, vit:2, pod:8 },
+  { nome:'FW_Speedkid', div:'chama', nota:71, pi:1388.9, ok:true, eq:'Volante', corr:28, vit:1, pod:6 },
+  { nome:'Marcao_R', div:'chama', nota:69, pi:1360.0, ok:true, eq:'Controle', corr:22, vit:0, pod:4 },
+  { nome:'NeoDrift', div:'faisca', nota:62, pi:1281.5, ok:true, eq:'Controle', corr:15, vit:0, pod:1 },
+  { nome:'Ry_Vuelta', div:'faisca', nota:58, pi:1244.2, ok:false, eq:'Controle', corr:9, vit:0, pod:0 },
+  { nome:'Zeca_V8', div:'chama', nota:66, pi:1331.8, ok:false, paddock:'Paddock Exemplo', eq:'Volante', corr:19, vit:0, pod:3 },
+  { nome:'Novato_99', div:null, nota:null, pi:1200, ok:false, eq:'Controle', corr:0, vit:0, pod:0 },
+  { nome:'Mk_Turbo', div:'faisca', nota:60, pi:1262.0, fila:1, eq:'Controle', corr:12, vit:0, pod:1 },
+  { nome:'Beto_Tune', div:'chama', nota:67, pi:1340.4, fila:2, eq:'Volante', corr:20, vit:1, pod:2 },
+];
+let papel = 'grid';
+const $ = id => document.getElementById(id);
+const cor = p => p.div ? D[p.div][1] : 'var(--creme-3)';
+const ini = n => n.replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase();
+const noGrid = pilotos.filter(p => !p.fila), conf = noGrid.filter(p => p.ok), fila = pilotos.filter(p => p.fila);
+const TRACADO = '<svg viewBox="0 0 100 100" class="tracado" aria-hidden="true"><path d="M14 50 C14 20 40 18 46 34 C52 50 70 54 78 40 C86 26 72 14 60 22 L24 80 C18 88 14 70 14 50 Z"/></svg>';
+
+function pagina() {
+  const host = papel === 'host', fora = papel === 'fora';
+  return `
+  <div class="capa">
+    <div class="linhaTopo">
+      <span class="chips">
+        <span class="chip status">Confirmação aberta</span><span class="chip">GT7</span><span class="chip pi">Vale PI</span>
+        <span class="chip privado">🔒 Privado · VITU</span><span class="chip ev">Evento · 1,5×</span><span class="chip regras">⚠ 3 regras</span>
+      </span>
+      <span class="esp"></span>
+      <button class="icone" aria-label="Compartilhar">↗</button>
+    </div>
+    <div style="display:grid;gap:6px">
+      <h1>Gr.3 quinta à noite</h1>
+      <div class="quando"><b>23:30</b><span>Hoje · <span class="falta">começa em 18 min</span> · corrida às 23:35</span></div>
+      <div class="hostLinha">
+        <span class="host">Host <b>vitorsoodre</b></span>
+        <button class="btn-pilotos" data-abrir aria-label="Abrir pilotos">
+          <span class="pilha">${noGrid.slice(0,3).map(p => `<span style="background:${cor(p)}"></span>`).join('')}</span>
+          <span>${noGrid.length} de ${VAGAS}</span><small>›</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pad"><div class="faixa">
+    <div class="pista">${TRACADO}<small>Pista</small><b>Suzuka</b><span>Suzuka · Completo</span></div>
+    <div><small>Carros</small><b>Gr.3</b><span>BoP ligado</span></div>
+    <div><small>Corrida</small><b>15 voltas</b><span>1 parada</span></div>
+  </div></div>
+
+  <div class="pad"><p class="ld-aviso">Corrida do evento <a>Coruja · Turno 3</a>: os pontos da posição valem 1,5× no PI (DNF, DSQ e DNS continuam iguais). Quem somar mais pontos no evento ganha a insígnia no perfil.</p></div>
+
+  <div class="pad">${fora
+    ? '<p class="cod-vazio">O código da sala aparece aqui para quem estiver no grid.</p>'
+    : `<div class="codigo"><span><small>Código da sala</small><b>4F7K2Q</b></span><span style="display:flex;gap:6px">${host ? '<button class="bt">Trocar</button>' : ''}<button class="bt laranja">Copiar</button></span></div>`}</div>
+
+  ${papel === 'grid' ? '<div class="pad"><div class="minha"><span>Presença confirmada.</span><button>Sair do grid</button></div></div>' : ''}
+
+  <div class="pad discords">
+    <a class="ld-discord"><span class="dc">◉</span><span><b>Discord do lobby</b><small>discord.gg/vitu</small></span><span>↗</span></a>
+    <a class="ld-discord"><span class="dc">◉</span><span><b>Discord do Racing Ignition</b><small>discord.gg/xfrpkpt8c</small></span><span>↗</span></a>
+  </div>
+
+  <div class="pad"><h2 class="titulo">Configuração</h2></div>
+
+  <div class="pad"><div class="ld-regras"><small>⚠ REGRAS DO HOST · 3</small><ul><li>*HORÁRIO RIGOROSO.</li><li>*QUEM NÃO CONSEGUIR ENTRAR FICA DE FORA.</li><li>*QUEM SE INSCREVER E NÃO CONFIRMAR PRESENÇA FICA DE FORA SE A VAGA FOR PREENCHIDA.</li></ul><p>Quebrar uma regra do host pode dar DSQ.</p></div></div>
+
+  <div class="pad"><div class="cartaoC">
+    <small class="rotulo">Corrida</small>
+    <div class="trilha"><div class="q">QUALI</div><div class="c"><span>15 VOLTAS</span><i class="box" style="left:50%"></i><i class="band"></i></div></div>
+    <div class="leg"><span><b>5</b> min de quali</span><span>1 parada obrigatória</span><span><b>15</b> voltas</span></div>
+  </div></div>
+
+  <div class="pad"><div class="cartaoC">
+    <div class="cab2"><small class="rotulo">Pneus · corrida</small><small class="fraco">Trocar de composto</small></div>
+    <div class="pneus3"><div class="pn"><span class="ob">OBRIG.</span><span class="roda" style="--c:#f6eee3"><i></i></span><b>Duro</b></div><div class="pn"><span class="ob">OBRIG.</span><span class="roda" style="--c:#f2c230"><i></i></span><b>Médio</b></div><div class="pn"><span class="roda" style="--c:#e0452b"><i></i></span><b>Macio</b></div></div>
+    <div class="sempre"><span>Sempre liberados:</span><span><i style="--c:#6fbf73"></i>Intermediário</span><span><i style="--c:#5aa9e6"></i>Chuva forte</span></div>
+  </div></div>
+
+  <div class="pad medidores">
+    <div class="medidor"><small style="color:var(--amarelo)">⚙ Desgaste</small><b>8<em>×</em></b><div class="niveis"><i style="background:#6fbf73"></i><i style="background:#6fbf73"></i><i style="background:#6fbf73"></i><i style="background:#f2c230"></i><i style="background:#f2c230"></i><i style="background:#f2c230"></i><i style="background:#e0452b"></i><i style="background:#e0452b"></i><i style="background:var(--linha)"></i><i style="background:var(--linha)"></i></div></div>
+    <div class="medidor"><small style="color:#5aa9e6">💧 Combustível</small><b>5<em>×</em> <span class="extra">11 litros/segundo</span></b><div class="niveis"><i style="background:#5aa9e6"></i><i style="background:#5aa9e6"></i><i style="background:#5aa9e6"></i><i style="background:#5aa9e6"></i><i style="background:#5aa9e6"></i><i style="background:var(--linha)"></i><i style="background:var(--linha)"></i><i style="background:var(--linha)"></i><i style="background:var(--linha)"></i><i style="background:var(--linha)"></i></div></div>
+  </div>
+
+  <div class="pad icones">
+    ${[['☁','Clima','Variável','var(--creme-2)'],['🚗','Dano','Pesado','var(--vermelho)'],['⇛','Ultrap.','REAL','var(--roxo)'],['👻','Fantasma','Sim','var(--creme-2)'],['◍','Região','Brasil','var(--verde)']]
+      .map(([i,r,v,c]) => `<div class="ic" style="--c:${c}"><i>${i}</i><small>${r}</small><b>${v}</b></div>`).join('')}
+  </div>
+
+  <div class="pad"><p class="credito">Foto da pista: autor, CC BY-SA.</p></div>
+
+  ${host ? `<div class="pad"><details class="secao gerenciar"><summary>Gerenciar lobby <small>6 opções ›</small></summary>
+    <div class="ger-item"><span>Editar lobby<small>Pista, carros, vagas, pneus e regras; grid e fila são avisados</small></span>›</div>
+    <div class="ger-item"><span>Adiar<small>Grid e fila são avisados; quem confirmou continua confirmado</small></span>›</div>
+    <div class="ger-item"><span>Host não pontua<small>Fica no grid, fora do resultado e sem DNS</small></span>›</div>
+    <div class="ger-item"><span>Passar o host<small>Uma vez por lobby</small></span>›</div>
+    <div class="ger-item"><span>Salvar como modelo<small>Para criar este lobby de novo no Criar lobby</small></span>›</div>
+    <div class="ger-item perigo"><span>Cancelar lobby<small>Grid e fila são avisados; ninguém é punido</small></span>›</div>
+  </details></div>` : ''}`;
+}
+
+function barra() {
+  if (papel === 'grid') return '<button class="principal">✓ Presença confirmada</button><small>A sala fecha na largada, às 23:30.</small>';
+  if (papel === 'host') return `<button class="principal">Abrir o lobby no GT7</button><small>Confirmação aberta: ${conf.length} de ${noGrid.length} confirmados.</small>`;
+  return `<button class="principal">Entrar no grid</button><small>Restam ${VAGAS - noGrid.length} vagas.</small>`;
+}
+
+function item(p, i) {
+  return `<button class="piloto ${p.fila ? 'fila' : ''}" data-i="${i}" style="--cor:${cor(p)}">
+    <span class="av"><span class="foto">${ini(p.nome)}</span>${p.fila ? '' : `<span class="pres ${p.ok ? 'ok' : ''}"></span>`}</span>
+    <span class="nome"><b>${p.nome}${p.host ? '<span class="coroa">♛ host</span>' : ''}</b><small>${p.div ? D[p.div][0] : 'Sem divisão'}${p.fila ? ' · ' + p.fila + 'º na fila' : p.carro ? ' · ' + p.carro : ''}</small></span>
+    <span class="nota">${p.nota ?? '–'}</span>
+  </button>`;
+}
+function lateral() {
+  const idx = pilotos.map((p,i) => [p,i]);
+  const g = (t, arr) => arr.length ? `<div class="grupo">${t} — ${arr.length}</div>` + arr.map(([p,i]) => item(p,i)).join('') : '';
+  $('resumo').textContent = `${noGrid.length} de ${VAGAS} no grid · ${conf.length} confirmados · ${fila.length} na fila`;
+  $('vagas').innerHTML = Array.from({ length: VAGAS }, (_, i) => `<i class="${i < conf.length ? 'ok' : i < noGrid.length ? 'esp' : ''}"></i>`).join('');
+  $('lista').innerHTML = g('Host', idx.filter(([p]) => p.host)) + g('Confirmados', idx.filter(([p]) => p.ok && !p.host)) + g('Sem confirmar', idx.filter(([p]) => !p.ok && !p.fila)) + g('Fila', idx.filter(([p]) => p.fila));
+}
+function desenhar() { $('tela').innerHTML = pagina(); $('barra').innerHTML = barra(); }
+desenhar(); lateral();
+
+function abrirLateral(v) { $('lateral').classList.toggle('aberto', v); $('veu').classList.toggle('aberto', v); if (!v) fecharCartao(); }
+function fecharCartao() { $('cartao').classList.remove('aberto'); document.querySelectorAll('.piloto.ativo').forEach(b => b.classList.remove('ativo')); }
+document.addEventListener('click', e => { if (e.target.closest('[data-abrir]')) abrirLateral(true); });
+$('veu').onclick = () => $('cartao').classList.contains('aberto') ? fecharCartao() : abrirLateral(false);
+$('fechar').onclick = fecharCartao;
+
+$('lista').onclick = e => {
+  const b = e.target.closest('.piloto'); if (!b) return;
+  document.querySelectorAll('.piloto.ativo').forEach(x => x.classList.remove('ativo')); b.classList.add('ativo');
+  const p = pilotos[b.dataset.i];
+  $('cartao').style.setProperty('--cor', cor(p));
+  $('cDiv').textContent = p.div ? D[p.div][0] : 'Em avaliação';
+  $('cNota').textContent = p.nota ?? '–';
+  $('cNome').textContent = p.nome;
+  $('cSub').textContent = (p.div ? p.pi.toFixed(2).replace('.', ',') + ' PI' : 'Primeira corrida') + (p.host ? ' · host do lobby' : '');
+  $('cChips').innerHTML =
+    (p.fila ? `<span class="chip">${p.fila}º na fila</span>` : `<span class="chip ${p.ok ? 'ok' : ''}">${p.ok ? '● Confirmado' : '○ Sem confirmar'}</span>`) +
+    (p.carro ? `<span class="chip">🏎 ${p.carro}</span>` : '') +
+    (p.paddock ? `<span class="chip paddock">⛨ ${p.paddock}</span>` : '') +
+    `<span class="chip">${p.eq}</span>`;
+  $('cNum').innerHTML = `<div><b>${p.corr}</b><small>corridas</small></div><div><b>${p.vit}</b><small>vitórias</small></div><div><b>${p.pod}</b><small>pódios</small></div><div><b>${p.corr ? Math.round(p.pod / p.corr * 100) + '%' : '–'}</b><small>pódio</small></div>`;
+  const hostAcoes = papel === 'host' && !p.host
+    ? `<div class="host">${p.fila ? '<button>Subir para o grid</button>' : p.ok ? '<button>Passar o host</button>' : '<button>Confirmar</button>'}<button class="perigo">Remover</button></div>` : '';
+  $('cAcoes').innerHTML = `<button class="principal2">Ver perfil</button><button>Comparar comigo</button>${hostAcoes}`;
+  $('cartao').classList.add('aberto');
+};
+
+$('papel').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  papel = b.dataset.p;
+  document.querySelectorAll('#papel button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fecharCartao(); desenhar();
+};
+
+let x0 = null;
+const cel = document.querySelector('.celular');
+cel.addEventListener('pointerdown', e => { const r = cel.getBoundingClientRect(); if (r.right - e.clientX < 24) x0 = e.clientX; });
+cel.addEventListener('pointerup', e => { if (x0 !== null && x0 - e.clientX > 40) abrirLateral(true); x0 = null; });
+</script>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520" role="img" aria-label="Raposa do Racing Ignition, de macacão, fazendo joinha">
+  <!-- sombra -->
+  <ellipse cx="200" cy="500" rx="118" ry="12" fill="#17110C" opacity=".22"/>
+
+  <!-- cauda (atrás do corpo): três faixas como no logo -->
+  <path d="M232,336 C304,356 366,322 378,252 C384,212 366,178 340,166 C354,222 330,284 246,304 Z" fill="#EE8A2C"/>
+  <path d="M240,318 C300,326 346,294 354,240 C358,214 350,194 340,186 C342,236 320,278 244,300 Z" fill="#F6EEE3"/>
+  <path d="M244,304 C294,306 332,282 338,238 C340,222 338,210 334,202 C330,240 306,270 246,290 Z" fill="#D9731A"/>
+  <path d="M340,166 C366,178 384,212 378,252 C376,232 364,200 340,186 Z" fill="#F6EEE3"/>
+
+  <!-- pernas -->
+  <polygon points="162,352 199,352 195,470 168,470" fill="#EE8A2C"/>
+  <polygon points="181,352 199,352 195,470 183,470" fill="#D9731A"/>
+  <polygon points="203,352 240,352 234,470 207,470" fill="#EE8A2C"/>
+  <polygon points="222,352 240,352 234,470 221,470" fill="#D9731A"/>
+  <polygon points="162,352 167,352 171,470 168,470" fill="#2C2017"/>
+  <polygon points="235,352 240,352 234,470 231,470" fill="#2C2017"/>
+  <!-- botas -->
+  <polygon points="164,464 198,464 204,492 150,492 152,478" fill="#17110C"/>
+  <polygon points="204,464 238,464 250,478 254,492 200,492" fill="#17110C"/>
+  <polygon points="150,488 204,488 204,496 148,496" fill="#F6EEE3"/>
+  <polygon points="200,488 254,488 256,496 200,496" fill="#F6EEE3"/>
+
+  <!-- capacete debaixo do braço (lado esquerdo da imagem) -->
+  <path d="M58,330 C56,286 90,262 124,266 C154,270 168,296 164,326 L162,348 L84,350 C70,350 60,342 58,330 Z" fill="#EE8A2C"/>
+  <path d="M58,330 C56,300 70,280 92,270 C80,290 76,314 84,350 C70,350 60,342 58,330 Z" fill="#D9731A"/>
+  <path d="M96,290 L160,292 C164,302 165,314 163,324 L110,322 C100,320 94,308 96,290 Z" fill="#17110C"/>
+  <path d="M112,296 L150,297 L148,304 L114,303 Z" fill="#F6EEE3" opacity=".35"/>
+  <path d="M62,334 L163,331 L163,340 L66,343 Z" fill="#F6EEE3"/>
+
+  <!-- corpo: macacão -->
+  <polygon points="148,226 252,226 264,250 248,352 154,352 138,250" fill="#EE8A2C"/>
+  <polygon points="200,226 252,226 264,250 248,352 200,352" fill="#D9731A"/>
+  <polygon points="182,230 220,230 215,298 200,312 186,298" fill="#F6EEE3"/>
+  <polygon points="145,262 155,262 166,350 157,350" fill="#17110C"/>
+  <polygon points="247,262 257,262 245,350 236,350" fill="#17110C"/>
+  <polygon points="156,338 246,338 245,356 157,356" fill="#2C2017"/>
+  <polygon points="192,340 210,340 210,354 192,354" fill="#EE8A2C"/>
+  <polygon points="186,206 214,206 222,230 178,230" fill="#E8DCCB"/>
+  <polygon points="172,220 230,220 236,236 166,236" fill="#F6EEE3"/>
+  <!-- raposinha no peito -->
+  <g transform="translate(222,252) scale(.12)">
+    <polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#17110C"/>
+    <polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#F6EEE3"/>
+  </g>
+
+  <!-- braço que segura o capacete -->
+  <polygon points="144,230 160,244 140,300 122,292" fill="#EE8A2C"/>
+  <polygon points="150,236 160,244 140,300 132,296" fill="#D9731A"/>
+  <polygon points="124,280 142,286 138,296 120,290" fill="#F6EEE3"/>
+  <path d="M116,288 C132,282 146,290 146,304 C146,316 132,320 120,316 C110,312 108,294 116,288 Z" fill="#17110C"/>
+
+  <!-- braço do joinha -->
+  <polygon points="252,232 268,246 308,290 292,302" fill="#D9731A"/>
+  <polygon points="292,302 308,290 330,228 312,222" fill="#EE8A2C"/>
+  <polygon points="300,276 314,280 310,292 296,288" fill="#17110C"/>
+  <polygon points="306,232 334,236 332,246 304,242" fill="#F6EEE3"/>
+  <!-- luva com o polegar para cima -->
+  <path d="M302,206 L336,204 C344,212 344,230 338,238 L306,240 C298,232 298,214 302,206 Z" fill="#17110C"/>
+  <rect x="305" y="170" width="16" height="44" rx="8" fill="#17110C"/>
+  <path d="M310,214 H334 M310,224 H334" stroke="#3A2B1F" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- cabeça (símbolo do app, facetado), piscando -->
+  <g transform="translate(72,8)">
+    <polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#EE8A2C"/>
+    <polygon points="128,92 156,92 196,40 214,130 170,150 128,140" fill="#D9731A"/>
+    <polygon points="100,92 128,92 128,140 86,130" fill="#F4A04E"/>
+    <polygon points="66,60 94,92 56,112" fill="#17110C"/>
+    <polygon points="190,60 162,92 200,112" fill="#17110C"/>
+    <polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#F6EEE3"/>
+    <polygon points="128,178 156,138 214,130 170,168 128,220" fill="#E8DCCB"/>
+    <!-- olho aberto -->
+    <polygon points="76,114 112,124 92,134" fill="#17110C"/>
+    <circle cx="96" cy="124" r="3" fill="#F6EEE3"/>
+    <!-- olho piscando -->
+    <path d="M146,126 Q162,112 178,124" fill="none" stroke="#17110C" stroke-width="7" stroke-linecap="round"/>
+    <!-- bochechas -->
+    <ellipse cx="74" cy="150" rx="9" ry="5" fill="#E0452B" opacity=".5"/>
+    <ellipse cx="182" cy="150" rx="9" ry="5" fill="#E0452B" opacity=".5"/>
+    <!-- sorriso aberto -->
+    <path d="M106,174 Q128,204 150,174 Q128,182 106,174 Z" fill="#17110C"/>
+    <path d="M118,186 Q128,198 138,186 Q128,190 118,186 Z" fill="#E0452B"/>
+    <polygon points="114,202 142,202 128,220" fill="#17110C"/>
+  </g>
+
+  <!-- brilhos -->
+  <path d="M356,110 l4,10 10,4 -10,4 -4,10 -4,-10 -10,-4 10,-4z M44,200 l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z" fill="#F2C230"/>
+</svg>

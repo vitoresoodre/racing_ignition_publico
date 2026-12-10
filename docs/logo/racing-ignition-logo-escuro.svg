@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 360" width="512" height="360">
+<rect width="512" height="360" fill="#17110C"/>
+<g transform="translate(131,-14) scale(0.98)"><g>  <path d="M150,150 C205,142 232,104 230,54 C218,90 192,114 156,124 Z" fill="#EE8A2C"/>
+  <path d="M156,170 C212,172 246,138 252,94 C236,128 206,146 162,148 Z" fill="#F6EEE3"/>
+  <path d="M150,192 C198,204 234,184 248,150 C230,168 200,178 158,170 Z" fill="#EE8A2C"/><g transform="translate(-26,0)">  <polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#EE8A2C"/>
+  <polygon points="66,60 94,92 56,112" fill="#17110C"/>
+  <polygon points="190,60 162,92 200,112" fill="#17110C"/>
+  <polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#F6EEE3"/>
+  <polygon points="80,118 110,126 92,132" fill="#17110C"/>
+  <polygon points="176,118 146,126 164,132" fill="#17110C"/>
+  <polygon points="114,202 142,202 128,220" fill="#17110C"/></g></g></g>
+<text x="256" y="264" font-family="'Arial Black','Segoe UI Black',Impact,sans-serif" font-style="italic" font-weight="900" text-anchor="middle" font-size="34" letter-spacing="14" fill="#F6EEE3">RACING</text>
+<text x="256" y="336" font-family="'Arial Black','Segoe UI Black',Impact,sans-serif" font-style="italic" font-weight="900" text-anchor="middle" font-size="72" letter-spacing="2" fill="#EE8A2C">IGNITION</text>
+</svg>

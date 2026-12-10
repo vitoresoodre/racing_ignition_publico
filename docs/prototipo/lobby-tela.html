@@ -1,0 +1,246 @@
+<title>Página do lobby</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; capa com a foto da pista e o essencial, faixa de 3 blocos (pista, carros, corrida), código da sala, abas placar Grid · Configuração, gerenciar em lista e barra fixa. Grid com a micro carta de cada piloto. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --div-faisca: #c9a227; --div-chama: #ee8a2c; --div-combustao: #e0452b; --div-ignicao: #fff4e4;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 9px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { display: grid; gap: 14px; padding-bottom: 104px; }
+.pad { padding: 0 14px; }
+
+/* capa */
+.capa { position: relative; aspect-ratio: 10 / 6.2; max-width: 100%; background: radial-gradient(100% 120% at 20% 0%, #8fb3d9, #3a5576 40%, #141c27 85%); display: grid; align-content: end; padding: 12px 14px 12px; gap: 6px; }
+.capa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(23 17 12 / .15) 20%, rgb(23 17 12 / .95)); }
+.capa > * { position: relative; z-index: 1; }
+.capa .topo { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; z-index: 1; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.chip { font: 800 10px var(--fonte); padding: 3px 7px; border-radius: 6px; background: rgb(23 17 12 / .72); border: 1px solid rgb(246 238 227 / .2); color: var(--creme); }
+.chip.pi { background: var(--laranja); color: var(--breu); border-color: var(--laranja); font-style: italic; }
+.chip.pad { color: #d8c6ff; border-color: rgb(165 124 255 / .6); }
+.chip.status { color: var(--verde); border-color: rgb(111 191 115 / .5); }
+.chip.regras { color: var(--amarelo); border-color: rgb(242 194 48 / .55); cursor: pointer; }
+.partilhar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgb(246 238 227 / .25); background: rgb(23 17 12 / .7); color: var(--creme); display: grid; place-items: center; cursor: pointer; flex: none; }
+.partilhar svg { width: 16px; height: 16px; }
+.capa h1 { margin: 0; font: italic 900 24px var(--fonte); line-height: 1.05; text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+.quando { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--creme-2); }
+.quando b { font: italic 900 26px var(--fonte); color: var(--creme); line-height: 1; font-variant-numeric: tabular-nums; }
+.quando .falta { color: var(--laranja); font-weight: 700; }
+.host { font-size: 12px; color: var(--creme-2); }
+.host a { color: var(--creme); font-weight: 700; }
+
+/* faixa de 3 */
+.faixa { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--breu-2); }
+.faixa > div { padding: 9px 10px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.faixa > div + div { border-left: 1px solid var(--linha); }
+.faixa small { font: 700 9px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); }
+.faixa b { font: 700 12.5px var(--fonte); line-height: 1.2; }
+.faixa span { font-size: 11px; color: var(--creme-2); }
+.faixa .pista { grid-template-columns: 30px 1fr; column-gap: 8px; align-items: center; }
+.faixa .pista svg { grid-row: span 3; width: 30px; height: 30px; }
+.faixa .pista svg path { fill: none; stroke: var(--laranja); stroke-width: 6; stroke-linejoin: round; }
+
+/* código */
+.codigo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--laranja) 55%, var(--linha)); border-radius: 12px; background: radial-gradient(120% 140% at 0% 100%, rgb(238 138 44 / .2), transparent 60%), var(--breu-2); }
+.codigo small { display: block; font: 700 9.5px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--laranja); }
+.codigo b { font: italic 900 24px var(--fonte); letter-spacing: .14em; }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 10px; padding: 8px 12px; font: italic 800 12.5px var(--fonte); cursor: pointer; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+.aviso { font-size: 12px; color: var(--creme-2); padding: 9px 12px; border: 1px dashed var(--linha); border-radius: 10px; }
+
+/* abas placar */
+.abas { display: flex; gap: 4px; }
+.abas button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 13px var(--fonte); }
+.abas .aba { display: flex; flex-direction: column; align-items: center; padding: 8px 8px 9px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgb(238 138 44 / .55); }
+.abas .aba small { font: 600 9.5px var(--fonte); color: var(--creme-3); font-style: normal; }
+.abas button[aria-selected="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-selected="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.abas button[aria-selected="true"] .aba small { color: rgb(23 17 12 / .7); }
+
+/* grid com micro carta */
+.grid-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--creme-3); margin-bottom: 6px; }
+.luzes { display: flex; gap: 3px; }
+.luzes i { width: 8px; height: 8px; border-radius: 50%; background: var(--breu-3); border: 1px solid var(--linha); }
+.luzes i.on { background: var(--vermelho); border-color: var(--vermelho); box-shadow: 0 0 5px rgb(224 69 43 / .7); }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.lin { display: grid; grid-template-columns: 22px 38px 1fr auto; gap: 9px; align-items: center; padding: 6px 10px 6px 6px; border: 1px solid var(--linha); border-radius: 11px; background: var(--breu-2); }
+.lin.eu { border-color: color-mix(in srgb, var(--laranja) 60%, var(--linha)); box-shadow: inset 3px 0 0 var(--laranja); }
+.num { font: italic 900 13px var(--fonte); color: var(--creme-3); text-align: center; font-variant-numeric: tabular-nums; }
+.num.p1 { color: #f2c230; } .num.p2 { color: #d8d2c8; } .num.p3 { color: #c98a4b; }
+.num.st { font-size: 9.5px; }
+/* micro carta: moldura na cor da divisão, foto (ou raposa), nota embaixo */
+.micro { position: relative; width: 38px; height: 50px; border-radius: 6px; padding: 2px; background: var(--d, #4d463e); box-shadow: 0 2px 6px rgb(0 0 0 / .45); }
+.micro .m { width: 100%; height: 100%; border-radius: 4px; overflow: hidden; background: linear-gradient(165deg, #36312b, #171411); display: grid; place-items: center; }
+.micro svg { width: 26px; height: 26px; }
+.micro .nota { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); font: italic 900 9.5px var(--fonte); background: var(--breu); color: var(--d, var(--creme)); border: 1px solid var(--d, var(--linha)); border-radius: 4px; padding: 0 4px; line-height: 13px; }
+.micro.ignicao { --d: var(--div-ignicao); } .micro.combustao { --d: var(--div-combustao); } .micro.chama { --d: var(--div-chama); } .micro.faisca { --d: var(--div-faisca); }
+.quem { min-width: 0; display: grid; gap: 2px; }
+.quem b { font: 700 13.5px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quem span { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--creme-3); }
+.ok { color: var(--verde); font-weight: 700; } .esp { color: var(--amarelo); font-weight: 700; }
+.selo { font: 800 9.5px var(--fonte); padding: 0 5px; border-radius: 4px; border: 1px solid var(--linha); color: var(--creme-2); }
+.dir { text-align: right; display: grid; gap: 2px; justify-items: end; }
+.dir b { font: italic 800 13.5px var(--fonte); font-variant-numeric: tabular-nums; }
+.dir small { font-size: 10.5px; color: var(--creme-3); }
+.sobe { color: var(--verde); } .desce { color: var(--vermelho); }
+.volta-roxa { color: var(--roxo); }
+.mini-bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 7px; padding: 4px 8px; font: 700 11px var(--fonte); cursor: pointer; }
+.mini-bt.perigo { color: #ff8a73; border-color: rgb(224 69 43 / .5); }
+.sub { font: 800 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); margin: 12px 0 6px; display: flex; align-items: center; gap: 8px; }
+.sub::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+.minha { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--creme-3); margin-top: 8px; }
+.minha button { background: none; border: 0; color: #ff8a73; font: 700 12px var(--fonte); cursor: pointer; padding: 0; }
+
+/* configuração */
+.regras { border: 1px solid rgb(242 194 48 / .5); background: color-mix(in srgb, var(--amarelo) 8%, var(--breu-2)); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; margin-bottom: 10px; }
+.regras small { font: 800 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--amarelo); }
+.regras ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.regras p { margin: 0; font-size: 11px; color: var(--creme-3); }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.spec { border: 1px solid var(--linha); border-radius: 10px; background: var(--breu-2); padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.spec.largo { grid-column: 1 / -1; }
+.spec small { font: 700 9.5px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); }
+.spec b { font: 700 13px var(--fonte); }
+.pneus { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.pneu { font: 700 11px var(--fonte); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--laranja); background: color-mix(in srgb, var(--laranja) 14%, transparent); }
+.pneu.obrig { border-color: var(--amarelo); background: var(--amarelo); color: var(--breu); }
+.credito { font-size: 10.5px; color: var(--creme-3); margin-top: 8px; }
+
+/* gerenciar */
+.gerenciar { border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--breu-2); }
+.gerenciar summary { list-style: none; cursor: pointer; padding: 11px 12px; display: flex; justify-content: space-between; font: italic 800 14px var(--fonte); }
+.gerenciar summary::-webkit-details-marker { display: none; }
+.gerenciar summary small { font: 600 11px var(--fonte); color: var(--creme-3); font-style: normal; }
+.ger-item { display: grid; grid-template-columns: 1fr 12px; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--linha); }
+.ger-item b { font: 700 13px var(--fonte); display: block; }
+.ger-item small { font-size: 11px; color: var(--creme-3); }
+.ger-item.perigo b { color: #ff8a73; }
+
+.barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, var(--breu) 30%); display: grid; gap: 5px; z-index: 5; }
+.principal { width: 100%; border: 0; border-radius: 11px; padding: 12px; background: var(--laranja); color: var(--breu); font: italic 900 15px var(--fonte); cursor: pointer; }
+.barra small { text-align: center; color: var(--creme-3); font-size: 11px; }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+</style>
+
+<div class="painel"><span>Ver como:</span>
+  <span class="seg" id="seg-quem"><button type="button" data-quem="grid" aria-pressed="true">No grid</button><button type="button" data-quem="host">Host</button><button type="button" data-quem="fora">De fora</button></span>
+  <span class="seg" id="seg-fase"><button type="button" data-fase="antes" aria-pressed="true">Antes</button><button type="button" data-fase="depois">Resultado</button></span>
+</div>
+<div class="celular"><div class="tela" id="tela"></div><div class="barra" id="barra"></div></div>
+<p class="nota">Esboço com dados de exemplo. A micro carta é a Carta do Piloto em miniatura: moldura na cor da divisão, foto (ou a raposa) e a nota da carta embaixo. Troque o "Ver como" e a fase para ver as variações.</p>
+
+<script>
+const RAPOSA = '<svg viewBox="36 34 184 192" aria-hidden="true"><polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#5a524a"/><polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#6e655b"/><polygon points="66,60 94,92 56,112" fill="#1c1916"/><polygon points="190,60 162,92 200,112" fill="#1c1916"/></svg>';
+const FOTO = c => `<svg viewBox="0 0 30 40" aria-hidden="true"><rect width="30" height="40" fill="${c}"/><circle cx="15" cy="15" r="7" fill="rgb(246 238 227 / .55)"/><path d="M3 40c1-9 6-13 12-13s11 4 12 13z" fill="rgb(246 238 227 / .55)"/></svg>`;
+const GRID = [
+  { nome: 'CarlosBraga', gt7: null, div: 'ignicao', nota: 91, pi: '1.516,20', ok: true, foto: '#6b4a34' },
+  { nome: 'vitorsoodre', gt7: 'Sodre', div: 'ignicao', nota: 88, pi: '1.508,57', ok: true, host: true, eu: true, foto: null },
+  { nome: 'Ren_Live', gt7: 'Renato', div: 'combustao', nota: 82, pi: '1.472,10', ok: true, foto: '#3a5576' },
+  { nome: 'FW_Speedkid', gt7: null, div: 'chama', nota: 74, pi: '1.401,33', ok: false, foto: null },
+  { nome: 'bia_nogueira', gt7: 'Bia', div: 'chama', nota: 69, pi: '1.388,00', ok: true, foto: '#5b3aa6' },
+  { nome: 'Ry_Vuelta', gt7: null, div: 'faisca', nota: 58, pi: '1.290,40', ok: false, foto: null },
+];
+const RESULT = [['1', 'p1', 1, '2:18.441', true, '+25,00'], ['2', 'p2', 0, '2:18.903', false, '+20,00'], ['3', 'p3', 2, '2:19.120', false, '+15,00'], ['DNF', 'st', 3, '', false, '−15,00'], ['4', '', 4, '2:20.015', false, '+5,00'], ['5', '', 5, '2:21.300', false, '0,00']];
+
+let quem = 'grid', fase = 'antes', aba = 'grid';
+const micro = p => `<span class="micro ${p.div}"><span class="m">${p.foto ? FOTO(p.foto) : RAPOSA}</span><span class="nota">${p.nota}</span></span>`;
+
+function grid() {
+  const host = quem === 'host';
+  return `<div class="grid-cab"><span><b style="color:var(--creme)">${GRID.length} de 14</b> no grid · ${GRID.filter(p => p.ok || p.host).length} confirmados</span><span class="luzes">${Array.from({ length: 14 }, (_, i) => `<i class="${i < GRID.length ? 'on' : ''}"></i>`).join('')}</span></div>
+    <ol class="lista">${GRID.map((p, i) => `<li class="lin ${p.eu && quem === 'grid' ? 'eu' : ''}"><span class="num">${i + 1}</span>${micro(p)}
+      <span class="quem"><b>${p.nome}</b><span>${p.gt7 ? `GT7: ${p.gt7}` : ''}${p.host ? '<span class="ok">Host ✓</span>' : p.ok ? '<span class="ok">✓ Confirmado</span>' : '<span class="esp">Aguardando</span>'}</span></span>
+      <span class="dir"><b>${p.pi}</b>${host && !p.host ? (p.ok ? '<button type="button" class="mini-bt perigo">Remover</button>' : '<button type="button" class="mini-bt">Confirmar</button>') : '<small>PI</small>'}</span></li>`).join('')}</ol>
+    <div class="sub">Fila de espera · 1</div>
+    <ol class="lista"><li class="lin"><span class="num">1</span>${micro({ div: 'faisca', nota: 52, foto: null })}<span class="quem"><b>Mk_Turbo</b><span>Entra se abrir vaga</span></span><span class="dir"><b>1.250,00</b><small>PI</small></span></li></ol>
+    ${quem === 'grid' ? '<div class="minha"><span>Presença confirmada.</span><button type="button">Sair do grid</button></div>' : ''}`;
+}
+function resultado() {
+  return `<div class="grid-cab"><span><b style="color:var(--creme)">Resultado oficial</b> · competitiva</span><span>publicado 23:10</span></div>
+    <ol class="lista">${RESULT.map(([pos, c, i, volta, roxa, d]) => { const p = GRID[i]; return `<li class="lin ${p.eu ? 'eu' : ''}"><span class="num ${c}">${pos === 'DNF' ? pos : pos + 'º'}</span>${micro(p)}
+      <span class="quem"><b>${p.nome}</b><span>${volta ? `<span class="${roxa ? 'volta-roxa' : ''}">${roxa ? '⚡ ' : ''}${volta}</span>` : 'Não terminou'}${i === 1 ? '<span>Largou em 3º · ▲ 1</span>' : ''}</span></span>
+      <span class="dir"><b class="${d.startsWith('+') ? 'sobe' : d.startsWith('−') ? 'desce' : ''}">${d}</b><small>PI</small></span></li>`; }).join('')}</ol>
+    <div class="sub">Prints</div><div class="aviso">Print do resultado · Print da classificação (toque para ampliar)</div>
+    <div class="minha"><span>Algo errado no resultado ou na pista?</span><button type="button" style="color:var(--laranja)">Relatar um problema</button></div>`;
+}
+function config() {
+  return `<div class="regras" id="regras"><small>⚠ Regras do host · 2</small><ul><li>Proibido o Porsche 911 RSR</li><li>Sem cortar a chicane da reta</li></ul><p>Quebrar uma regra do host pode dar DSQ.</p></div>
+    <div class="specs">
+      <div class="spec"><small>Duração</small><b>12 voltas</b></div>
+      <div class="spec"><small>Paradas</small><b>1 obrigatória</b></div>
+      <div class="spec largo"><small>Pneus</small><div class="pneus"><span class="pneu">Médio</span><span class="pneu obrig">Macio · obrigatório</span></div></div>
+      <div class="spec"><small>Desgaste</small><b>3x</b></div>
+      <div class="spec"><small>Combustível</small><b>2x</b></div>
+      <div class="spec"><small>Reabastecimento</small><b>1 L/s</b></div>
+      <div class="spec"><small>Ultrapassagem</small><b>Fraco</b></div>
+      <div class="spec"><small>Clima</small><b>Fixo (seco)</b></div>
+      <div class="spec"><small>Dano</small><b>Leve</b></div>
+      <div class="spec"><small>Fantasma</small><b>Sem fantasma</b></div>
+      <div class="spec"><small>Região</small><b>Brasil</b></div>
+    </div>
+    <p class="credito">Intermediário e chuva forte sempre liberados. Foto da pista: autor, CC BY-SA.</p>`;
+}
+
+function desenhar() {
+  const antes = fase === 'antes';
+  const abas = antes ? [['grid', 'Grid', `${GRID.length} de 14`], ['config', 'Configuração', '2 regras do host']] : [['grid', 'Resultado', '6 pilotos'], ['config', 'Configuração', '2 regras do host']];
+  document.getElementById('tela').innerHTML = `
+    <div class="capa">
+      <div class="topo"><div class="chips"><span class="chip status">${antes ? 'Aberto' : 'Publicado'}</span><span class="chip pi">Vale PI</span><span class="chip pad">VITU</span><span class="chip regras" data-ir-regras>⚠ 2 regras</span></div>
+        <button type="button" class="partilhar" aria-label="Compartilhar o lobby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+      <h1>Gr.3 quinta à noite</h1>
+      <div class="quando"><b>21:00</b><span>Hoje${antes ? ' · <span class="falta">começa em 1 h 12 min</span>' : ''} · corrida às 21:15</span></div>
+      <span class="host">Host <a href="#">vitorsoodre</a></span>
+    </div>
+    <div class="pad"><div class="faixa">
+      <div class="pista"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50 C14 20 40 18 46 34 C52 50 70 54 78 40 C86 26 72 14 60 22 L24 80 C18 88 14 70 14 50 Z"/></svg><small>Pista</small><b>Suzuka</b><span>completo</span></div>
+      <div><small>Carros</small><b>Gr.3</b><span>BoP ligado</span></div>
+      <div><small>Corrida</small><b>12 voltas</b><span>1 parada</span></div>
+    </div></div>
+    ${antes && quem !== 'fora' ? `<div class="pad"><div class="codigo"><span><small>Código da sala</small><b>4F7K2Q</b></span><button type="button" class="bt">${quem === 'host' ? 'Trocar' : 'Copiar'}</button></div></div>` : ''}
+    ${antes && quem === 'fora' ? '<div class="pad"><div class="aviso">O código da sala aparece aqui para quem estiver no grid.</div></div>' : ''}
+    <div class="pad"><div class="abas" role="tablist">${abas.map(([k, n, s]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${aba === k}"><span class="aba">${n}<small>${s}</small></span></button>`).join('')}</div></div>
+    <div class="pad">${aba === 'config' ? config() : antes ? grid() : resultado()}</div>
+    ${quem === 'host' && antes ? `<div class="pad"><details class="gerenciar"><summary>Gerenciar lobby <small>6 opções ›</small></summary>
+      <a href="#" class="ger-item"><span><b>Editar lobby</b><small>Pista, carros, vagas, pneus e regras</small></span>›</a>
+      <a href="#" class="ger-item"><span><b>Adiar</b><small>Grid e fila são avisados</small></span>›</a>
+      <a href="#" class="ger-item"><span><b>Só vou organizar</b><small>Fica no grid, fora do resultado e sem DNS</small></span>›</a>
+      <a href="#" class="ger-item"><span><b>Passar o host</b><small>Uma vez por lobby</small></span>›</a>
+      <a href="#" class="ger-item"><span><b>Salvar como modelo</b><small>Para criar de novo com 2 toques</small></span>›</a>
+      <a href="#" class="ger-item perigo"><span><b>Cancelar lobby</b><small>Ninguém é punido</small></span>›</a>
+    </details></div>` : ''}`;
+  const barra = !antes ? '' : quem === 'grid' ? '<button type="button" class="principal">✓ Presença confirmada</button><small>A sala fecha na largada, às 21:00.</small>'
+    : quem === 'host' ? '<button type="button" class="principal">Abrir o lobby no GT7</button><small>Confirmação aberta: 4 de 6 confirmados.</small>'
+    : '<button type="button" class="principal">Entrar no grid</button><small>Restam 8 vagas.</small>';
+  document.getElementById('barra').innerHTML = barra;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a, [data-ir-regras]'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); return; }
+  if (t.dataset.quem) { quem = t.dataset.quem; document.querySelectorAll('#seg-quem button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else if (t.dataset.fase) { fase = t.dataset.fase; aba = 'grid'; document.querySelectorAll('#seg-fase button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else if (t.dataset.aba) aba = t.dataset.aba;
+  else if ('irRegras' in t.dataset) aba = 'config';
+  else return;
+  desenhar();
+});
+desenhar();
+</script>

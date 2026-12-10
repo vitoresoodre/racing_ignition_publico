@@ -1,0 +1,251 @@
+<title>Minhas corridas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; resumo da temporada no topo, abas estilo placar, cartão de "agora" quando há algo a fazer, próximas com traçado, resultados em linhas com selo de posição e filtro igual ao do ranking. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --ouro: #f2c230; --prata: #d8d2c8; --bronze: #c98a4b;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
+.tela { padding: 16px 14px 24px; display: grid; gap: 16px; }
+h1 { margin: 0; font: italic 900 28px var(--fonte); line-height: 1; }
+h2 { margin: 0; font: italic 800 15px var(--fonte); display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+h2 small { font: 600 11px var(--fonte); color: var(--creme-3); font-style: normal; }
+.bloco { display: grid; gap: 8px; }
+
+/* resumo da temporada */
+.resumo { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); }
+.resumo div { padding: 9px 4px 8px; text-align: center; display: grid; gap: 1px; }
+.resumo div + div { border-left: 1px solid var(--linha); }
+.resumo b { font: italic 900 20px var(--fonte); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.resumo small { font: 600 9.5px var(--fonte); color: var(--creme-3); text-transform: uppercase; letter-spacing: .08em; }
+.resumo .sobe { color: var(--verde); }
+.resumo-legenda { font-size: 11px; color: var(--creme-3); margin-top: -10px; }
+
+/* abas estilo placar */
+.abas { display: flex; gap: 4px; }
+.abas button { --cor: var(--laranja); flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 13px var(--fonte); }
+.abas .aba { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px 10px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cor) 55%, transparent); transition: transform .15s; }
+.abas button:hover .aba { transform: translateY(-2px); color: var(--creme); }
+.abas button[aria-selected="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-selected="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.bolinha { background: var(--vermelho); color: #fff; border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; font: 800 10px var(--fonte); font-style: normal; padding: 0 5px; }
+
+/* cartão "agora" */
+.agora { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--laranja) 60%, var(--linha)); background: radial-gradient(120% 140% at 0% 100%, rgb(238 138 44 / .28), transparent 60%), var(--breu-2); padding: 12px 14px; display: grid; gap: 8px; }
+.agora .rotulo { font: 800 10px var(--fonte); letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); display: flex; align-items: center; gap: 6px; }
+.agora .rotulo i { width: 7px; height: 7px; border-radius: 50%; background: var(--laranja); box-shadow: 0 0 0 0 rgb(238 138 44 / .6); animation: pulso 1.6s infinite; }
+@keyframes pulso { 70% { box-shadow: 0 0 0 7px rgb(238 138 44 / 0); } 100% { box-shadow: 0 0 0 0 rgb(238 138 44 / 0); } }
+.agora b { font: italic 800 17px var(--fonte); }
+.agora p { margin: 0; font-size: 12.5px; color: var(--creme-2); }
+.agora .prazo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.agora .prazo span { font: 700 12px var(--fonte); color: var(--creme); font-variant-numeric: tabular-nums; }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 9px; padding: 8px 12px; font: italic 800 12.5px var(--fonte); cursor: pointer; white-space: nowrap; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+
+/* próximas: cartões com traçado */
+.proximas { display: grid; gap: 8px; }
+.prox { display: grid; grid-template-columns: 52px 1fr 54px; gap: 10px; align-items: center; padding: 9px 10px; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 12px; text-decoration: none; color: inherit; }
+.prox:hover { border-color: color-mix(in srgb, var(--laranja) 50%, var(--linha)); }
+.hora { text-align: center; display: grid; line-height: 1.05; }
+.hora b { font: italic 900 18px var(--fonte); font-variant-numeric: tabular-nums; }
+.hora small { font: 700 10px var(--fonte); color: var(--laranja); text-transform: uppercase; letter-spacing: .06em; }
+.info { min-width: 0; display: grid; gap: 3px; }
+.info b { font: 700 13.5px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--creme-3); }
+.tag { border: 1px solid var(--linha); border-radius: 5px; padding: 0 5px; font: 700 10.5px var(--fonte); color: var(--creme-2); }
+.tag.comp { color: var(--laranja); border-color: color-mix(in srgb, var(--laranja) 45%, var(--linha)); }
+.tag.grid { color: var(--verde); border-color: color-mix(in srgb, var(--verde) 45%, var(--linha)); }
+.tag.fila { color: var(--amarelo); border-color: color-mix(in srgb, var(--amarelo) 45%, var(--linha)); }
+.tag.pad { color: var(--roxo); border-color: color-mix(in srgb, var(--roxo) 45%, var(--linha)); }
+.tracado { width: 54px; height: 40px; }
+.tracado path { fill: none; stroke: var(--creme-3); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.vagas { height: 4px; border-radius: 4px; background: var(--breu-3); overflow: hidden; margin-top: 2px; }
+.vagas i { display: block; height: 100%; background: var(--laranja); }
+
+/* resultados */
+.barra-filtro { display: flex; align-items: center; gap: 10px; }
+.bt-filtro { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); border: 1px solid var(--linha); color: var(--creme); border-radius: 10px; padding: 6px 11px; font: italic 800 12px var(--fonte); cursor: pointer; }
+.bt-filtro svg { width: 14px; height: 14px; fill: none; stroke: var(--laranja); stroke-width: 2.2; stroke-linejoin: round; }
+.bt-filtro[aria-expanded="true"] { border-color: var(--laranja); }
+.contador { background: var(--laranja); color: var(--breu); border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; font: 800 10px var(--fonte); font-style: normal; padding: 0 5px; }
+.barra-filtro small { font-size: 11.5px; color: var(--creme-3); }
+.caixa { background: var(--breu-2); border: 1px solid color-mix(in srgb, var(--laranja) 40%, var(--linha)); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.rot { font: 700 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.busca { display: flex; align-items: center; gap: 8px; background: var(--breu); border: 1px solid var(--linha); border-radius: 8px; padding: 0 10px; }
+.busca:focus-within { border-color: var(--laranja); }
+.busca svg { width: 15px; height: 15px; fill: none; stroke: var(--creme-3); stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.busca input { flex: 1; min-width: 0; background: none; border: 0; color: var(--creme); font: 600 13.5px var(--fonte); padding: 8px 0; outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--laranja) 18%, var(--breu)); border-color: var(--laranja); color: var(--creme); }
+.acoes { display: flex; justify-content: space-between; align-items: center; }
+.limpar { background: none; border: 0; color: var(--creme-3); font: 600 12px var(--fonte); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+
+.resultados { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.res { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px 7px 7px; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; }
+.selo { width: 40px; height: 40px; display: grid; place-items: center; font: italic 900 17px var(--fonte); background: var(--breu-3); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); color: var(--creme); }
+.selo.p1 { background: linear-gradient(135deg, #ffe08a, var(--ouro)); color: var(--breu); }
+.selo.p2 { background: linear-gradient(135deg, #fff, var(--prata)); color: var(--breu); }
+.selo.p3 { background: linear-gradient(135deg, #e7b07a, var(--bronze)); color: var(--breu); }
+.selo.st { font-size: 11px; color: var(--creme-3); }
+.selo.st.DSQ { color: var(--vermelho); }
+.res .info small { font-size: 11px; color: var(--creme-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dir { text-align: right; display: grid; gap: 2px; justify-items: end; }
+.delta { font: italic 800 14px var(--fonte); font-variant-numeric: tabular-nums; }
+.delta.sobe { color: var(--verde); } .delta.desce { color: var(--vermelho); } .delta.nada { color: var(--creme-3); font-style: normal; font-size: 11px; font-weight: 600; }
+.volta { font: 600 10.5px var(--fonte); color: var(--creme-3); font-variant-numeric: tabular-nums; }
+.volta.rapida { color: var(--roxo); }
+.mais { justify-self: center; background: none; border: 1px solid var(--linha); color: var(--creme-2); border-radius: 9px; padding: 7px 14px; font: 700 12px var(--fonte); cursor: pointer; }
+.vazio { font-size: 12.5px; color: var(--creme-3); padding: 10px 0; }
+.vazio a { color: var(--laranja); }
+
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .agora .rotulo i { animation: none; } }
+</style>
+
+<div class="painel">
+  <span class="seg" id="seg-agora"><button type="button" data-agora="1" aria-pressed="true">Com algo a fazer</button><button type="button" data-agora="0">Sem pendência</button></span>
+</div>
+
+<div class="celular"><div class="tela" id="tela"></div></div>
+<p class="nota">Esboço com dados de exemplo. O resumo do topo e o filtro valem para a aba escolhida. Os traçados são desenhos simples no lugar dos traçados reais do app.</p>
+
+<script>
+const TRACADOS = {
+  Spa: 'M8 30 C6 20 14 10 22 12 L34 6 C42 4 48 10 44 18 L36 26 C30 32 20 36 12 34 Z',
+  Interlagos: 'M10 10 L40 8 C48 10 46 20 38 20 L24 22 C18 24 22 32 30 32 L40 34 C30 38 12 36 8 26 Z',
+  Suzuka: 'M8 20 C8 8 22 8 26 16 C30 24 40 26 44 18 C48 10 40 4 32 8 L14 30 C10 34 8 28 8 20 Z',
+  Monza: 'M8 32 L8 12 C8 6 14 6 18 8 L44 22 C48 26 46 32 40 32 Z',
+  'Nürburgring GP': 'M10 28 L12 10 L30 8 C38 8 40 14 34 18 L44 24 C46 30 40 34 34 32 Z',
+};
+const traco = p => `<svg class="tracado" viewBox="0 0 52 40" aria-hidden="true"><path d="${TRACADOS[p] || TRACADOS.Spa}"/></svg>`;
+
+const PROXIMAS = [
+  { hora: '21:00', dia: 'Hoje', nome: 'Gr.3 na Spa', pista: 'Spa', tipo: 'comp', cat: 'Gr.3', sit: 'grid', ocup: 11, vagas: 14 },
+  { hora: '20:30', dia: 'Sáb', nome: 'Treino do DOVITU', pista: 'Interlagos', tipo: 'amis', cat: 'Gr.4', sit: 'fila', ocup: 12, vagas: 12, paddock: 'VITU' },
+];
+const CORRIDAS = [
+  { pos: 1, st: 'FIN', nome: 'Gr.3 quinta à noite', pista: 'Suzuka', cat: 'Gr.3', tipo: 'comp', dia: 'ontem', dias: 1, d: +14.2, volta: '1:58.441', rapida: true },
+  { pos: 4, st: 'FIN', nome: 'Liga Ignição · etapa 2', pista: 'Monza', cat: 'Gr.3', tipo: 'comp', dia: '01/10', dias: 3, d: -2.1, volta: '1:47.902' },
+  { pos: null, st: 'DNF', nome: 'Gr.4 relâmpago', pista: 'Spa', cat: 'Gr.4', tipo: 'comp', dia: '29/09', dias: 5, d: -9.4, volta: '' },
+  { pos: 2, st: 'FIN', nome: 'Amistosa do DOVITU', pista: 'Interlagos', cat: 'Gr.4', tipo: 'amis', dia: '27/09', dias: 7, d: null, volta: '1:33.120', paddock: 'VITU' },
+  { pos: 3, st: 'FIN', nome: 'Gr.3 na Nürburgring', pista: 'Nürburgring GP', cat: 'Gr.3', tipo: 'comp', dia: '20/09', dias: 14, d: +5.8, volta: '1:57.010' },
+  { pos: 7, st: 'FIN', nome: 'Gr.3 quinta à noite', pista: 'Spa', cat: 'Gr.3', tipo: 'comp', dia: '12/09', dias: 22, d: -6.3, volta: '2:18.903' },
+  { pos: 2, st: 'FIN', nome: 'Gr.4 de domingo', pista: 'Suzuka', cat: 'Gr.4', tipo: 'amis', dia: '28/08', dias: 37, d: null, volta: '2:04.555' },
+  { pos: null, st: 'DSQ', nome: 'Gr.3 na Monza', pista: 'Monza', cat: 'Gr.3', tipo: 'comp', dia: '10/08', dias: 55, d: -15.1, volta: '' },
+];
+const CRIADOS_PROX = [
+  { hora: '22:00', dia: 'Qui', nome: 'Gr.3 quinta à noite', pista: 'Suzuka', tipo: 'comp', cat: 'Gr.3', ocup: 8, vagas: 14 },
+];
+const CRIADOS_FIM = [
+  { nome: 'Gr.3 quinta à noite', pista: 'Suzuka', cat: 'Gr.3', tipo: 'comp', dia: 'ontem', dias: 1, pilotos: 12, estado: 'Publicado' },
+  { nome: 'Gr.4 relâmpago', pista: 'Spa', cat: 'Gr.4', tipo: 'comp', dia: '29/09', dias: 5, pilotos: 9, estado: 'Publicado' },
+  { nome: 'Gr.3 na Monza', pista: 'Monza', cat: 'Gr.3', tipo: 'comp', dia: '10/08', dias: 55, pilotos: 0, estado: 'Cancelado' },
+];
+const PERIODOS = [[30, '30 dias'], [90, '3 meses'], [365, '12 meses'], [9999, 'Tudo']];
+const TIPOS = [['todos', 'Todas'], ['comp', 'Competitivas'], ['amis', 'Amistosas']];
+
+let aba = 'participei', temAgora = true, caixa = false, periodo = 9999, tipo = 'todos', busca = '', mostrar = 5;
+
+const tags = x => `${x.tipo === 'comp' ? '<span class="tag comp">Competitiva</span>' : '<span class="tag">Amistosa</span>'}${x.paddock ? `<span class="tag pad">${x.paddock}</span>` : ''}`;
+const fmt = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2).replace('.', ',');
+
+function prox(x, criado) {
+  return `<a href="#" class="prox"><div class="hora"><b>${x.hora}</b><small>${x.dia}</small></div>
+    <div class="info"><b>${x.nome}</b><div class="tags">${tags(x)}<span>${x.pista} · ${x.cat}</span></div>
+      ${criado ? `<div class="tags"><span>${x.ocup} de ${x.vagas} no grid</span></div><div class="vagas"><i style="width:${x.ocup / x.vagas * 100}%"></i></div>`
+        : `<div class="tags">${x.sit === 'grid' ? '<span class="tag grid">No grid</span>' : '<span class="tag fila">Na fila · 2º</span>'}<span>${x.ocup}/${x.vagas}</span></div>`}</div>
+    ${traco(x.pista)}</a>`;
+}
+function res(c) {
+  const selo = c.st === 'FIN' ? `<span class="selo ${c.pos <= 3 ? 'p' + c.pos : ''}">${c.pos}º</span>` : `<span class="selo st ${c.st}">${c.st}</span>`;
+  const delta = c.d === null ? '<span class="delta nada">sem PI</span>' : `<span class="delta ${c.d >= 0 ? 'sobe' : 'desce'}">${fmt(c.d)}</span>`;
+  return `<li class="res">${selo}<div class="info"><b>${c.nome}</b><small>${c.pista} · ${c.cat} · ${c.dia}</small><div class="tags">${tags(c)}</div></div>
+    <div class="dir">${delta}${c.volta ? `<span class="volta ${c.rapida ? 'rapida' : ''}">${c.rapida ? '⚡ ' : ''}${c.volta}</span>` : ''}</div></li>`;
+}
+function criadoFim(c) {
+  return `<li class="res"><span class="selo st" style="font-size:12px;color:var(--creme-2)">${c.pilotos || '—'}</span><div class="info"><b>${c.nome}</b><small>${c.pista} · ${c.cat} · ${c.dia}</small><div class="tags">${tags(c)}<span>${c.pilotos ? c.pilotos + ' pilotos' : ''}</span></div></div>
+    <div class="dir"><span class="tag ${c.estado === 'Cancelado' ? '' : 'grid'}">${c.estado}</span></div></li>`;
+}
+
+function filtrar(arr) {
+  const q = busca.toLowerCase();
+  return arr.filter(c => c.dias <= periodo && (tipo === 'todos' || c.tipo === tipo) && (!q || (c.nome + ' ' + c.pista).toLowerCase().includes(q)));
+}
+
+function desenhar() {
+  const ativos = (periodo !== 9999) + (tipo !== 'todos') + (busca ? 1 : 0);
+  const base = aba === 'participei' ? CORRIDAS : CRIADOS_FIM;
+  const lista = filtrar(base);
+  const agora = !temAgora ? '' : aba === 'participei'
+    ? `<div class="agora"><span class="rotulo"><i></i>Começa em 1 h 12 min</span><b>Gr.3 na Spa · hoje 21:00</b>
+        <p>Você está no grid. A confirmação de presença abre às 20:30 e o código da sala aparece aqui.</p>
+        <div class="prazo"><span>11 de 14 no grid</span><button type="button" class="bt laranja">Abrir lobby</button></div></div>`
+    : `<div class="agora"><span class="rotulo"><i></i>Aguardando você</span><b>Gr.3 na Spa · ontem 21:00</b>
+        <p>Envie o resultado com o print. Depois do prazo, a corrida vai para os comissários.</p>
+        <div class="prazo"><span>Prazo: amanhã, 21:00</span><button type="button" class="bt laranja">Enviar resultado</button></div></div>`;
+  const resumo = aba === 'participei'
+    ? `<div class="resumo"><div><b>8</b><small>Corridas</small></div><div><b>1</b><small>Vitória</small></div><div><b>4</b><small>Pódios</small></div><div><b class="sobe">+12,9</b><small>PI</small></div></div><div class="resumo-legenda">Nos últimos 30 dias · melhor resultado: 1º em Suzuka</div>`
+    : `<div class="resumo"><div><b>3</b><small>Criados</small></div><div><b>21</b><small>Pilotos</small></div><div><b>7</b><small>Média</small></div><div><b>1</b><small>Cancelado</small></div></div><div class="resumo-legenda">Nos últimos 60 dias · pilotos que correram nos seus lobbies</div>`;
+
+  document.getElementById('tela').innerHTML = `
+    <h1>Minhas corridas</h1>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="participei" aria-selected="${aba === 'participei'}"><span class="aba">Participei</span></button>
+      <button type="button" role="tab" data-aba="criados" aria-selected="${aba === 'criados'}"><span class="aba">Criados${temAgora ? '<span class="bolinha">1</span>' : ''}</span></button>
+    </div>
+    ${resumo}
+    ${agora}
+    <section class="bloco"><h2>${aba === 'participei' ? 'Próximas' : 'Próximos lobbies'}<small>${aba === 'participei' ? (temAgora ? PROXIMAS.length - 1 : PROXIMAS.length) + (temAgora ? ' além da de hoje' : ' inscrições') : '<a href="#" style="color:var(--laranja)">+ Criar lobby</a>'}</small></h2>
+      <div class="proximas">${aba === 'participei' ? PROXIMAS.slice(temAgora ? 1 : 0).map(x => prox(x)).join('') : CRIADOS_PROX.map(x => prox(x, true)).join('')}</div></section>
+    <section class="bloco">
+      <h2>${aba === 'participei' ? 'Resultados' : 'Encerrados'}</h2>
+      <div class="barra-filtro"><button type="button" class="bt-filtro" id="bt-filtro" aria-expanded="${caixa}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtrar${ativos ? `<span class="contador">${ativos}</span>` : ''}</button>
+        <small>${ativos ? `${lista.length} de ${base.length}` : `${base.length} no total`}</small></div>
+      ${caixa ? `<div class="caixa">
+        <span class="rot">Lobby ou pista</span>
+        <div class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="busca" type="search" placeholder="Ex.: Spa, quinta à noite" value="${busca}" autocomplete="off"></div>
+        <span class="rot">Período</span><div class="chips">${PERIODOS.map(([d, n]) => `<button type="button" data-periodo="${d}" aria-pressed="${periodo === d}">${n}</button>`).join('')}</div>
+        <span class="rot">Tipo</span><div class="chips">${TIPOS.map(([k, n]) => `<button type="button" data-tipo="${k}" aria-pressed="${tipo === k}">${n}</button>`).join('')}</div>
+        <div class="acoes"><button type="button" class="limpar" data-limpar>Limpar filtros</button><button type="button" class="bt laranja" data-fechar>Ver resultado</button></div>
+      </div>` : ''}
+      ${lista.length ? `<ol class="resultados">${lista.slice(0, mostrar).map(aba === 'participei' ? res : criadoFim).join('')}</ol>
+        ${lista.length > mostrar ? `<button type="button" class="mais" data-mais>Carregar mais (${lista.length - mostrar})</button>` : ''}`
+        : '<p class="vazio">Nada com esse filtro. Tente um período maior.</p>'}
+    </section>`;
+  const b = document.getElementById('busca');
+  if (b) b.addEventListener('input', e => { busca = e.target.value.trim(); const pos = e.target.selectionStart; desenhar(); const n = document.getElementById('busca'); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); return; }
+  if (t.dataset.agora) { temAgora = t.dataset.agora === '1'; document.querySelectorAll('#seg-agora button').forEach(x => x.setAttribute('aria-pressed', x === t)); }
+  else if (t.dataset.aba) { aba = t.dataset.aba; mostrar = 5; }
+  else if (t.id === 'bt-filtro') caixa = !caixa;
+  else if (t.dataset.periodo) periodo = +t.dataset.periodo;
+  else if (t.dataset.tipo) tipo = t.dataset.tipo;
+  else if ('limpar' in t.dataset) { periodo = 9999; tipo = 'todos'; busca = ''; }
+  else if ('fechar' in t.dataset) caixa = false;
+  else if ('mais' in t.dataset) mostrar += 5;
+  else return;
+  desenhar();
+});
+desenhar();
+</script>

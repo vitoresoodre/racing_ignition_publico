@@ -1,0 +1,860 @@
+<title>Montar tela do Paddock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,75..100,400..800;1,75..100,600..800&display=swap">
+<style>
+/* Layout: barra de controles no topo; celular no centro; gavetas (Menu ⋯ e Guardados) ao lado ou abaixo. Tema único escuro, igual ao app. */
+:root{
+  color-scheme: dark;
+  --breu:#17110c; --breu-2:#201710; --breu-3:#2c2017; --linha:#3a2b1f;
+  --creme:#f6eee3; --creme-2:#c2b3a1; --creme-3:#8f7f6d;
+  --laranja:#ee8a2c; --vermelho:#e0452b; --verde:#6fbf73; --azul:#6fa8ff;
+  --fonte:'Saira',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0f0b08;color:var(--creme);font:14px/1.45 var(--fonte);padding-inline:16px;padding-block:14px 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+h1{font-style:italic;font-weight:800;font-stretch:85%;font-size:22px;margin:0;letter-spacing:.01em}
+h1 b{color:var(--laranja)}
+.topo{max-width:1100px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.topo p{margin:0;color:var(--creme-3);font-size:13px;flex-basis:100%}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--linha);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--breu-2);padding:7px 11px;font-size:13px;font-weight:600;color:var(--creme-2)}
+.seg button[aria-pressed="true"]{background:var(--laranja);color:var(--breu)}
+.btn{border:1px solid var(--linha);background:var(--breu-2);border-radius:6px;padding:7px 12px;font-size:13px;font-weight:700}
+.btn.forte{background:var(--laranja);border-color:var(--laranja);color:var(--breu)}
+.rotulo{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--creme-3);font-weight:700}
+
+.palco{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 390px minmax(0,1fr);gap:20px;align-items:start}
+.lado{display:grid;gap:14px}
+.gaveta{border:1px dashed var(--linha);border-radius:10px;padding:12px;min-height:90px;background:#140f0b}
+.gaveta h2{margin:0 0 2px;font-size:14px;font-weight:700}
+.gaveta p{margin:0 0 10px;color:var(--creme-3);font-size:12px}
+.gaveta .lista{display:grid;gap:8px;min-height:40px}
+.gaveta .vazia{color:var(--creme-3);font-size:12px;font-style:italic;padding:8px 0}
+
+.celular{position:relative;width:100%;max-width:390px;justify-self:center;border:10px solid #070504;border-radius:34px;background:var(--breu);box-shadow:0 0 0 1px var(--linha),0 20px 50px rgba(0,0,0,.6);overflow:hidden}
+.barra-app{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linha);font-style:italic;font-weight:800;font-stretch:85%}
+.barra-app b{color:var(--laranja)}
+.barra-app .sino{margin-left:auto;font-style:normal;color:var(--creme-2)}
+.pagina{padding:14px 14px 10px;display:grid;gap:14px;min-height:300px}
+.nav-baixo{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--linha);padding:8px 4px 10px;text-align:center;font-size:10px;color:var(--creme-3)}
+.nav-baixo .ativo{color:var(--laranja);font-weight:700}
+
+/* blocos */
+.bloco{position:relative;border-radius:8px;transition:box-shadow .15s}
+.editando .bloco{box-shadow:0 0 0 1px var(--linha);padding:26px 8px 8px}
+.editando .bloco.fora{opacity:.35}
+.ferr{display:none;position:absolute;top:3px;left:6px;right:6px;gap:4px;align-items:center}
+.editando .ferr{display:flex}
+.ferr .alca{cursor:grab;touch-action:none;padding:0 6px;color:var(--creme-3);font-size:16px;line-height:1;user-select:none}
+.ferr .nome{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-3);font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ferr button{border:1px solid var(--linha);background:var(--breu-2);border-radius:4px;font-size:10px;padding:1px 5px;color:var(--creme-2)}
+.ferr .papel[aria-pressed="true"]{background:var(--laranja);border-color:var(--laranja);color:var(--breu)}
+.sortable-ghost{opacity:.3}
+.sortable-chosen{box-shadow:0 0 0 2px var(--laranja)!important}
+[data-texto]{border-radius:3px}
+.editando [data-texto],.com-edicao [data-capa]{outline:1px dashed transparent;cursor:text}
+.editando [data-texto]:hover,.editando [data-texto]:focus,.com-edicao [data-capa]:hover,.com-edicao [data-capa]:focus{outline-color:var(--creme-3)}
+
+/* peças da tela do paddock */
+.cab{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.escudo{width:62px;height:62px;border-radius:12px;background:linear-gradient(135deg,#f3a54a,#c46312);display:grid;place-items:center;font-weight:800;font-style:italic;color:var(--breu)}
+.cab h3{margin:0;font-style:italic;font-weight:800;font-stretch:85%;font-size:24px;line-height:1}
+.selos{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 4px;align-items:center;font-size:12px;color:var(--creme-2)}
+.selo{border:1px solid var(--linha);border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:700}
+.selo.l{border-color:var(--creme-2);color:var(--creme)}
+.fraco{color:var(--creme-3);font-size:12px}
+.lk{color:var(--laranja);text-decoration:underline}
+.b{border:1px solid var(--linha);background:transparent;border-radius:6px;padding:6px 10px;font-weight:700;font-size:12px}
+.b.laranja{background:var(--laranja);border-color:var(--laranja);color:var(--breu)}
+.b.perigo{color:var(--vermelho);border-color:rgba(224,69,43,.45)}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.titulo h4{margin:0;font-size:15px;font-weight:700}
+.membro{display:flex;gap:10px;align-items:center;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:8px 0;margin-top:8px}
+.av{width:30px;height:30px;border-radius:50%;background:#3b3029;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--creme-2)}
+.campo{display:flex;gap:8px;margin-top:8px}
+.campo .inp{flex:1;min-width:0;border:1px solid var(--linha);background:var(--breu-2);border-radius:6px;padding:8px;color:var(--creme-3);font-size:12px}
+.cartao{border:1px solid var(--linha);background:var(--breu-2);border-radius:8px;padding:10px}
+.link{border:1px dashed var(--linha);border-radius:6px;padding:7px;font-size:11px;color:var(--creme-2);margin:8px 0;word-break:break-all}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.chk i{width:14px;height:14px;border:1px solid var(--creme-2);border-radius:3px;display:inline-block}
+.linha-menu{display:flex;justify-content:space-between;border:1px solid var(--linha);border-radius:8px;padding:10px;font-weight:700;font-size:13px}
+.recado{border-left:3px solid var(--laranja);background:var(--breu-2);border-radius:0 6px 6px 0;padding:8px 10px;font-size:13px}
+.recado small{display:block;color:var(--creme-3);font-size:10.5px;margin-bottom:2px;letter-spacing:.08em;text-transform:uppercase}
+.pedido{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pedido div{flex:1;min-width:0;font-size:12px}
+
+/* cabeçalho travado com fundo */
+.capa{position:relative}
+.capa .fundo{height:118px;background-color:#2a1e15;background-size:cover;background-position:center 50%;position:relative}
+.capa .fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,17,12,0) 20%,rgba(23,17,12,var(--escuro,.55)) 70%,var(--breu) 100%)}
+.capa .corpo-capa{position:relative;margin-top:-38px;padding:0 14px 4px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:end}
+.capa .escudo{box-shadow:0 0 0 3px var(--breu)}
+.capa h3{margin:0;font-style:italic;font-weight:800;font-stretch:85%;font-size:24px;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.capa .b{background:rgba(23,17,12,.7)}
+.capa .info{padding:6px 14px 0}
+.trava{position:absolute;top:8px;left:8px;z-index:2;background:rgba(0,0,0,.6);border-radius:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--creme-2);padding:2px 6px}
+.edicao-capa{display:none;padding:8px 14px 0;gap:6px;flex-wrap:wrap;align-items:center}
+.com-edicao .edicao-capa{display:flex}
+.edicao-capa label{font-size:11px;color:var(--creme-3);display:flex;gap:6px;align-items:center}
+.edicao-capa input[type=range]{width:90px;accent-color:var(--laranja)}
+.predef{width:28px;height:20px;border-radius:4px;border:1px solid var(--linha);padding:0}
+.predef[aria-pressed="true"]{box-shadow:0 0 0 2px var(--laranja)}
+
+/* tela à parte: personalizar */
+.tela-p{position:absolute;inset:0;z-index:5;background:var(--breu);display:flex;flex-direction:column;overflow:auto}
+.tp-topo{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linha);position:sticky;top:0;background:var(--breu);z-index:1}
+.tp-voltar{border:0;background:transparent;font-size:24px;line-height:1;padding:0 4px;color:var(--creme)}
+.tp-corpo{padding:14px;display:grid;gap:16px}
+.tp-previa{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--linha)}
+.tp-previa .fundo{height:100px;background-size:cover;position:relative}
+.tp-previa .fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,17,12,0) 20%,rgba(23,17,12,var(--escuro,.55)) 100%)}
+.tp-previa-nome{position:absolute;left:10px;bottom:8px;display:flex;gap:8px;align-items:center;font-style:italic;font-weight:800;font-size:18px}
+.tp-grupo{display:grid;gap:8px}
+.tp-linha{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tp-faixa{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--creme-2)}
+.tp-faixa input{flex:1;accent-color:var(--laranja)}
+.tp-campo{width:100%;background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:8px;color:var(--creme);font:13px/1.4 var(--fonte);resize:vertical}
+.tp-radio{display:flex;gap:8px;align-items:center;font-size:13px}
+.tp-radio input{accent-color:var(--laranja)}
+
+.links-capa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links-capa a{font-size:11.5px;font-weight:700;color:var(--creme);text-decoration:none;border:1px solid var(--linha);background:var(--breu-2);border-radius:999px;padding:3px 10px}
+.links-capa a:hover{border-color:var(--laranja);color:var(--laranja)}
+.tp-link{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px}
+.tp-perigo{display:grid;gap:8px;border:1px solid rgba(224,69,43,.45);border-radius:8px;padding:10px;margin-top:6px}
+
+.tp-mod{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px}
+.tp-mod .b:disabled{opacity:.4;cursor:not-allowed}
+.tp-mod-bloco.eh{border:1px solid var(--linha);border-radius:8px;padding:8px}
+.tp-perms{display:grid;gap:6px;margin:8px 0 2px 38px}
+
+.pl-lista{border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+.pl-item+.pl-item{border-top:1px solid var(--linha)}
+.pl-linha{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;border:0;padding:12px;text-align:left}
+.pl-linha b{display:block;font-size:13.5px}
+.pl-linha small{display:block;color:var(--creme-3);font-size:11.5px;margin-top:1px}
+.pl-seta{color:var(--creme-3);font-size:18px}
+.pl-item.aberto{background:#1c140e}
+.pl-corpo{display:grid;gap:8px;padding:0 12px 12px}
+.pl-perigo{border-color:rgba(224,69,43,.45)}
+
+.tp-busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:4px}
+#tp-mod-resultados{display:grid;gap:8px}
+
+.tp-estampas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tp-estampa{display:grid;gap:4px;justify-items:center;border:1px solid var(--linha);background:var(--breu-2);border-radius:8px;padding:5px 4px;font-size:10.5px;font-weight:700;color:var(--creme-2)}
+.tp-estampa span{width:100%;height:34px;border-radius:5px;display:block}
+.tp-estampa[aria-pressed="true"]{border-color:var(--laranja);color:var(--creme)}
+.tp-cores{display:flex;flex-wrap:wrap;gap:8px}
+.tp-cor{width:32px;height:32px;border-radius:50%;border:2px solid var(--linha);background:var(--cor);font-weight:800;font-size:12px;color:#17110c;display:grid;place-items:center;padding:0}
+.tp-cor[aria-pressed="true"]{border-color:var(--creme);box-shadow:0 0 0 2px var(--breu),0 0 0 4px var(--cor)}
+
+.recorte{position:relative;width:100%;aspect-ratio:10/3;max-width:100%;overflow:hidden;border-radius:8px;background:#000;touch-action:none;cursor:grab;outline:2px solid var(--laranja);outline-offset:-2px}
+.recorte:active{cursor:grabbing}
+.recorte img{position:absolute;max-width:none;user-select:none;pointer-events:none}
+
+/* divisor, abas e sanfona */
+.divisor .linha-div{border-top:2px dashed var(--laranja);color:var(--laranja);font-size:11px;font-weight:700;padding-top:4px;letter-spacing:.04em}
+.carrossel{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:4px}
+.carrossel .seta{border:0;background:transparent;color:var(--creme-2);font-size:22px;line-height:1;padding:0}
+.carrossel .seta:disabled{opacity:.2;cursor:default}
+.carrossel .pontos{grid-column:1/-1;display:flex;justify-content:center;gap:5px;margin-top:2px}
+.carrossel .pontos i{width:6px;height:6px;border-radius:50%;background:var(--linha)}
+.carrossel .pontos i.on{background:var(--laranja);width:16px;border-radius:3px}
+.abas{display:flex;gap:6px;overflow-x:auto;align-items:center;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 30%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:none;scroll-snap-align:center;transition:transform .2s,opacity .2s;opacity:.55;transform:scale(.9);white-space:nowrap;line-height:1.2;height:auto;border:1px solid var(--linha);background:var(--breu-2);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--creme-2)}
+.abas button[aria-pressed="true"]{background:var(--laranja);border-color:var(--laranja);color:var(--breu);opacity:1;transform:scale(1.08)}
+.aba-corpo{border:1px solid var(--linha);border-radius:10px;padding:10px}
+.sanfona{border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+.sanfona .item+.item{border-top:1px solid var(--linha)}
+.sanfona .item>button{width:100%;display:flex;justify-content:space-between;background:transparent;border:0;padding:11px 12px;font-weight:700;font-size:13px;text-align:left}
+.sanfona .item-corpo{padding:0 12px 12px}
+
+/* menu ⋯ dentro do celular */
+.menu-mais{margin:0 14px 12px;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+.menu-mais summary{list-style:none;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer}
+.menu-mais summary::-webkit-details-marker{display:none}
+.menu-mais .corpo{padding:0 10px 10px;display:grid;gap:10px}
+
+.saida{max-width:1100px;margin:18px auto 0;border:1px solid var(--linha);border-radius:10px;padding:12px;background:var(--breu-2)}
+.saida textarea{width:100%;min-height:150px;background:var(--breu);color:var(--creme-2);border:1px solid var(--linha);border-radius:6px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.aviso-copia{color:var(--verde);font-size:12px;margin-left:8px}
+.dica{max-width:1100px;margin:0 auto 12px;color:var(--creme-2);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.dica span b{color:var(--laranja)}
+
+@media (max-width:980px){
+  .palco{grid-template-columns:1fr}
+  .celular{order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="topo">
+  <h1>Montar tela do <b>Paddock</b></h1>
+  <div class="controles">
+    <span class="rotulo">Modo</span>
+    <div class="seg" role="group" aria-label="Modo">
+      <button type="button" id="m-editar" aria-pressed="true">Editar</button>
+      <button type="button" id="m-ver" aria-pressed="false">Ver</button>
+    </div>
+    <span class="rotulo">Ver como</span>
+    <div class="seg" role="group" aria-label="Ver como" id="ver-como">
+      <button type="button" data-papel="L" aria-pressed="true">Líder</button>
+      <button type="button" data-papel="M" aria-pressed="false">Moderador</button>
+      <button type="button" data-papel="Mb" aria-pressed="false">Membro</button>
+    </div>
+    <select id="mod-atual" class="btn" aria-label="Qual moderador" hidden></select>
+    <button type="button" class="btn" id="restaurar">Restaurar</button>
+  </div>
+  <div class="controles" style="margin-left:0">
+    <span class="rotulo">Opções do líder em</span>
+    <div class="seg" role="group" aria-label="Layout" id="layout">
+      <button type="button" data-layout="abas" aria-pressed="true">Abas</button>
+      <button type="button" data-layout="lista" aria-pressed="false">Lista</button>
+      <button type="button" data-layout="aberto" aria-pressed="false">Tudo aberto</button>
+    </div>
+  </div>
+  <p>Arraste pela alça ⠿ para mudar a ordem, ou para levar um bloco ao Menu ⋯ ou aos Guardados. Toque num texto para reescrever. Os botões L, M e Mb dizem quem vê o bloco.</p>
+</div>
+
+<div class="palco">
+  <div class="lado">
+    <div class="gaveta">
+      <h2>Menu ⋯ do paddock</h2>
+      <p>Blocos que ficam escondidos num menu recolhido, no fim da página.</p>
+      <div class="lista" id="lista-menu"></div>
+    </div>
+  </div>
+
+  <div class="celular">
+    <div class="barra-app"><span>🦊 Racing <b>Ignition</b></span><span class="sino">🔔</span></div>
+    <div class="capa" id="capa"></div>
+    <div class="tela-p" id="tela-personalizar" hidden></div>
+    <div class="pagina editando" id="lista-pagina"></div>
+    <details class="menu-mais" id="menu-mais">
+      <summary><span>⋯ Mais opções</span><span>›</span></summary>
+      <div class="corpo" id="menu-previa"></div>
+    </details>
+    <div class="nav-baixo"><span>Lobbies</span><span>Minhas</span><span>Início</span><span class="ativo">Paddock</span><span>Perfil</span></div>
+  </div>
+
+  <div class="lado">
+    <div class="gaveta">
+      <h2>Guardados</h2>
+      <p>Blocos fora da tela. Arraste de volta para usar.</p>
+      <div class="lista" id="lista-guardados"></div>
+    </div>
+  </div>
+</div>
+
+<div class="saida">
+  <div class="titulo"><h4>Resultado para mandar ao Claude</h4><span><button type="button" class="btn forte" id="copiar">Copiar resultado</button><span class="aviso-copia" id="copiado" hidden>Copiado</span></span></div>
+  <p class="fraco" style="margin:6px 0 8px">Atualiza sozinho enquanto você mexe. Copie e cole na conversa ou no Claude Code.</p>
+  <textarea id="texto-saida" readonly aria-label="Resultado"></textarea>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+const PAPEIS = { L: 'Líder', M: 'Moderador', Mb: 'Membro' };
+
+// Blocos da tela atual (print de 29/09) + blocos da especificação que ainda não estão na tela.
+const BLOCOS = {
+  cabecalho: { nome: 'Cabeçalho', html: t => `
+    <div class="cab"><div class="escudo">VITU</div>
+      <div><h3 data-texto="nome">${t.nome}</h3>
+        <div class="selos"><span class="selo">VITU</span><span class="selo l">Líder</span><span>Líder <span class="lk">vitorsoodre</span></span></div>
+        <div class="fraco" data-texto="numeros">${t.numeros}</div></div>
+      <button class="b" data-texto="editar">${t.editar}</button></div>`,
+    textos: { nome: 'DOVITU', numeros: '1 membro · 0 lobbys realizados · Só convite', editar: 'Editar' } },
+  recado_botao: { nome: 'Botão Publicar recado', html: t => `<button class="b" data-texto="botao">${t.botao}</button>`,
+    textos: { botao: 'Publicar recado' } },
+  proximos: { nome: 'Próximos lobbies', html: t => `
+    <div class="titulo"><h4 data-texto="titulo">${t.titulo}</h4><button class="b laranja" data-texto="criar">${t.criar}</button></div>
+    <div style="margin-top:6px" data-texto="vazio">${t.vazio}</div>`,
+    textos: { titulo: 'Próximos lobbies', criar: 'Criar lobby do paddock', vazio: 'Nenhum lobby marcado.' } },
+  membros: { nome: 'Membros', html: t => `
+    <h4 style="margin:0;font-size:15px">Membros (${estado.membros.length})</h4>
+    ${estado.membros.map(m => `<div class="membro"><div class="av">${esc(m.psn.slice(0, 2).toUpperCase())}</div><div><b>${esc(m.psn)}</b><div class="fraco">${NOME_PAPEL[m.papel]}${m.psn === 'vitorsoodre' ? ' · você' : ''}</div></div></div>`).join('')}`,
+    textos: {} },
+  convidar: { nome: 'Convidar (convite e link)', html: t => `
+    <h4 style="margin:0;font-size:15px" data-texto="titulo">${t.titulo}</h4>
+    <div class="campo"><div class="inp">ID da PSN do piloto</div><button class="b" data-texto="botao">${t.botao}</button></div>
+    <div class="fraco" style="margin-top:6px" data-texto="dica">${t.dica}</div>
+    ${verComo === 'L' || editando ? `<div class="cartao" style="margin-top:12px"><b data-texto="linkTitulo">${t.linkTitulo}</b>${editando ? ' <span class="fraco">(só o líder vê esta parte)</span>' : ''}
+      <div class="fraco" style="margin-top:4px" data-texto="linkDica">${t.linkDica}</div>
+      <div class="link">https://racing-ignition.racing-ignition.workers.dev/convite/4bb3c6…</div>
+      <button class="b" data-texto="copiar">${t.copiar}</button> <span class="lk" style="text-decoration:none;font-weight:700;font-size:12px" data-texto="novo">${t.novo}</span></div>` : ''}`,
+    textos: { titulo: 'Convidar', botao: 'Convidar', dica: 'O convite vence em 7 dias sem resposta. O piloto precisa ter conta.',
+      linkTitulo: 'Ou mande o link de convite', linkDica: 'Quem abrir o link, já logado, entra direto no paddock.', copiar: 'Copiar link', novo: 'Gerar novo link' } },
+  opcoes: { nome: 'Minhas opções (silenciar)', html: t => `
+    <h4 style="margin:0;font-size:15px" data-texto="titulo">${t.titulo}</h4>
+    <div class="chk"><i></i><span data-texto="silenciar">${t.silenciar}</span></div>
+    <div class="fraco" style="margin-top:6px" data-texto="dica">${t.dica}</div>`,
+    textos: { titulo: 'Minhas opções', silenciar: 'Silenciar avisos de lobby novo e de recado', dica: 'Os avisos dos lobbies em que você entrou continuam.' } },
+  excluir: { nome: 'Excluir paddock', html: t => `<div class="linha-menu"><span data-texto="texto">${t.texto}</span><span>›</span></div>`,
+    textos: { texto: 'Excluir paddock' } },
+  recado: { nome: 'Recado fixo (novo)', html: t => `<div class="recado"><small>Recado do paddock</small><span data-texto="texto">${t.texto}</span></div>`,
+    textos: { texto: 'Etapa de sexta adiada para sábado, 21h.' } },
+  pedidos: { nome: 'Pedidos de entrada (novo)', html: t => `
+    <h4 style="margin:0;font-size:15px" data-texto="titulo">${t.titulo}</h4>
+    <div class="pedido"><div class="av">CA</div><div><b>Carol_Apex</b><div class="fraco">"Corro Gr.3 às sextas, vim pelo canal."</div></div>
+      <button class="b laranja">Aprovar</button><button class="b">Recusar</button></div>`,
+    textos: { titulo: 'Pedidos pendentes (1)' } },
+  requisitos: { nome: 'Requisitos para entrar (novo)', html: t => `
+    <div class="cartao"><b data-texto="titulo">${t.titulo}</b><div class="fraco" style="margin-top:4px" data-texto="texto">${t.texto}</div></div>`,
+    textos: { titulo: 'Como entrar no paddock', texto: 'Ser inscrito no canal e correr limpo.' } },
+};
+
+// Estado inicial = a tela do print. Guardados = blocos da especificação ainda fora da tela.
+const INICIAL = [
+  { id: 'recado', onde: 'pagina', papeis: ['L', 'M', 'Mb'] },
+  { id: 'recado_botao', onde: 'pagina', papeis: ['L', 'M'] },
+  { id: 'divisor', onde: 'pagina', papeis: ['L', 'M', 'Mb'] },
+  { id: 'proximos', onde: 'pagina', papeis: ['L', 'M', 'Mb'] },
+  { id: 'membros', onde: 'pagina', papeis: ['L', 'M', 'Mb'] },
+  { id: 'convidar', onde: 'pagina', papeis: ['L', 'M'] },
+  { id: 'opcoes', onde: 'pagina', papeis: ['L', 'M', 'Mb'] },
+  { id: 'pedidos', onde: 'guardado', papeis: ['L', 'M'] },
+  { id: 'requisitos', onde: 'guardado', papeis: ['L'] },
+];
+
+const CHAVE = 'montar-paddock-v9';
+let estado, editando = true, verComo = 'L';
+
+// Fundos prontos para o cabeçalho (quando o líder não envia imagem).
+const FUNDOS = {
+  asfalto: { nome: 'Asfalto', css: 'repeating-linear-gradient(115deg,#241a13 0 14px,#2b2018 14px 15px),linear-gradient(180deg,#3a2b1f,#17110c)' },
+  quadriculado: { nome: 'Bandeira', css: 'conic-gradient(#f6eee3 25%,#17110c 0 50%,#f6eee3 0 75%,#17110c 0) 0 0/28px 28px' },
+  fogo: { nome: 'Ignição', css: 'radial-gradient(120% 90% at 20% 110%,#ee8a2c,#a33a12 45%,#17110c 80%)' },
+  noite: { nome: 'Noite', css: 'radial-gradient(80% 120% at 80% 0%,#2e3a5c,#101522 60%,#17110c)' },
+  zebra: { nome: 'Zebra', css: 'repeating-linear-gradient(90deg,#e0452b 0 22px,#f6eee3 22px 44px)' },
+};
+const NOME_PAPEL = { lider: 'Líder', moderador: 'Moderador', membro: 'Membro' };
+const PERMISSOES = {
+  criar: 'Criar lobbies do paddock',
+  gerenciar: 'Cancelar e adiar lobbies do paddock',
+  sala: 'Informar o código da sala e confirmar presença',
+  convidar: 'Convidar pilotos pelo ID da PSN',
+  pedidos: 'Aprovar e recusar pedidos de entrada',
+  remover: 'Remover membros comuns',
+  recado: 'Publicar o recado do paddock',
+};
+// Bloco que exige uma permissão para o moderador ver.
+const BLOCO_PERMISSAO = { recado_botao: 'recado', convidar: 'convidar', pedidos: 'pedidos' };
+const MAX_MODERADORES = 3;
+const todasPerms = () => Object.fromEntries(Object.keys(PERMISSOES).map(k => [k, true]));
+let modAtual = null; // moderador usado no "Ver como: Moderador"
+const moderadores = () => estado.membros.filter(m => m.papel === 'moderador');
+function moderadorVisto() {
+  const mods = moderadores();
+  if (!mods.some(m => m.psn === modAtual)) modAtual = mods[0]?.psn || null;
+  return mods.find(m => m.psn === modAtual) || null;
+}
+// Cores primárias para o fundo da página do paddock (o líder escolhe até 2).
+const CORES = {
+  vermelho: { nome: 'Vermelho', hex: '#e0452b' }, laranja: { nome: 'Laranja', hex: '#ee8a2c' }, amarelo: { nome: 'Amarelo', hex: '#f2c230' },
+  verde: { nome: 'Verde', hex: '#3fae5a' }, azul: { nome: 'Azul', hex: '#3a7bd5' }, roxo: { nome: 'Roxo', hex: '#8a5cf5' },
+  branco: { nome: 'Branco', hex: '#f6eee3' }, grafite: { nome: 'Grafite', hex: '#6b625b' },
+};
+const MAX_CORES = 2;
+// Banner do paddock: proporção 10:3, gravado em 1200 × 360 px (JPEG).
+const BANNER = { largura: 1200, altura: 360, minimo: 600, maxEnvioMB: 10 };
+let recorte = null; // { img, iw, ih, zoom, ox, oy } enquanto o líder recorta
+// Estampas: usam --a e --b (as duas cores já com a intensidade aplicada) sobre o fundo escuro.
+const ESTAMPAS = {
+  liso: { nome: 'Liso', img: 'none' },
+  gradiente: { nome: 'Gradiente', img: 'linear-gradient(165deg,var(--a) 0%,transparent 55%,var(--b) 100%)' },
+  listrado: { nome: 'Listrado', img: 'repeating-linear-gradient(135deg,var(--a) 0 10px,transparent 10px 22px,var(--b) 22px 32px,transparent 32px 44px)' },
+  fitas: { nome: 'Fitas', img: 'linear-gradient(90deg,transparent 0 34%,var(--a) 34% 44%,transparent 44% 47%,var(--b) 47% 53%,transparent 53% 56%,var(--a) 56% 66%,transparent 66%)' },
+  bandeirinhas: { nome: 'Bandeirinhas', img: 'conic-gradient(from 150deg at 50% 0,var(--a) 0 60deg,transparent 0),conic-gradient(from 150deg at 50% 0,var(--b) 0 60deg,transparent 0)', tam: '36px 26px,36px 26px', pos: '0 0,18px 0', rep: 'repeat-x' },
+  zebra: { nome: 'Zebra', img: 'repeating-linear-gradient(90deg,var(--a) 0 22px,var(--b) 22px 44px)', tam: '100% 12px', pos: '0 0', rep: 'no-repeat' },
+  quadriculado: { nome: 'Quadriculado', img: 'conic-gradient(var(--a) 25%,transparent 0 50%,var(--b) 0 75%,transparent 0)', tam: '26px 26px' },
+  velocidade: { nome: 'Velocidade', img: 'repeating-linear-gradient(100deg,transparent 0 46px,var(--a) 46px 49px,transparent 49px 90px,var(--b) 90px 92px)' },
+};
+function estiloPagina(f) {
+  const e = ESTAMPAS[f.estampa] || ESTAMPAS.liso, cores = f.cores.length ? f.cores : ['laranja'];
+  const c1 = CORES[cores[0]].hex, c2 = CORES[cores[1] || cores[0]].hex, i = f.intensidade;
+  return `--a:color-mix(in srgb,${c1} ${i}%,transparent);--b:color-mix(in srgb,${c2} ${i}%,transparent);background-color:var(--breu);background-image:${e.img};background-size:${e.tam || 'auto'};background-position:${e.pos || '0 0'};background-repeat:${e.rep || 'repeat'}`;
+}
+const nomeCores = f => f.cores.map(c => CORES[c].nome).join(' e ') || 'sem cor';
+const CAPA_PADRAO = { nome: 'DOVITU', descricao: 'Gr.3 às sextas. Corrida limpa, sem choro.', modo: 'convite', requisitos: 'Ser inscrito no canal e correr limpo.',
+  links: [{ rotulo: 'Canal no YouTube', url: 'https://youtube.com/@dovitu' }, { rotulo: '', url: '' }, { rotulo: '', url: '' }] };
+let personalizando = false, confirmandoExclusao = false;
+
+function novoEstado() {
+  return {
+    blocos: INICIAL.map(b => ({ ...b, papeis: [...b.papeis], textos: { ...(BLOCOS[b.id]?.textos || {}) } })),
+    layout: 'abas',
+    fundoPagina: { estampa: 'fitas', cores: ['azul', 'branco'], intensidade: 22 },
+    capa: { fundo: 'fogo', imagem: null, escuro: 55, posicao: 50, ...CAPA_PADRAO, links: CAPA_PADRAO.links.map(l => ({ ...l })) },
+    membros: [ // exemplos
+      { psn: 'vitorsoodre', papel: 'lider' }, { psn: 'ivoracingofc', papel: 'moderador', perms: todasPerms() },
+      { psn: 'dudutech', papel: 'membro' }, { psn: 'vitinha_gt', papel: 'membro' }, { psn: 'Carcara_Bicudo', papel: 'membro' } ],
+
+  };
+}
+function carregar() {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.blocos) && s.capa && s.layout && s.membros && s.fundoPagina) return s; } catch (e) {}
+  return novoEstado();
+}
+const estiloFundo = c => `background-image:${(c.imagem ? `url("${c.imagem}")` : FUNDOS[c.fundo].css).replace(/"/g, '&quot;')};background-position:center ${c.posicao}%;--escuro:${c.escuro / 100}`;
+const textoModo = c => c.modo === 'pedidos' ? 'Aceita pedidos' : 'Só convite';
+const linksValidos = c => (c.links || []).filter(l => /^https?:\/\/\S+\.\S+/.test(l.url || ''));
+
+function htmlCapa() {
+  const c = estado.capa;
+  return `
+    ${editando ? '<span class="trava">🔒 Travado no topo</span>' : ''}
+    <div class="fundo" style="${estiloFundo(c)}"></div>
+    <div class="corpo-capa"><div class="escudo">VITU</div>
+      <h3>${esc(c.nome)}</h3>
+      ${verComo === 'L' ? '<button type="button" class="b" data-abrir="personalizar">Personalizar</button>' : '<span></span>'}</div>
+    <div class="info"><div class="selos"><span class="selo">VITU</span><span class="selo l">Líder</span><span>Líder <span class="lk">vitorsoodre</span></span></div>
+      ${c.descricao ? `<div style="font-size:12.5px;margin:2px 0 3px">${esc(c.descricao)}</div>` : ''}
+      <div class="fraco">1 membro · 0 lobbys realizados</div>
+      ${linksValidos(c).length ? `<div class="links-capa">${linksValidos(c).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.rotulo || l.url.replace(/^https?:\/\//, ''))}</a>`).join('')}</div>` : ''}</div>`;
+}
+
+function desenharCapa() {
+  const el = document.getElementById('capa');
+  el.className = 'capa';
+  el.innerHTML = htmlCapa();
+  desenharPersonalizar();
+}
+
+let secaoAberta = null; // item da lista aberto no Personalizar (um por vez)
+let buscaMod = '', verTodosMods = false;
+
+function cartaoMembro(m) {
+  const eh = m.papel === 'moderador', lotado = !eh && moderadores().length >= MAX_MODERADORES;
+  return `<div class="tp-mod-bloco ${eh ? 'eh' : ''}"><div class="tp-mod"><div class="av">${esc(m.psn.slice(0, 2).toUpperCase())}</div><b>${esc(m.psn)}</b>
+    <button type="button" class="b ${eh ? 'laranja' : ''}" data-mod="${esc(m.psn)}" ${lotado ? 'disabled title="Limite de moderadores"' : ''}>${eh ? 'Moderador ✓' : 'Tornar moderador'}</button></div>
+    ${eh ? `<div class="tp-perms"><span class="fraco">O que ${esc(m.psn)} pode fazer:</span>${Object.entries(PERMISSOES).map(([k, nome]) => `<label class="tp-radio"><input type="checkbox" data-perm="${k}" data-quem="${esc(m.psn)}" ${m.perms[k] ? 'checked' : ''}> ${nome}</label>`).join('')}</div>` : ''}</div>`;
+}
+
+// Membros comuns: só aparecem com busca ou com "Ver todos".
+function htmlResultadosMod() {
+  const termo = buscaMod.trim().toLowerCase();
+  if (!termo && !verTodosMods) return '';
+  const lista = estado.membros.filter(m => m.papel === 'membro' && (!termo || m.psn.toLowerCase().includes(termo)));
+  if (!lista.length) return `<span class="fraco">Nenhum membro encontrado${termo ? ' para "' + esc(buscaMod.trim()) + '"' : ''}.</span>`;
+  const aviso = moderadores().length >= MAX_MODERADORES ? `<span class="fraco" style="color:var(--laranja)">Limite de ${MAX_MODERADORES} moderadores atingido: tire um para escolher outro.</span>` : '';
+  return aviso + lista.map(cartaoMembro).join('');
+}
+
+function itemLista(id, titulo, resumo, corpo) {
+  const aberto = secaoAberta === id;
+  return `<div class="pl-item ${aberto ? 'aberto' : ''}">
+    <button type="button" class="pl-linha" data-secao="${id}" aria-expanded="${aberto}">
+      <span><b>${titulo}</b><small>${resumo}</small></span><span class="pl-seta">${aberto ? '⌄' : '›'}</span></button>
+    ${aberto ? `<div class="pl-corpo">${corpo}</div>` : ''}</div>`;
+}
+
+function desenharPersonalizar() {
+  const tela = document.getElementById('tela-personalizar'), c = estado.capa;
+  tela.hidden = !personalizando || verComo !== 'L';
+  if (tela.hidden) return;
+  const mods = moderadores(), links = linksValidos(c);
+
+  const especificacao = `<span class="fraco">Formato do banner: <b style="color:var(--creme)">10:3</b> (fica com ${BANNER.largura} × ${BANNER.altura} px). JPG, PNG ou WebP, até ${BANNER.maxEnvioMB} MB; o app reduz sozinho. Ideal: imagem com pelo menos ${BANNER.minimo} px de largura.</span>`;
+  const fundo = recorte ? `
+    <span class="rotulo">Recortar imagem</span>
+    <span class="fraco">Arraste a imagem para enquadrar e use o zoom. O que está dentro do quadro laranja é o que aparece no banner.</span>
+    <div class="recorte" id="recorte"><img id="recorte-img" src="${recorte.img.src}" alt="" draggable="false"></div>
+    <label class="tp-faixa">Zoom <input type="range" id="recorte-zoom" min="1" max="3" step="0.01" value="${recorte.zoom}"></label>
+    ${recorte.iw < BANNER.minimo ? `<span class="fraco" style="color:var(--laranja)">A imagem tem ${recorte.iw} px de largura: pode ficar borrada no banner. Se tiver uma maior, prefira.</span>` : ''}
+    <div class="tp-linha"><button type="button" class="b laranja" id="recorte-aplicar">Aplicar recorte</button><button type="button" class="b" id="recorte-cancelar">Cancelar</button></div>
+    ${especificacao}` : `
+    ${especificacao}
+    <div class="tp-linha"><label class="b" style="cursor:pointer">${c.imagem ? 'Trocar imagem' : 'Enviar imagem'}<input type="file" id="capa-arquivo" accept="image/jpeg,image/png,image/webp" hidden></label>
+      ${c.imagem ? '<button type="button" class="b" id="capa-tirar">Tirar imagem</button>' : ''}</div>
+    <div class="tp-linha">${Object.entries(FUNDOS).map(([k, f]) => `<button type="button" class="predef" data-fundo="${k}" title="${f.nome}" aria-pressed="${!c.imagem && c.fundo === k}" style="background:${f.css}"></button>`).join('')}<span class="fraco">ou um fundo pronto</span></div>
+    <label class="tp-faixa">Escurecer <input type="range" id="capa-escuro" min="0" max="90" value="${c.escuro}"></label>`;
+
+  const fp = estado.fundoPagina;
+  const corPagina = `
+    <span class="fraco">O fundo da página do paddock, abaixo do cabeçalho. Todo mundo vê.</span>
+    <span class="rotulo">Estampa</span>
+    <div class="tp-estampas">${Object.entries(ESTAMPAS).map(([k, e]) => `<button type="button" class="tp-estampa" data-estampa="${k}" aria-pressed="${fp.estampa === k}"><span style="${estiloPagina({ ...fp, estampa: k, intensidade: Math.max(fp.intensidade, 35) })}"></span>${e.nome}</button>`).join('')}</div>
+    <span class="rotulo">Cores (até ${MAX_CORES})</span>
+    <div class="tp-cores">${Object.entries(CORES).map(([k, c]) => {
+      const pos = fp.cores.indexOf(k);
+      return `<button type="button" class="tp-cor" data-cor="${k}" aria-pressed="${pos >= 0}" title="${c.nome}" style="--cor:${c.hex}">${pos >= 0 ? pos + 1 : ''}</button>`;
+    }).join('')}</div>
+    <span class="fraco">${fp.cores.length ? `1ª: ${CORES[fp.cores[0]].nome}${fp.cores[1] ? ' · 2ª: ' + CORES[fp.cores[1]].nome : ''}. Toque de novo para tirar.` : 'Escolha pelo menos uma cor.'}${fp.cores.length >= MAX_CORES ? ' Para trocar, tire uma antes.' : ''}</span>
+    <label class="tp-faixa">Intensidade <input type="range" id="tp-intensidade" min="8" max="45" value="${fp.intensidade}"></label>
+    <span class="fraco">O fundo escuro fica sempre por baixo, para os textos continuarem legíveis.</span>`;
+
+  const info = `
+    <label class="rotulo" for="tp-nome">Nome</label><input id="tp-nome" class="tp-campo" maxlength="30" value="${esc(c.nome)}">
+    <label class="rotulo" for="tp-desc">Descrição</label><textarea id="tp-desc" class="tp-campo" maxlength="280" rows="3">${esc(c.descricao)}</textarea>`;
+
+  const entrada = `
+    <label class="tp-radio"><input type="radio" name="tp-modo" value="convite" ${c.modo === 'convite' ? 'checked' : ''}> Só convite</label>
+    <label class="tp-radio"><input type="radio" name="tp-modo" value="pedidos" ${c.modo === 'pedidos' ? 'checked' : ''}> Aceita pedidos</label>
+    <label class="rotulo" for="tp-req">Requisitos para entrar</label><textarea id="tp-req" class="tp-campo" maxlength="200" rows="2">${esc(c.requisitos)}</textarea>
+    <span class="fraco">Aparece para quem vê o paddock de fora, na aba Explorar.</span>`;
+
+  const listaLinks = `
+    <span class="fraco">Aparecem no cabeçalho do paddock. Ex.: canal, Discord, regulamento.</span>
+    ${c.links.map((l, i) => `<div class="tp-link"><input class="tp-campo" data-link="${i}" data-campo="rotulo" maxlength="30" placeholder="Nome (ex.: Discord)" value="${esc(l.rotulo)}"><input class="tp-campo" data-link="${i}" data-campo="url" placeholder="https://" value="${esc(l.url)}"></div>`).join('')}
+    ${c.links.some(l => l.url && !/^https?:\/\/\S+\.\S+/.test(l.url)) ? '<span class="fraco" style="color:var(--vermelho)">Um dos links está incompleto: comece com https:// e use o endereço inteiro.</span>' : ''}`;
+
+  const listaMods = `
+    <span class="fraco">Os moderadores atuais ficam sempre aqui. Para escolher outro, busque pelo ID da PSN.</span>
+    ${mods.length ? mods.map(cartaoMembro).join('') : '<span class="fraco">Nenhum moderador ainda.</span>'}
+    <div class="tp-busca"><input class="tp-campo" id="tp-busca-mod" placeholder="Buscar membro pelo ID da PSN" value="${esc(buscaMod)}" autocomplete="off">
+      <button type="button" class="b" id="tp-ver-todos">${verTodosMods ? 'Esconder membros' : 'Ver todos os membros'}</button></div>
+    <div id="tp-mod-resultados">${htmlResultadosMod()}</div>
+    <span class="fraco">Só o líder gera o link de convite, edita o paddock, escolhe moderadores e exclui.</span>`;
+
+  const perigo = confirmandoExclusao
+    ? `<p class="fraco" style="margin:0">O paddock sai para todos, os lobbies marcados são cancelados com aviso e os membros são avisados. O administrador consegue restaurar em até 30 dias. Digite o nome para confirmar.</p>
+       <input class="tp-campo" id="tp-confirma" placeholder="${esc(c.nome)}">
+       <div class="tp-linha"><button type="button" class="b perigo" id="tp-excluir-mesmo">Excluir paddock</button><button type="button" class="b" id="tp-cancelar-exclusao">Cancelar</button></div>`
+    : '<button type="button" class="b perigo" id="tp-excluir">Excluir paddock</button>';
+
+  tela.innerHTML = `
+    <div class="tp-topo"><button type="button" class="tp-voltar" data-fechar aria-label="Voltar">‹</button><b>Personalizar paddock</b></div>
+    <div class="tp-corpo">
+      <div class="tp-previa"><div class="fundo" style="${estiloFundo(c)}"></div><div class="tp-previa-nome"><div class="escudo" style="width:40px;height:40px;font-size:11px">VITU</div><b>${esc(c.nome)}</b></div></div>
+      <div class="pl-lista">
+        ${itemLista('fundo', 'Imagem de fundo', c.imagem ? 'Imagem enviada' : 'Fundo pronto: ' + FUNDOS[c.fundo].nome, fundo)}
+        ${itemLista('cor', 'Cor do paddock', ESTAMPAS[estado.fundoPagina.estampa].nome + ' · ' + nomeCores(estado.fundoPagina), corPagina)}
+        ${itemLista('info', 'Nome e descrição', esc(c.nome), info)}
+        ${itemLista('entrada', 'Entrada', textoModo(c), entrada)}
+        ${itemLista('links', 'Links', `${links.length} de 3`, listaLinks)}
+        ${itemLista('mods', 'Moderadores', `${mods.length} de ${MAX_MODERADORES}`, listaMods)}
+      </div>
+      <button type="button" class="b laranja" data-fechar style="width:100%;padding:10px">Salvar</button>
+      <div class="pl-lista pl-perigo">
+        ${itemLista('perigo', '<span style="color:var(--vermelho)">Zona de perigo</span>', 'Excluir paddock', perigo)}
+      </div>
+    </div>`;
+}
+
+const telaP = document.getElementById('tela-personalizar');
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-abrir="personalizar"]')) { personalizando = true; desenhar(); return; }
+  if (e.target.closest('[data-fechar]')) { personalizando = false; confirmandoExclusao = false; secaoAberta = null; buscaMod = ''; verTodosMods = false; recorte = null; desenhar(); return; }
+  const sec = e.target.closest('[data-secao]');
+  if (sec) { secaoAberta = secaoAberta === sec.dataset.secao ? null : sec.dataset.secao; if (secaoAberta !== 'perigo') confirmandoExclusao = false; desenhar(); return; }
+  const p = e.target.closest('#tela-personalizar [data-fundo]');
+  if (p) { estado.capa.fundo = p.dataset.fundo; estado.capa.imagem = null; desenhar(); return; }
+  if (e.target.id === 'capa-tirar') { estado.capa.imagem = null; desenhar(); return; }
+  const mod = e.target.closest('[data-mod]');
+  if (mod) { const m = estado.membros.find(x => x.psn === mod.dataset.mod); if (m.papel === 'moderador') { m.papel = 'membro'; delete m.perms; } else { m.papel = 'moderador'; m.perms = todasPerms(); } desenhar(); return; }
+  const est = e.target.closest('[data-estampa]');
+  if (est) { estado.fundoPagina.estampa = est.dataset.estampa; desenhar(); return; }
+  const cor = e.target.closest('[data-cor]');
+  if (cor) {
+    const f = estado.fundoPagina, k = cor.dataset.cor, i = f.cores.indexOf(k);
+    if (i >= 0) f.cores.splice(i, 1); else if (f.cores.length < MAX_CORES) f.cores.push(k);
+    desenhar(); return;
+  }
+  if (e.target.id === 'tp-ver-todos') { verTodosMods = !verTodosMods; desenhar(); return; }
+  if (e.target.id === 'tp-excluir') { confirmandoExclusao = true; desenhar(); return; }
+  if (e.target.id === 'tp-cancelar-exclusao') { confirmandoExclusao = false; desenhar(); return; }
+  if (e.target.id === 'tp-excluir-mesmo') {
+    const ok = (document.getElementById('tp-confirma').value || '').trim().toLowerCase() === estado.capa.nome.toLowerCase();
+    const aviso = e.target.closest('.tp-perigo').querySelector('.tp-aviso') || Object.assign(document.createElement('p'), { className: 'tp-aviso fraco' });
+    aviso.textContent = ok ? 'Na tela real, o paddock seria arquivado aqui. (Esboço: nada foi excluído.)' : 'O nome digitado não confere.';
+    aviso.style.color = ok ? 'var(--verde)' : 'var(--vermelho)'; aviso.style.margin = '0';
+    e.target.closest('.tp-perigo').appendChild(aviso);
+  }
+});
+telaP.addEventListener('input', e => {
+  const c = estado.capa, id = e.target.id;
+  if (id === 'tp-intensidade') { estado.fundoPagina.intensidade = +e.target.value; listas.pagina.setAttribute('style', estiloPagina(estado.fundoPagina)); gerarSaida(); salvar(); return; }
+  if (id === 'tp-busca-mod') { buscaMod = e.target.value; document.getElementById('tp-mod-resultados').innerHTML = htmlResultadosMod(); return; }
+  if (id === 'capa-escuro') c.escuro = +e.target.value;
+  else if (id === 'capa-posicao') c.posicao = +e.target.value;
+  else if (id === 'tp-nome') c.nome = e.target.value.trim() || CAPA_PADRAO.nome;
+  else if (id === 'tp-desc') c.descricao = e.target.value.trim();
+  else if (id === 'tp-req') c.requisitos = e.target.value.trim();
+  else if (e.target.name === 'tp-modo') c.modo = e.target.value;
+  else if (e.target.dataset.perm) { const m = estado.membros.find(x => x.psn === e.target.dataset.quem); m.perms[e.target.dataset.perm] = e.target.checked; desenhar(); return; }
+  else if (e.target.dataset.link !== undefined) c.links[+e.target.dataset.link][e.target.dataset.campo] = e.target.value.trim();
+  else return;
+  // Atualiza as prévias sem redesenhar os campos (não perde o foco nem o cursor).
+  document.getElementById('capa').innerHTML = htmlCapa();
+  const f = telaP.querySelector('.fundo'); if (f) f.setAttribute('style', estiloFundo(c));
+  const nm = telaP.querySelector('.tp-previa-nome b'); if (nm) nm.textContent = c.nome;
+  gerarSaida(); salvar();
+});
+telaP.addEventListener('change', e => {
+  if (e.target.id !== 'capa-arquivo' || !e.target.files[0]) return;
+  const arq = e.target.files[0];
+  if (!/^image\/(jpeg|png|webp)$/.test(arq.type) || arq.size > BANNER.maxEnvioMB * 1024 * 1024) {
+    e.target.closest('.pl-corpo').insertAdjacentHTML('beforeend', `<span class="fraco" style="color:var(--vermelho)">Use JPG, PNG ou WebP de até ${BANNER.maxEnvioMB} MB.</span>`);
+    return;
+  }
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    const img = new Image();
+    img.onload = () => { recorte = { img, iw: img.naturalWidth, ih: img.naturalHeight, zoom: 1, ox: 0, oy: 0 }; secaoAberta = 'fundo'; desenhar(); };
+    img.src = leitor.result;
+  };
+  leitor.readAsDataURL(arq);
+});
+
+// ---- recorte do banner (10:3) ----
+function geometriaRecorte() {
+  const caixa = document.getElementById('recorte'); if (!caixa || !recorte) return null;
+  const W = caixa.clientWidth, H = caixa.clientHeight;
+  const escala = Math.max(W / recorte.iw, H / recorte.ih) * recorte.zoom;
+  const dw = recorte.iw * escala, dh = recorte.ih * escala;
+  // limita o arraste para a imagem sempre cobrir o quadro
+  const mx = (dw - W) / 2, my = (dh - H) / 2;
+  recorte.ox = Math.max(-mx, Math.min(mx, recorte.ox)); recorte.oy = Math.max(-my, Math.min(my, recorte.oy));
+  return { W, H, escala, dw, dh, esq: (W - dw) / 2 + recorte.ox, topo: (H - dh) / 2 + recorte.oy };
+}
+function posicionarRecorte() {
+  const g = geometriaRecorte(); if (!g) return;
+  const im = document.getElementById('recorte-img');
+  im.style.width = g.dw + 'px'; im.style.height = g.dh + 'px'; im.style.left = g.esq + 'px'; im.style.top = g.topo + 'px';
+}
+let arraste = null;
+telaP.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#recorte')) return;
+  arraste = { x: e.clientX, y: e.clientY, ox: recorte.ox, oy: recorte.oy };
+  e.target.closest('#recorte').setPointerCapture(e.pointerId); e.preventDefault();
+});
+telaP.addEventListener('pointermove', e => {
+  if (!arraste) return;
+  recorte.ox = arraste.ox + (e.clientX - arraste.x); recorte.oy = arraste.oy + (e.clientY - arraste.y); posicionarRecorte();
+});
+['pointerup', 'pointercancel'].forEach(t => telaP.addEventListener(t, () => { arraste = null; }));
+telaP.addEventListener('input', e => { if (e.target.id === 'recorte-zoom') { recorte.zoom = +e.target.value; posicionarRecorte(); } });
+telaP.addEventListener('click', e => {
+  if (e.target.id === 'recorte-cancelar') { recorte = null; desenhar(); return; }
+  if (e.target.id !== 'recorte-aplicar') return;
+  const g = geometriaRecorte();
+  const cv = document.createElement('canvas'); cv.width = BANNER.largura; cv.height = BANNER.altura;
+  const sx = -g.esq / g.escala, sy = -g.topo / g.escala, sw = g.W / g.escala, sh = g.H / g.escala;
+  cv.getContext('2d').drawImage(recorte.img, sx, sy, sw, sh, 0, 0, BANNER.largura, BANNER.altura);
+  estado.capa.imagem = cv.toDataURL('image/jpeg', 0.82); estado.capa.posicao = 50; recorte = null; desenhar();
+});
+
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) {} }
+
+const listas = { pagina: document.getElementById('lista-pagina'), menu: document.getElementById('lista-menu'), guardado: document.getElementById('lista-guardados') };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function vePapel(b, papel) {
+  if (!b.papeis.includes(papel)) return false;
+  if (papel === 'M' && BLOCO_PERMISSAO[b.id]) { const m = moderadorVisto(); if (!m || !m.perms[BLOCO_PERMISSAO[b.id]]) return false; }
+  return true;
+}
+function elBloco(b) {
+  const def = BLOCOS[b.id];
+  const t = {}; for (const k in def.textos) t[k] = esc(b.textos[k] ?? def.textos[k]);
+  const div = document.createElement('div');
+  div.className = 'bloco' + (vePapel(b, verComo) ? '' : ' fora');
+  div.dataset.id = b.id;
+  div.innerHTML = `<div class="ferr"><span class="alca" title="Arrastar" aria-label="Arrastar">⠿</span><span class="nome">${esc(def.nome)}</span>
+    ${Object.keys(PAPEIS).map(p => `<button type="button" class="papel" data-p="${p}" aria-pressed="${b.papeis.includes(p)}" title="${PAPEIS[p]} vê">${p}</button>`).join('')}
+    <button type="button" data-acao="subir" title="Subir">▲</button><button type="button" data-acao="descer" title="Descer">▼</button></div>
+    <div class="conteudo">${def.html(t)}</div>`;
+  div.querySelectorAll('[data-texto]').forEach(n => { n.contentEditable = editando ? 'plaintext-only' : 'false'; n.spellcheck = false; });
+  return div;
+}
+
+// Rótulo curto de cada bloco quando vira aba ou item de lista.
+const ABAS = { recado_botao: 'Recado', proximos: 'Lobbies', membros: 'Membros', convidar: 'Convidar', link: 'Link de convite',
+  opcoes: 'Minhas opções', excluir: 'Excluir', recado: 'Recado fixo', pedidos: 'Pedidos (1)', requisitos: 'Requisitos' };
+let abaAtual = null, abertos = new Set();
+
+function elDivisor() {
+  const d = document.createElement('div');
+  d.className = 'bloco divisor'; d.dataset.id = 'divisor';
+  d.innerHTML = `<div class="ferr"><span class="alca" title="Arrastar" aria-label="Arrastar">⠿</span><span class="nome">Divisor</span>
+    <button type="button" data-acao="subir" title="Subir">▲</button><button type="button" data-acao="descer" title="Descer">▼</button></div>
+    <div class="linha-div">↓ Daqui para baixo: ${estado.layout === 'aberto' ? 'tudo aberto (divisor sem efeito)' : estado.layout === 'abas' ? 'abas horizontais' : 'lista vertical'}</div>`;
+  return d;
+}
+
+function desenharAbas(blocos) {
+  if (!blocos.length) return;
+  if (!blocos.some(b => b.id === abaAtual)) abaAtual = blocos[0].id;
+  const nav = document.createElement('div');
+  if (estado.layout === 'abas') {
+    const i = blocos.findIndex(b => b.id === abaAtual);
+    nav.className = 'carrossel';
+    nav.innerHTML = `<button type="button" class="seta" data-aba="${blocos[i - 1]?.id || ''}" aria-label="Anterior" ${i === 0 ? 'disabled' : ''}>‹</button>
+      <div class="abas">${blocos.map(b => `<button type="button" data-aba="${b.id}" aria-pressed="${b.id === abaAtual}">${esc(ABAS[b.id] || BLOCOS[b.id].nome)}</button>`).join('')}</div>
+      <button type="button" class="seta" data-aba="${blocos[i + 1]?.id || ''}" aria-label="Próxima" ${i === blocos.length - 1 ? 'disabled' : ''}>›</button>
+      <div class="pontos">${blocos.map(b => `<i class="${b.id === abaAtual ? 'on' : ''}"></i>`).join('')}</div>`;
+    listas.pagina.appendChild(nav);
+    requestAnimationFrame(() => {
+      const faixa = nav.querySelector('.abas'), ativo = nav.querySelector('.abas [aria-pressed="true"]');
+      if (faixa && ativo) faixa.scrollLeft = ativo.offsetLeft - (faixa.clientWidth - ativo.offsetWidth) / 2;
+    });
+    const atual = blocos.find(b => b.id === abaAtual);
+    const caixa = document.createElement('div'); caixa.className = 'aba-corpo'; caixa.appendChild(elBloco(atual));
+    listas.pagina.appendChild(caixa);
+  } else {
+    nav.className = 'sanfona';
+    for (const b of blocos) {
+      const item = document.createElement('div'); item.className = 'item';
+      const aberto = abertos.has(b.id);
+      item.innerHTML = `<button type="button" data-item="${b.id}" aria-expanded="${aberto}"><span>${esc(ABAS[b.id] || BLOCOS[b.id].nome)}</span><span>${aberto ? '⌄' : '›'}</span></button>`;
+      if (aberto) { const c = document.createElement('div'); c.className = 'item-corpo'; c.appendChild(elBloco(b)); item.appendChild(c); }
+      nav.appendChild(item);
+    }
+    listas.pagina.appendChild(nav);
+  }
+}
+
+function desenharSeletorMod() {
+  const sel = document.getElementById('mod-atual'), mods = moderadores();
+  sel.hidden = verComo !== 'M' || !mods.length;
+  const atual = moderadorVisto();
+  sel.innerHTML = mods.map(m => `<option value="${esc(m.psn)}" ${m === atual ? 'selected' : ''}>${esc(m.psn)}</option>`).join('');
+}
+document.getElementById('mod-atual').addEventListener('change', e => { modAtual = e.target.value; desenhar(); });
+
+function desenhar() {
+  requestAnimationFrame(posicionarRecorte);
+  desenharSeletorMod();
+  listas.pagina.setAttribute('style', estiloPagina(estado.fundoPagina));
+  desenharCapa();
+  for (const onde in listas) listas[onde].innerHTML = '';
+  const previa = document.getElementById('menu-previa'); previa.innerHTML = '';
+  let depoisDoDivisor = false; const paraAbas = [];
+  for (const b of estado.blocos) {
+    if (b.id === 'divisor') { if (editando) listas.pagina.appendChild(elDivisor()); depoisDoDivisor = true; continue; }
+    if (!editando && (b.onde === 'guardado' || !vePapel(b, verComo))) continue;
+    if (!editando && b.onde === 'menu') { previa.appendChild(elBloco(b)); continue; }
+    if (!editando && b.onde === 'pagina' && depoisDoDivisor && estado.layout !== 'aberto') { paraAbas.push(b); continue; }
+    listas[b.onde].appendChild(elBloco(b));
+  }
+  if (!editando) desenharAbas(paraAbas);
+  document.querySelectorAll('#layout button').forEach(x => x.setAttribute('aria-pressed', x.dataset.layout === estado.layout));
+  for (const onde of ['menu', 'guardado']) if (!listas[onde].children.length) listas[onde].innerHTML = '<div class="vazia">Arraste um bloco para cá.</div>';
+  listas.pagina.classList.toggle('editando', editando);
+  document.getElementById('menu-mais').hidden = editando || !previa.children.length;
+  gerarSaida(); salvar();
+}
+
+function lerOrdemDoDOM() {
+  const porId = Object.fromEntries(estado.blocos.map(b => [b.id, b]));
+  const nova = [];
+  for (const onde of ['pagina', 'menu', 'guardado']) listas[onde].querySelectorAll('.bloco').forEach(el => { const b = porId[el.dataset.id]; b.onde = b.id === 'divisor' ? 'pagina' : onde; nova.push(b); });
+  for (const b of estado.blocos) if (!nova.includes(b)) nova.push(b);
+  estado.blocos = nova;
+}
+
+for (const onde in listas) {
+  Sortable.create(listas[onde], { group: 'blocos', handle: '.alca', animation: 150, filter: '.vazia',
+    onEnd: () => { lerOrdemDoDOM(); desenhar(); } });
+}
+
+document.addEventListener('click', e => {
+  const blocoEl = e.target.closest('.bloco'); if (!blocoEl || !editando) return;
+  const b = estado.blocos.find(x => x.id === blocoEl.dataset.id);
+  const papel = e.target.closest('.papel');
+  if (papel) { const p = papel.dataset.p; b.papeis = b.papeis.includes(p) ? b.papeis.filter(x => x !== p) : [...b.papeis, p]; desenhar(); return; }
+  const acao = e.target.closest('[data-acao]');
+  if (acao) {
+    const mesmos = estado.blocos.filter(x => x.onde === b.onde); const i = mesmos.indexOf(b);
+    const alvo = mesmos[acao.dataset.acao === 'subir' ? i - 1 : i + 1]; if (!alvo) return;
+    const a = estado.blocos.indexOf(b), c = estado.blocos.indexOf(alvo); [estado.blocos[a], estado.blocos[c]] = [estado.blocos[c], estado.blocos[a]];
+    desenhar();
+  }
+});
+document.addEventListener('input', e => {
+  const n = e.target.closest('[data-texto]'); if (!n) return;
+  const b = estado.blocos.find(x => x.id === n.closest('.bloco').dataset.id);
+  b.textos[n.dataset.texto] = n.textContent.trim(); gerarSaida(); salvar();
+});
+
+function gerarSaida() {
+  const c = estado.capa;
+  const linhas = ['TELA DO PADDOCK — ajuste feito na ferramenta de montagem', '',
+    'CABEÇALHO (travado no topo, não se move; todos veem):',
+    '- Imagem de fundo (banner) com escudo sobreposto na base; nome, selos, descrição, números (membros e lobbies) e links abaixo.',
+    '- O cabeçalho NÃO mostra a forma de entrada (Só convite / Aceita pedidos).',
+    '- Botão "Personalizar" só para o líder: abre uma TELA À PARTE (nada de personalização na página do paddock).',
+    '',
+    'TELA "PERSONALIZAR PADDOCK" (só líder):',
+    '- Prévia do cabeçalho no topo. Tudo organizado em LISTA (uma linha por assunto, com resumo à direita; toca e abre, um por vez): Imagem de fundo · Nome e descrição · Entrada · Links · Moderadores. Depois o botão Salvar e, separada, a Zona de perigo (Excluir paddock).',
+    `- Imagem de fundo: enviar/trocar imagem (JPG, PNG ou WebP, até ${BANNER.maxEnvioMB} MB) → abre o RECORTE no formato do banner 10:3 (arrastar para enquadrar + zoom; aviso se a imagem tiver menos de ${BANNER.minimo} px de largura) → grava ${BANNER.largura} × ${BANNER.altura} px em JPEG. Também: tirar imagem, ou fundo pronto (Asfalto, Bandeira, Ignição, Noite, Zebra); controle de escurecer. A especificação do banner aparece na tela.`,
+    '- Nome, descrição (até 280), modo de entrada (Só convite / Aceita pedidos) e requisitos para entrar (até 200).',
+    '- Links: até 3 (nome + endereço https), mostrados como botões no cabeçalho do paddock.',
+    `- Cor do paddock (fundo da página abaixo do cabeçalho; todos veem): estampa ${Object.values(ESTAMPAS).map(e => e.nome).join(' / ')}; até ${MAX_CORES} cores entre ${Object.values(CORES).map(c => c.nome).join(', ')}; controle de intensidade; o fundo escuro fica sempre por baixo. Escolhido agora: ${ESTAMPAS[estado.fundoPagina.estampa].nome}, ${nomeCores(estado.fundoPagina)}, intensidade ${estado.fundoPagina.intensidade}%.`,
+    `- Moderadores (até ${MAX_MODERADORES}), escolhidos pelo líder entre os membros; o líder define as permissões de CADA moderador (novo moderador começa com tudo liberado).`,
+    ...moderadores().map(m => `   • ${m.psn}: pode ${Object.entries(PERMISSOES).filter(([k]) => m.perms[k]).map(([, n]) => (n[0].toLowerCase() + n.slice(1))).join('; ') || 'nada'}${Object.keys(PERMISSOES).some(k => !m.perms[k]) ? ' | não pode: ' + Object.entries(PERMISSOES).filter(([k]) => !m.perms[k]).map(([, n]) => (n[0].toLowerCase() + n.slice(1))).join('; ') : ''}.`),
+    '- Na lista de Moderadores: os moderadores atuais ficam sempre à vista; os demais membros só aparecem ao buscar pelo ID da PSN ou tocar em "Ver todos os membros".',
+    '- Nenhum moderador pode: gerar link de convite, editar o paddock, escolher moderadores, excluir.',
+    '- Na página, cada moderador só vê as abas/botões das permissões que tem (ex.: sem "convidar", não vê a aba Convidar).',
+    '- Convite pelo ID da PSN e link de convite ficam juntos numa única aba "Convidar" (a parte do link só o líder vê).',
+    '- Zona de perigo no fim: Excluir paddock (pede para digitar o nome; arquiva, admin restaura em 30 dias). Excluir NÃO fica mais na página do paddock.',
+    '- Botão Salvar volta para a página do paddock.',
+    `- Estado atual: fundo ${c.imagem ? 'imagem enviada' : '"' + FUNDOS[c.fundo].nome + '"'}, escurecer ${c.escuro}%${c.imagem ? ', posição ' + c.posicao + '%' : ''}; nome "${c.nome}"; entrada ${textoModo(c)}; links: ${linksValidos(c).map(l => (l.rotulo || 'sem nome') + ' (' + l.url + ')').join(', ') || 'nenhum'}.`];
+  linhas.push('');
+  const secoes = { pagina: 'NA PÁGINA (de cima para baixo)', menu: 'NO MENU ⋯ (recolhido no fim)', guardado: 'FORA DA TELA' };
+  for (const onde of ['pagina', 'menu', 'guardado']) {
+    const itens = estado.blocos.filter(b => b.onde === onde && b.id !== 'divisor'); if (!itens.length) continue;
+    linhas.push(secoes[onde] + ':');
+    if (onde === 'pagina') {
+      const pag = estado.blocos.filter(b => b.onde === 'pagina'), iDiv = pag.findIndex(b => b.id === 'divisor');
+      const nomeLayout = { aberto: 'tudo aberto, rolando a página', abas: 'abas horizontais (toca na aba e o conteúdo aparece)', lista: 'lista vertical em sanfona (toca e abre)' }[estado.layout];
+      const abas = iDiv < 0 ? [] : pag.slice(iDiv + 1);
+      if (abas.length && estado.layout !== 'aberto') linhas.push(`(Sempre abertos: ${pag.slice(0, iDiv).map(b => BLOCOS[b.id].nome).join(', ') || 'nenhum'}. Os demais em ${nomeLayout}, nesta ordem: ${abas.map(b => ABAS[b.id] || BLOCOS[b.id].nome).join(' · ')}.)`);
+      else linhas.push(`(Layout: ${nomeLayout}.)`);
+    }
+    itens.forEach((b, i) => {
+      const quem = b.papeis.length ? b.papeis.map(p => PAPEIS[p]).join(', ') : 'ninguém';
+      linhas.push(`${i + 1}. ${BLOCOS[b.id].nome} — vê: ${quem}`);
+      const def = BLOCOS[b.id].textos;
+      for (const k in def) if ((b.textos[k] ?? def[k]) !== def[k]) linhas.push(`   texto "${def[k]}" → "${b.textos[k]}"`);
+    });
+    linhas.push('');
+  }
+  document.getElementById('texto-saida').value = linhas.join('\n').trim();
+}
+
+document.getElementById('copiar').addEventListener('click', () => {
+  const area = document.getElementById('texto-saida'), aviso = document.getElementById('copiado');
+  const ok = () => { aviso.hidden = false; setTimeout(() => aviso.hidden = true, 1800); };
+  try { navigator.clipboard.writeText(area.value).then(ok, () => { area.select(); }); } catch (e) { area.select(); }
+});
+document.getElementById('restaurar').addEventListener('click', () => { estado = novoEstado(); desenhar(); });
+function modo(ed) {
+  editando = ed;
+  document.getElementById('m-editar').setAttribute('aria-pressed', ed);
+  document.getElementById('m-ver').setAttribute('aria-pressed', !ed);
+  desenhar();
+}
+document.getElementById('m-editar').addEventListener('click', () => modo(true));
+document.getElementById('m-ver').addEventListener('click', () => modo(false));
+document.getElementById('ver-como').addEventListener('click', e => {
+  const bt = e.target.closest('[data-papel]'); if (!bt) return;
+  verComo = bt.dataset.papel;
+  document.querySelectorAll('#ver-como button').forEach(x => x.setAttribute('aria-pressed', x === bt));
+  desenhar();
+});
+
+document.getElementById('layout').addEventListener('click', e => {
+  const bt = e.target.closest('[data-layout]'); if (!bt) return;
+  estado.layout = bt.dataset.layout; desenhar();
+});
+listas.pagina.addEventListener('click', e => {
+  if (editando) return;
+  const aba = e.target.closest('[data-aba]');
+  if (aba) { if (aba.dataset.aba) { abaAtual = aba.dataset.aba; desenhar(); } return; }
+  const item = e.target.closest('[data-item]');
+  if (item) { const id = item.dataset.item; abertos.has(id) ? abertos.delete(id) : abertos.add(id); desenhar(); }
+});
+
+estado = carregar();
+modo(false);
+</script>

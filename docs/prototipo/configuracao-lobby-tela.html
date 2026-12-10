@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração do lobby · esboço visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Esboço: aba Configuração da página do lobby (ConfiguracaoLobby.tsx) com pneus ilustrados,
+   medidores de desgaste e combustível e a corrida numa linha do tempo. Hoje x proposta, lado a lado. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --amarelo: #f2c230; --verde: #6fbf73; --vermelho: #e0452b; --roxo: #a57cff; --azul: #5fb4f0;
+  --macio: #e0452b; --medio: #f2c230; --duro: #ece6dc; --terra: #b07a46; --neve: #9fdcff; --inter: #6fbf73; --chuva: #5fb4f0;
+  --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --texto: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f0b08; color: var(--creme); font-family: var(--texto); font-size: 14px; padding: 28px 16px 56px; }
+.cab, .bloco { max-width: 1240px; margin: 0 auto; }
+.cab { display: grid; gap: 8px; margin-bottom: 32px; }
+.cab h1 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 2.2rem; line-height: 1; }
+.cab h1 b { color: var(--laranja); }
+.cab p { margin: 0; color: var(--creme-2); max-width: 70ch; line-height: 1.5; }
+.bloco { display: grid; gap: 20px; margin-bottom: 56px; }
+.bloco > header { display: grid; gap: 6px; border-top: 1px solid var(--linha); padding-top: 22px; }
+.bloco > header span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); font-weight: 800; }
+.bloco > header h2 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.telas { display: grid; gap: 26px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); align-items: start; }
+.tela { display: grid; gap: 10px; min-width: 0; }
+.tela > h3 { margin: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 700; }
+.tela > h3 b { color: var(--laranja); }
+.nota { font-size: .8rem; color: var(--creme-3); line-height: 1.45; margin: 0; }
+.nota li { margin-bottom: 4px; }
+
+.cel { background: var(--breu); border: 1px solid var(--linha); border-radius: 26px; padding: 18px 14px 20px; display: grid; gap: 12px; min-width: 0; box-shadow: 0 20px 40px rgb(0 0 0 / .4); align-content: start; }
+.abas { display: flex; gap: 14px; font-size: .78rem; font-weight: 700; color: var(--creme-3); border-bottom: 1px solid var(--linha); padding-bottom: 8px; }
+.abas b { color: var(--creme); box-shadow: 0 10px 0 -8px var(--laranja); }
+.rot { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 800; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- HOJE ---------- */
+.ld-regras { border: 1px solid color-mix(in srgb, var(--amarelo) 45%, var(--linha)); background: color-mix(in srgb, var(--amarelo) 8%, var(--breu-2)); border-radius: 12px; padding: .6rem .75rem; display: grid; gap: 4px; }
+.ld-regras small { font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--amarelo); }
+.ld-regras ul { margin: 0; padding-left: 1.1rem; font-size: .84rem; font-weight: 600; line-height: 1.4; }
+.ld-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.ld-spec { display: grid; gap: 2px; padding: .5rem .65rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--breu-2); }
+.ld-spec.largo { grid-column: 1 / -1; }
+.ld-spec dt { font-size: .58rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); }
+.ld-spec dd { margin: 0; font-size: .84rem; font-weight: 700; }
+.ld-pneus { display: flex; flex-wrap: wrap; gap: 4px; }
+.ld-pneu { font-size: .74rem; padding: .1rem .4rem; border-radius: 5px; border: 1px solid var(--linha); }
+.ld-pneu.obr { border-color: var(--laranja); color: var(--laranja); }
+
+/* ---------- PROPOSTA ---------- */
+.card { border: 1px solid var(--linha); border-radius: 14px; background: var(--breu-2); padding: 12px; display: grid; gap: 10px; }
+.card-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-cab .rot { color: var(--creme-2); }
+.card-cab em { font-style: normal; font-size: .68rem; color: var(--creme-3); }
+
+/* pneus */
+.pneus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pneu { display: grid; justify-items: center; gap: 4px; position: relative; padding: 6px 2px 4px; border-radius: 12px; }
+.pneu svg { width: 100%; max-width: 76px; height: auto; display: block; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .45)); }
+.pneu b { font-size: .8rem; }
+.pneu small { font-size: .62rem; color: var(--creme-3); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pneu.fora { opacity: .28; filter: grayscale(1); }
+.pneu.fora b { text-decoration: line-through; }
+.pneu.obr { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--laranja) 22%, transparent), transparent 70%); }
+.pneu .selo { position: absolute; top: 0; right: 4px; font-size: .55rem; font-weight: 800; letter-spacing: .08em; background: var(--laranja); color: var(--breu); padding: 2px 5px; border-radius: 4px; }
+.pneu-mini { display: flex; gap: 10px; align-items: center; border-top: 1px dashed var(--linha); padding-top: 8px; font-size: .7rem; color: var(--creme-3); }
+.pneu-mini svg { width: 22px; height: 22px; }
+.pneu-mini span { display: inline-flex; align-items: center; gap: 4px; }
+.regra-pneu { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700; padding: .2rem .5rem; border-radius: 99px; background: var(--breu-3); color: var(--creme-2); }
+.tag.lar { background: color-mix(in srgb, var(--laranja) 18%, var(--breu-3)); color: var(--laranja); }
+
+/* grupos (amistosa) */
+.grupo { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px; align-items: center; }
+.grupo + .grupo { border-top: 1px solid var(--linha); padding-top: 8px; }
+.grupo > span { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--creme-3); }
+.grupo .pneus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grupo .pneu svg { max-width: 48px; }
+.grupo .pneu b { font-size: .7rem; }
+
+/* linha do tempo */
+.trilha { display: grid; gap: 8px; }
+.trilha-barra { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--linha); }
+.trilha-barra > div { display: grid; place-items: center; font-size: .68rem; font-weight: 800; position: relative; }
+.q { background: repeating-linear-gradient(135deg, var(--breu-3) 0 6px, #34261b 6px 12px); color: var(--creme-2); flex: 0 0 26%; }
+.c { flex: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--laranja) 30%, var(--breu-3)), color-mix(in srgb, var(--laranja) 12%, var(--breu-3))); color: var(--creme); display: flex !important; }
+.c .box { position: absolute; top: -1px; bottom: -1px; width: 3px; background: var(--creme); }
+.c .box::after { content: "P"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 4px; background: var(--creme); color: var(--breu); font-size: .58rem; display: grid; place-items: center; }
+.c .band { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; background: repeating-conic-gradient(var(--creme) 0 25%, var(--breu) 0 50%) 0 0 / 7px 7px; }
+.trilha-leg { display: flex; justify-content: space-between; font-size: .7rem; color: var(--creme-3); }
+.trilha-leg b { color: var(--creme); font-size: .9rem; font-family: var(--titulo); font-style: italic; }
+
+/* medidores */
+.medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.med { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 10px; display: grid; gap: 6px; }
+.med-top { display: flex; align-items: center; gap: 6px; }
+.med-top svg { width: 18px; height: 18px; flex: none; }
+.med-top .rot { flex: 1; }
+.med-val { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.6rem; line-height: 1; }
+.med-val small { font-family: var(--texto); font-style: normal; font-size: .66rem; color: var(--creme-3); font-weight: 700; margin-left: 4px; }
+.segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.segs i { height: 6px; border-radius: 2px; background: var(--breu-3); }
+.segs.desg i.on { background: linear-gradient(var(--amarelo), var(--vermelho)); }
+.segs.desg i.on:nth-child(-n+3) { background: var(--verde); }
+.segs.desg i.on:nth-child(n+4):nth-child(-n+6) { background: var(--amarelo); }
+.segs.desg i.on:nth-child(n+7) { background: var(--vermelho); }
+.segs.comb i.on { background: var(--azul); }
+
+/* ícones */
+.icones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ic { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 10px 6px; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.ic svg { width: 26px; height: 26px; }
+.ic small { font-size: .56rem; letter-spacing: .1em; text-transform: uppercase; color: var(--creme-3); font-weight: 800; }
+.ic b { font-size: .78rem; }
+.ic.des { opacity: .45; }
+.rodape { font-size: .68rem; color: var(--creme-3); margin: 0; }
+
+/* estados */
+.estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.estado { border: 1px solid var(--linha); border-radius: 16px; background: var(--breu); padding: 14px; display: grid; gap: 8px; justify-items: center; text-align: center; }
+.estado .pneu { width: 100%; }
+.cores { display: flex; flex-wrap: wrap; gap: 18px; }
+.cores .pneu { width: 82px; }
+</style>
+</head>
+<body>
+
+<!-- Pneu de frente: banda de rodagem escura, faixa colorida do composto na lateral, aro e a letra do grupo no centro. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="borracha" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#3a3532"/><stop offset=".7" stop-color="#1c1917"/><stop offset="1" stop-color="#0c0a09"/>
+    </radialGradient>
+    <radialGradient id="aro" cx="45%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#9b9590"/><stop offset=".6" stop-color="#55504b"/><stop offset="1" stop-color="#2a2623"/>
+    </radialGradient>
+  </defs>
+  <symbol id="pneu" viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="38" fill="url(#borracha)"/>
+    <!-- sulcos da banda -->
+    <circle cx="40" cy="40" r="36" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="2 4"/>
+    <!-- faixa do composto -->
+    <circle cx="40" cy="40" r="29" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <circle cx="40" cy="40" r="29" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="14 8" transform="rotate(-20 40 40)"/>
+    <!-- aro -->
+    <circle cx="40" cy="40" r="22" fill="url(#aro)"/>
+    <g stroke="#1a1715" stroke-width="3.4" stroke-linecap="round">
+      <line x1="40" y1="22" x2="40" y2="30"/><line x1="57.1" y1="34.4" x2="49.5" y2="36.9"/><line x1="50.6" y1="54.6" x2="45.9" y2="48.1"/>
+      <line x1="29.4" y1="54.6" x2="34.1" y2="48.1"/><line x1="22.9" y1="34.4" x2="30.5" y2="36.9"/>
+    </g>
+    <circle cx="40" cy="40" r="10" fill="#1a1715"/>
+    <!-- brilho -->
+    <path d="M12 30 A30 30 0 0 1 34 9" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <!-- ícones de linha -->
+  <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-desg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-bomba" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15 9l3 2v6a1.5 1.5 0 0 0 3 0V8l-3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-dano" viewBox="0 0 24 24"><path d="M3 15l2-5h14l2 5v3H3z M7 10l2-4h6l2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 6l-2 4 3 1-2 4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="18" r="1.6" fill="currentColor"/><circle cx="17" cy="18" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-fantasma" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="10" r="1.3" fill="currentColor"/><circle cx="14.5" cy="10" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v4H4zM14 9h6v4h-6zM4 14h6v4H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 15v5m0 0l-2-2m2 2l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-vacuo" viewBox="0 0 24 24"><path d="M3 8h10M3 12h14M3 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</svg>
+
+<header class="cab">
+  <h1>Configuração do lobby · <b>mais visual</b></h1>
+  <p>Aba Configuração da página do lobby. Pneus desenhados com a cor do composto, a corrida numa linha (qualificação → voltas → paradas) e medidores no lugar dos textos. Exemplo: competitiva Gr.3, Interlagos.</p>
+</header>
+
+<section class="bloco">
+  <header><span>Competitiva</span><h2>Hoje x proposta</h2></header>
+  <div class="telas">
+
+    <!-- HOJE -->
+    <div class="tela">
+      <h3>Hoje</h3>
+      <div class="cel">
+        <div class="abas"><span>Grid</span><b>Configuração</b><span>Resultado</span></div>
+        <div class="ld-regras">
+          <small>⚠ Regra do host</small>
+          <ul><li>Sem cortar a chicane do S do Senna</li></ul>
+        </div>
+        <dl class="ld-specs">
+          <div class="ld-spec"><dt>Qualificação</dt><dd>10 min</dd></div>
+          <div class="ld-spec"><dt>Duração</dt><dd>15 voltas</dd></div>
+          <div class="ld-spec"><dt>Paradas</dt><dd>1 obrigatória</dd></div>
+          <div class="ld-spec largo"><dt>Pneus</dt><dd><span class="ld-pneus"><span class="ld-pneu">Médio</span><span class="ld-pneu obr">Macio · obrigatório</span></span></dd></div>
+          <div class="ld-spec"><dt>Trocar de composto</dt><dd>Sim</dd></div>
+          <div class="ld-spec"><dt>Desgaste</dt><dd>4x</dd></div>
+          <div class="ld-spec"><dt>Combustível</dt><dd>3x</dd></div>
+          <div class="ld-spec"><dt>Reabastecimento</dt><dd>1 L/s</dd></div>
+          <div class="ld-spec"><dt>Ultrapassagem</dt><dd>Fraco</dd></div>
+          <div class="ld-spec"><dt>Clima</dt><dd>Fixo (seco)</dd></div>
+          <div class="ld-spec"><dt>Dano</dt><dd>Leve</dd></div>
+          <div class="ld-spec"><dt>Fantasma</dt><dd>Sem fantasma</dd></div>
+          <div class="ld-spec"><dt>Grid</dt><dd>Normal</dd></div>
+          <div class="ld-spec"><dt>Região</dt><dd>América do Sul</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- PROPOSTA -->
+    <div class="tela">
+      <h3><b>Proposta</b></h3>
+      <div class="cel">
+        <div class="abas"><span>Grid</span><b>Configuração</b><span>Resultado</span></div>
+        <div class="ld-regras">
+          <small>⚠ Regra do host</small>
+          <ul><li>Sem cortar a chicane do S do Senna</li></ul>
+        </div>
+
+        <!-- corrida -->
+        <div class="card">
+          <div class="card-cab"><p class="rot">Corrida</p><em>Bandeira verde 21:10</em></div>
+          <div class="trilha">
+            <div class="trilha-barra">
+              <div class="q">QUALI</div>
+              <div class="c"><span style="margin:auto">15 VOLTAS</span><i class="box" style="left:50%"></i><i class="band"></i></div>
+            </div>
+            <div class="trilha-leg"><span><b class="num">10</b> min</span><span>1 parada obrigatória</span><span><b class="num">15</b> voltas</span></div>
+          </div>
+        </div>
+
+        <!-- pneus -->
+        <div class="card">
+          <div class="card-cab"><p class="rot">Pneus · Corrida</p><em>Trocar de composto</em></div>
+          <div class="pneus">
+            <div class="pneu fora"><svg style="color:var(--duro)"><use href="#pneu"/></svg><b>Duro</b><small>RD</small></div>
+            <div class="pneu"><svg style="color:var(--medio)"><use href="#pneu"/></svg><b>Médio</b><small>RM</small></div>
+            <div class="pneu obr"><span class="selo">OBRIG.</span><svg style="color:var(--macio)"><use href="#pneu"/></svg><b>Macio</b><small>RS</small></div>
+          </div>
+          <div class="pneu-mini">
+            <span>Sempre liberados:</span>
+            <span><svg style="color:var(--inter)"><use href="#pneu"/></svg>Intermediário</span>
+            <span><svg style="color:var(--chuva)"><use href="#pneu"/></svg>Chuva</span>
+          </div>
+        </div>
+
+        <!-- medidores -->
+        <div class="medidores">
+          <div class="med">
+            <div class="med-top"><svg style="color:var(--amarelo)"><use href="#i-desg"/></svg><p class="rot">Desgaste</p></div>
+            <div class="med-val num">4×</div>
+            <div class="segs desg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="med">
+            <div class="med-top"><svg style="color:var(--azul)"><use href="#i-gota"/></svg><p class="rot">Combustível</p></div>
+            <div class="med-val num">3×<small>1 L/s</small></div>
+            <div class="segs comb"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <!-- ícones -->
+        <div class="icones">
+          <div class="ic"><svg style="color:var(--amarelo)"><use href="#i-sol"/></svg><small>Clima</small><b>Seco</b></div>
+          <div class="ic"><svg style="color:var(--vermelho)"><use href="#i-dano"/></svg><small>Dano</small><b>Leve</b></div>
+          <div class="ic"><svg style="color:var(--roxo)"><use href="#i-vacuo"/></svg><small>Ultrap.</small><b>Fraco</b></div>
+          <div class="ic des"><svg style="color:var(--creme-2)"><use href="#i-fantasma"/></svg><small>Fantasma</small><b>Não</b></div>
+          <div class="ic"><svg style="color:var(--creme-2)"><use href="#i-grid"/></svg><small>Grid</small><b>Normal</b></div>
+          <div class="ic"><svg style="color:var(--verde)"><use href="#i-globo"/></svg><small>Região</small><b>Am. do Sul</b></div>
+        </div>
+        <p class="rodape">Foto da pista: …</p>
+      </div>
+      <ul class="nota">
+        <li>Os três pneus do grupo aparecem sempre; o que não vale fica apagado e riscado. Obrigatório com brilho e selo.</li>
+        <li>Desgaste e combustível em barra de 10 (1× a 10×). Desligado: barra vazia, "Off".</li>
+        <li>O que o host não informou continua sem aparecer (o card some).</li>
+      </ul>
+    </div>
+
+    <!-- AMISTOSA -->
+    <div class="tela">
+      <h3>Amistosa · <b>vários grupos</b></h3>
+      <div class="cel">
+        <div class="abas"><span>Grid</span><b>Configuração</b></div>
+        <div class="card">
+          <div class="card-cab"><p class="rot">Corrida</p><em>Sem parada obrigatória</em></div>
+          <div class="trilha">
+            <div class="trilha-barra">
+              <div class="q" style="flex-basis:18%">QUALI</div>
+              <div class="c"><span style="margin:auto">20 MIN</span><i class="band"></i></div>
+            </div>
+            <div class="trilha-leg"><span><b class="num">5</b> min</span><span><b class="num">20</b> min de corrida</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-cab"><p class="rot">Pneus</p></div>
+          <div class="grupo">
+            <span>Esportivo</span>
+            <div class="pneus">
+              <div class="pneu fora"><svg style="color:var(--duro)"><use href="#pneu"/></svg><b>Duro</b></div>
+              <div class="pneu fora"><svg style="color:var(--medio)"><use href="#pneu"/></svg><b>Médio</b></div>
+              <div class="pneu"><svg style="color:var(--macio)"><use href="#pneu"/></svg><b>Macio</b></div>
+            </div>
+          </div>
+          <div class="grupo">
+            <span>Corrida</span>
+            <div class="pneus">
+              <div class="pneu"><svg style="color:var(--duro)"><use href="#pneu"/></svg><b>Duro</b></div>
+              <div class="pneu"><svg style="color:var(--medio)"><use href="#pneu"/></svg><b>Médio</b></div>
+              <div class="pneu fora"><svg style="color:var(--macio)"><use href="#pneu"/></svg><b>Macio</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="medidores">
+          <div class="med">
+            <div class="med-top"><svg style="color:var(--amarelo)"><use href="#i-desg"/></svg><p class="rot">Desgaste</p></div>
+            <div class="med-val num">8×</div>
+            <div class="segs desg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          </div>
+          <div class="med">
+            <div class="med-top"><svg style="color:var(--azul)"><use href="#i-gota"/></svg><p class="rot">Combustível</p></div>
+            <div class="med-val num">Off</div>
+            <div class="segs comb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="icones">
+          <div class="ic"><svg style="color:var(--chuva)"><use href="#i-gota"/></svg><small>Clima</small><b>Chuva</b></div>
+          <div class="ic"><svg style="color:var(--vermelho)"><use href="#i-dano"/></svg><small>Dano</small><b>Nenhum</b></div>
+          <div class="ic"><svg style="color:var(--creme-2)"><use href="#i-fantasma"/></svg><small>Fantasma</small><b>Sim</b></div>
+        </div>
+      </div>
+      <ul class="nota">
+        <li>Na amistosa, uma linha por grupo marcado (Conforto, Esportivo, Corrida, Terra e neve); grupo sem nenhum pneu não aparece.</li>
+        <li>Na competitiva (só Corrida), uma linha só, sem o nome do grupo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="bloco">
+  <header><span>Peças</span><h2>Os pneus</h2></header>
+  <div class="cores">
+    <div class="pneu"><svg style="color:var(--macio)"><use href="#pneu"/></svg><b>Macio</b><small>vermelho</small></div>
+    <div class="pneu"><svg style="color:var(--medio)"><use href="#pneu"/></svg><b>Médio</b><small>amarelo</small></div>
+    <div class="pneu"><svg style="color:var(--duro)"><use href="#pneu"/></svg><b>Duro</b><small>branco</small></div>
+    <div class="pneu"><svg style="color:var(--inter)"><use href="#pneu"/></svg><b>Intermediário</b><small>verde</small></div>
+    <div class="pneu"><svg style="color:var(--chuva)"><use href="#pneu"/></svg><b>Chuva forte</b><small>azul</small></div>
+    <div class="pneu"><svg style="color:var(--terra)"><use href="#pneu"/></svg><b>Terra</b><small>marrom</small></div>
+    <div class="pneu"><svg style="color:var(--neve)"><use href="#pneu"/></svg><b>Neve</b><small>gelo</small></div>
+  </div>
+  <div class="estados">
+    <div class="estado"><div class="pneu"><svg style="color:var(--medio)"><use href="#pneu"/></svg><b>Permitido</b></div></div>
+    <div class="estado"><div class="pneu obr"><span class="selo">OBRIG.</span><svg style="color:var(--macio)"><use href="#pneu"/></svg><b>Obrigatório</b></div></div>
+    <div class="estado"><div class="pneu fora"><svg style="color:var(--duro)"><use href="#pneu"/></svg><b>Não vale</b></div></div>
+  </div>
+  <p class="nota">Cores do composto no padrão de pista (macio vermelho, médio amarelo, duro branco). Tudo em SVG no código, sem imagem; no app, um componente <code>PneuIlustrado</code> com a cor por tipo.</p>
+</section>
+
+</body>
+</html>

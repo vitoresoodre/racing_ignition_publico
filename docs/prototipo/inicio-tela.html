@@ -1,0 +1,174 @@
+<title>Início Racing Ignition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; cabeçalho com PI e turno, cartão "agora", ações rápidas em grade 2x2 e o resto das funções em grupos de lista. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
+.tela { padding: 16px 14px 22px; display: grid; gap: 16px; }
+
+/* cabeçalho */
+.ola { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; }
+.foto { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(120% 90% at 20% 110%, #ee8a2c, #a33a12 45%, #17110c 80%); border: 2px solid var(--laranja); display: grid; place-items: center; font: italic 800 16px var(--fonte); }
+.ola p { margin: 0; font-size: 12.5px; color: var(--creme-3); }
+.ola p b { color: var(--creme); }
+.pi { display: flex; align-items: baseline; gap: 6px; }
+.pi b { font: italic 900 30px var(--fonte); line-height: 1; font-variant-numeric: tabular-nums; }
+.pi span { font-size: 11px; color: var(--creme-3); }
+.div { display: inline-flex; align-items: center; gap: 5px; font: italic 700 11.5px var(--fonte); color: var(--creme); }
+.div i { width: 9px; height: 9px; border-radius: 2px; transform: skewX(-15deg); background: #fff4e4; box-shadow: 0 0 8px var(--laranja); }
+.posicao { text-align: center; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 10px; background: var(--breu-2); }
+.posicao b { display: block; font: italic 900 20px var(--fonte); color: var(--amarelo); line-height: 1; }
+.posicao small { font: 600 9.5px var(--fonte); color: var(--creme-3); text-transform: uppercase; letter-spacing: .08em; }
+.turno { display: grid; gap: 5px; font-size: 11px; color: var(--creme-3); margin-top: -6px; }
+.turno span b { color: var(--creme-2); }
+.turno .trilho { height: 4px; border-radius: 4px; background: var(--breu-3); overflow: hidden; }
+.turno .trilho i { display: block; height: 100%; width: 20%; background: var(--laranja); }
+
+/* agora */
+.agora { border-radius: 14px; border: 1px solid color-mix(in srgb, var(--laranja) 60%, var(--linha)); background: radial-gradient(120% 140% at 0% 100%, rgb(238 138 44 / .28), transparent 60%), var(--breu-2); padding: 12px 14px; display: grid; gap: 6px; }
+.agora .rot { font: 800 10px var(--fonte); letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); display: flex; align-items: center; gap: 6px; }
+.agora .rot i { width: 7px; height: 7px; border-radius: 50%; background: var(--laranja); animation: pulso 1.6s infinite; }
+@keyframes pulso { 50% { opacity: .3; } }
+.agora b { font: italic 800 16px var(--fonte); }
+.agora div { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--creme-2); }
+.bt { border: 0; background: var(--laranja); color: var(--breu); border-radius: 9px; padding: 8px 12px; font: italic 800 12.5px var(--fonte); cursor: pointer; white-space: nowrap; }
+
+/* títulos de grupo */
+.grupo { display: grid; gap: 8px; }
+.titulo { display: flex; align-items: center; gap: 8px; font: 800 11px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.titulo::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+
+/* ações rápidas */
+.rapidas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rapida { position: relative; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--linha); border-radius: 14px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); min-height: 96px; align-content: space-between; transition: border-color .15s, transform .15s; }
+.rapida:hover { border-color: color-mix(in srgb, var(--laranja) 55%, var(--linha)); transform: translateY(-1px); }
+.rapida.principal { background: linear-gradient(135deg, #f7b26b, var(--laranja)); color: var(--breu); border-color: var(--laranja); }
+.rapida svg { width: 24px; height: 24px; color: var(--laranja); }
+.rapida.principal svg { color: var(--breu); }
+.rapida b { font: italic 800 14.5px var(--fonte); display: block; }
+.rapida small { font-size: 11px; color: var(--creme-3); line-height: 1.3; display: block; }
+.rapida.principal small { color: rgb(23 17 12 / .75); }
+.etq { position: absolute; top: 10px; right: 10px; font: 800 9.5px var(--fonte); letter-spacing: .05em; padding: 2px 6px; border-radius: 5px; border: 1px solid currentColor; }
+.etq.novo { color: var(--verde); }
+.etq.adm { color: var(--roxo); }
+
+/* listas */
+.lista { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: var(--breu-2); }
+.item { display: grid; grid-template-columns: 34px 1fr auto 12px; gap: 10px; align-items: center; padding: 10px 12px; }
+.item + .item { border-top: 1px solid var(--linha); }
+.item:hover { background: var(--breu-3); }
+.ic { width: 34px; height: 34px; border-radius: 9px; background: var(--breu-3); display: grid; place-items: center; color: var(--creme-2); }
+.ic svg { width: 18px; height: 18px; }
+.item b { font: 700 13.5px var(--fonte); display: block; }
+.item small { font-size: 11px; color: var(--creme-3); }
+.item .lado { font: 700 11px var(--fonte); color: var(--creme-2); display: flex; gap: 5px; align-items: center; }
+.conta { background: var(--laranja); color: var(--breu); border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; font: 800 10px var(--fonte); padding: 0 5px; }
+.item .seta { color: var(--creme-3); }
+
+.rodape { text-align: center; font-size: 11px; color: var(--creme-3); display: grid; gap: 4px; }
+.rodape a { color: var(--creme-2); }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .agora .rot i { animation: none; } .rapida { transition: none; } }
+</style>
+
+<div class="painel"><span>Ver como:</span>
+  <span class="seg" id="seg"><button type="button" data-p="piloto">Piloto</button><button type="button" data-p="lider">Líder de paddock</button><button type="button" data-p="admin" aria-pressed="true">Administrador</button></span>
+</div>
+<div class="celular"><div class="tela" id="tela"></div></div>
+<p class="nota">Esboço com dados de exemplo. Troque o "Ver como" para ver o que muda para cada perfil. A barra de baixo (Lobbies, Corridas, Início, Ranking, Paddock) continua como está e não aparece aqui.</p>
+
+<script>
+const s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  criar: s('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  modelo: s('<path d="M6 4h12v17l-6-4-6 4z"/>'),
+  time: s('<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c.6-3 2.5-5 5-5s4.4 2 5 5M11 20c.6-3 2.5-5 5-5s4.4 2 5 5"/>'),
+  trofeu: s('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'),
+  lobbies: s('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  bandeira: s('<path d="M5 21V4h11l-2 4 2 4H5"/>'),
+  escudo: s('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'),
+  busca: s('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+  carta: s('<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>'),
+  perfil: s('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+  estrela: s('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6L3.2 9.4l6.1-.8z"/>'),
+  sino: s('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'),
+  doc: s('<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'),
+  engrenagem: s('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'),
+  cafe: s('<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>'),
+  pessoas: s('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.700 1.5 6.500 5M16 5a3.5 3.500 0 0 1 0 7M18 15c2 .6 3.300 2.200 3.800 5"/>'),
+  fiscal: s('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+};
+
+let papel = 'admin';
+const item = (ic, t, d, lado = '') => `<a href="#" class="item"><span class="ic">${IC[ic]}</span><span><b>${t}</b><small>${d}</small></span><span class="lado">${lado}</span><span class="seta">›</span></a>`;
+const rapida = (ic, t, d, cls = '', etq = '') => `<a href="#" class="rapida ${cls}">${etq}${IC[ic]}<span><b>${t}</b><small>${d}</small></span></a>`;
+const grupo = (t, corpo, cls = 'lista') => `<section class="grupo"><div class="titulo">${t}</div><div class="${cls}">${corpo}</div></section>`;
+
+function desenhar() {
+  const lider = papel !== 'piloto', admin = papel === 'admin';
+  const admEtq = '<span class="etq adm">SÓ ADMIN</span>';
+  document.getElementById('tela').innerHTML = `
+    <section class="ola"><a href="#" class="foto" aria-label="Meu perfil">VS</a>
+      <div><p>Olá, <b>vitorsoodre</b></p><div class="pi"><b>1348</b><span>PI</span><span class="div"><i></i>Ignição</span></div></div>
+      <a href="#" class="posicao"><b>3º</b><small>no ranking</small></a></section>
+    <div class="turno"><span><b>Turno 1</b> · fecha em 04/11 (faltam 24 dias) · Top 10%</span><span class="trilho"><i></i></span></div>
+
+    <div class="agora"><span class="rot"><i></i>Começa em 1 h 12 min</span><b>Gr.3 na Spa · hoje 21:00</b>
+      <div><span>Você está no grid · 11 de 14</span><button type="button" class="bt">Abrir lobby</button></div></div>
+
+    ${grupo('Organizar uma corrida', `
+      ${rapida('criar', 'Criar lobby', 'Competitiva ou amistosa', 'principal')}
+      ${rapida('modelo', 'Lobbies salvos', 'Crie de novo com 2 toques', '', admin ? admEtq : '')}
+      ${rapida('time', 'Corrida em time', 'Amistosa em duplas', '', '<span class="etq novo">NOVO</span>')}
+      ${rapida('trofeu', 'Campeonato', lider ? 'Crie ou acompanhe o seu' : 'Inscrições e classificação', '', '<span class="etq novo">NOVO</span>')}`, 'rapidas')}
+
+    ${grupo('Correr', `
+      ${item('lobbies', 'Lobbies', 'Encontre uma corrida e entre no grid', '6 marcados')}
+      ${item('bandeira', 'Minhas corridas', 'Inscrições, resultados e lobbies criados', '<span class="conta">1</span>')}
+      ${item('trofeu', 'Ranking', 'Quem pontuou nos últimos 30 dias', '3º')}`)}
+
+    ${grupo('Paddock', `
+      ${item('escudo', 'Meus paddocks', 'Seus grupos e os lobbies deles', 'DOVITU')}
+      ${item('busca', 'Explorar paddocks', 'Ache um grupo para entrar')}
+      ${item('carta', 'Convites', 'Convites e pedidos de entrada', '<span class="conta">2</span>')}`)}
+
+    ${grupo('Você', `
+      ${item('perfil', 'Meu perfil', 'PI, histórico, selos dos turnos')}
+      ${item('sino', 'Avisos', 'Tudo em dia')}
+      ${item('estrela', 'Planos', 'Piloto, Plus, Elite e Líder do Paddock', admin ? '<span class="etq adm" style="position:static">SÓ ADMIN</span>' : 'Piloto')}
+      ${item('doc', 'Como funciona o PI', 'Guia em PDF')}
+      ${item('engrenagem', 'Configurações', 'Notificações, senha e sair')}
+      ${item('cafe', 'Apoie o criador', 'Ajude a manter o app no ar')}`)}
+
+    ${admin ? grupo('Administração', `
+      ${item('fiscal', 'Painel do comissário', 'Resultados pendentes e contestações', '<span class="conta">3</span>')}
+      ${item('pessoas', 'Usuários', 'Contas, papéis e planos')}
+      ${item('escudo', 'Paddocks', 'Todos os paddocks, suspender e restaurar')}`) : ''}
+
+    <div class="rodape"><span>v1.28.0 · <a href="#">@racingignition</a></span><span><a href="#">Termos de uso</a> · <a href="#">Privacidade</a></span></div>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (a) { e.preventDefault(); return; }
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  papel = b.dataset.p; document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenhar();
+});
+desenhar();
+</script>

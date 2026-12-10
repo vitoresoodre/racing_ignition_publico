@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Troféu com vórtice</title>
+<style>
+  :root { --laranja: #EE8A2C; --creme: #F6EEE3; --breu: #0b0806; --linha: #3a2a1c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--breu); color: var(--creme); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; overflow: hidden; }
+  #palco { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 60%, #2a1a10 0%, #0b0806 65%); }
+  canvas { display: block; touch-action: none; }
+  .topo { position: fixed; top: 0; left: 0; right: 0; padding: 16px; pointer-events: none; text-align: center; }
+  .topo small { display: block; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: #b9a690; }
+  .topo b { display: block; margin-top: .2rem; font-size: 1.35rem; font-style: italic; font-weight: 900; }
+  .dica { position: fixed; left: 0; right: 0; bottom: 168px; text-align: center; font-size: .78rem; color: #b9a690; pointer-events: none; transition: opacity .4s; }
+  .painel > * { min-width: 0; }
+  .painel { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(11,8,6,.92) 30%); display: grid; gap: 8px; }
+  .linha { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .linha button { flex: 0 0 auto; padding: .4rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: rgba(23,17,12,.85); color: var(--creme); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+  .linha button[aria-pressed='true'] { border-color: var(--cor, var(--laranja)); color: var(--cor, var(--laranja)); box-shadow: 0 0 12px -2px var(--cor, var(--laranja)); }
+  .linha button i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; background: var(--cor); vertical-align: -1px; }
+  input { width: 100%; min-width: 0; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--linha); background: rgba(23,17,12,.9); color: var(--creme); font: inherit; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div id="palco"></div>
+<div class="topo"><small id="sub">Campeão · Corujas · Turno 1</small><b id="tit">marta4410</b></div>
+<div class="dica" id="dica">Arraste para girar · toque para liberar a energia</div>
+<div class="painel">
+  <div class="linha" id="divisoes"></div>
+  <div class="linha" id="metais"></div>
+  <input id="nome" value="marta4410" maxlength="20" aria-label="Nome na plaquinha">
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const GLB_BASE64 = '__GLB__';
+
+// Cores das divisões (as mesmas do app) e dos metais (posição).
+const DIVISOES = [
+  { id: 'ignicao', nome: 'Ignição', cor: '#FFE7C2' },
+  { id: 'combustao', nome: 'Combustão', cor: '#E0452B' },
+  { id: 'chama', nome: 'Chama', cor: '#EE8A2C' },
+  { id: 'faisca', nome: 'Faísca', cor: '#E2B53A' },
+];
+const METAIS = [
+  { id: 'ouro', nome: '1º Ouro', cor: '#FFD24A', rug: 0.2, forca: 1.0 },
+  { id: 'prata', nome: '2º Prata', cor: '#E4E8EE', rug: 0.18, forca: 0.8 },
+  { id: 'bronze', nome: '3º Bronze', cor: '#D9824A', rug: 0.26, forca: 0.65 },
+];
+const Q = new URLSearchParams(location.search);
+let divisao = DIVISOES.find((d) => d.id === Q.get('divisao')) ?? DIVISOES[2];
+let metal = METAIS.find((m) => m.id === Q.get('metal')) ?? METAIS[0];
+// Aberta como detalhe da tela de Troféus: ?nome=&sub=&limpo=1 (sem os botões de teste)
+if (Q.get('nome')) document.getElementById('nome').value = Q.get('nome');
+if (Q.get('sub')) document.getElementById('sub').textContent = Q.get('sub');
+if (Q.has('limpo')) { document.querySelector('.painel').style.display = 'none'; document.querySelector('.topo').style.display = 'none'; document.getElementById('dica').style.bottom = '24px'; }
+
+// ---------------------------------------------------------------- cena
+const palco = document.getElementById('palco');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+palco.appendChild(renderer.domElement);
+const cena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+cena.environmentIntensity = 0.9;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+const ALVO = new THREE.Vector3(0, 1.75, 0);
+
+const chave = new THREE.DirectionalLight('#fff3e0', 2.2); chave.position.set(3, 5, 5); cena.add(chave);
+const contra = new THREE.DirectionalLight('#ff9a4a', 2.0); contra.position.set(-4, 3, -4); cena.add(contra);
+const luzVortice = new THREE.PointLight('#EE8A2C', 18, 6, 1.6); luzVortice.position.set(0, 0.9, 1.6); cena.add(luzVortice);
+const luzTopo = new THREE.PointLight('#EE8A2C', 10, 5, 1.6); luzTopo.position.set(0, 3.0, 0.4); cena.add(luzTopo);
+
+const pivo = new THREE.Group(); cena.add(pivo);         // gira com o dedo (troféu + vórtice)
+const trofeu = new THREE.Group(); pivo.add(trofeu);
+
+// Estado de energia: 0 calmo, sobe para 1 com o toque e volta devagar.
+const E = { energia: 0, alvo: 0, t: 0 };
+const FIXA = new URLSearchParams(location.search).has('energia');
+const corV = new THREE.Color(divisao.cor);
+
+// ---------------------------------------------------------------- vórtice (faixas em espiral)
+const RUIDO = `
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+    return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }`;
+function camadaVortice({ rBase, rTopo, altura, y, voltas, vel, braços, semente, forca }) {
+  const geo = new THREE.CylinderGeometry(rTopo, rBase, altura, 96, 48, true);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uT: { value: 0 }, uCor: { value: corV }, uE: { value: 0 }, uForca: { value: forca } },
+    vertexShader: `
+      varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      uniform float uT; uniform float uE;
+      void main(){
+        vUv = uv;
+        vec3 p = position;
+        // ondula como chama: o raio respira com a altura e o tempo
+        float w = sin(uv.y*9.0 - uT*3.0 + uv.x*12.566) * 0.04 * (0.6 + uE);
+        p.xz *= 1.0 + w + uE*0.12*uv.y;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      ${RUIDO}
+      varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      uniform float uT; uniform vec3 uCor; uniform float uE; uniform float uForca;
+      void main(){
+        float a = vUv.x * 6.28318; float y = vUv.y;
+        float vel = ${vel.toFixed(2)} * (1.0 + uE*1.8);
+        float espiral = a*${braços.toFixed(1)} + y*${voltas.toFixed(2)} - uT*vel;
+        vec2 q = vec2(cos(a), sin(a)) * 1.7 + vec2(${semente.toFixed(2)}, y*3.2 - uT*1.1);
+        float n = noise(q*1.6) * 0.65 + noise(q*4.0) * 0.35;
+        float f = sin(espiral + n*2.6) * 0.5 + 0.5;
+        float faixa = smoothstep(0.38, 0.9, f) * (0.7 + 0.6*n);
+        float base = smoothstep(0.0, 0.18, y) * smoothstep(1.0, 0.55, y);
+        float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.3);
+        float alfa = faixa * base * (0.2 + 0.8*pow(fres, 1.5)) * uForca * (0.75 + uE*0.7);
+        vec3 quente = mix(uCor, vec3(1.0, 0.96, 0.88), smoothstep(0.82, 1.0, f) * 0.85);
+        gl_FragColor = vec4(quente * alfa * 1.5, alfa);
+      }`,
+  });
+  const m = new THREE.Mesh(geo, mat); m.position.y = y + altura/2; m.renderOrder = 2;
+  return m;
+}
+const camadas = [
+  camadaVortice({ rBase: 0.95, rTopo: 1.25, altura: 3.4, y: 0.05, voltas: 7.0, vel: 2.4, braços: 2, semente: 0.0, forca: 1.0 }),
+  camadaVortice({ rBase: 1.18, rTopo: 1.5, altura: 3.0, y: 0.25, voltas: 5.0, vel: 1.7, braços: 3, semente: 3.7, forca: 0.7 }),
+  camadaVortice({ rBase: 0.82, rTopo: 1.0, altura: 3.0, y: 0.3, voltas: 9.0, vel: 3.1, braços: 1, semente: 7.1, forca: 0.45 }),
+];
+camadas.forEach((c) => pivo.add(c));
+
+// ---------------------------------------------------------------- faíscas subindo em espiral
+const NF = 520;
+const fg = new THREE.BufferGeometry();
+const sem = new Float32Array(NF * 4);
+for (let i = 0; i < NF; i++) {
+  sem[i*4] = Math.random() * Math.PI * 2;          // ângulo inicial
+  sem[i*4+1] = 0.7 + Math.random() * 0.9;          // raio
+  sem[i*4+2] = Math.random();                      // fase da subida
+  sem[i*4+3] = 0.5 + Math.random();                // velocidade
+}
+fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3));
+fg.setAttribute('aSem', new THREE.BufferAttribute(sem, 4));
+const faiscas = new THREE.Points(fg, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uT: { value: 0 }, uCor: { value: corV }, uE: { value: 0 }, uPx: { value: renderer.getPixelRatio() } },
+  vertexShader: `
+    attribute vec4 aSem; uniform float uT; uniform float uE; uniform float uPx; varying float vA;
+    void main(){
+      float h = fract(aSem.z + uT * 0.16 * aSem.w * (1.0 + uE*2.2));
+      float y = h * 3.6;
+      float ang = aSem.x + uT * (0.9 + uE) * aSem.w + y * 1.4;
+      float r = aSem.y * (1.0 + h*0.35 + uE*0.25);
+      vec4 mv = modelViewMatrix * vec4(cos(ang)*r, y, sin(ang)*r, 1.0);
+      vA = smoothstep(0.0, 0.1, h) * (1.0 - smoothstep(0.7, 1.0, h));
+      gl_PointSize = (18.0 + 26.0*uE) * aSem.w * uPx / -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform vec3 uCor; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.0, d) * vA;
+      gl_FragColor = vec4(mix(uCor, vec3(1.0), 0.45) * a * 0.9, a);
+    }`,
+}));
+faiscas.frustumCulled = false; pivo.add(faiscas);
+
+// ---------------------------------------------------------------- fragmentos facetados (como as pedrinhas da referência)
+const NP = 26;
+const pedras = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.05, 0),
+  new THREE.MeshStandardMaterial({ color: '#2a1d14', roughness: 0.5, metalness: 0.3, emissive: '#000', flatShading: true }), NP);
+const pSem = Array.from({ length: NP }, () => ({ a: Math.random()*6.28, r: 0.9 + Math.random()*0.9, f: Math.random(), v: 0.4 + Math.random()*0.7, s: 0.6 + Math.random()*1.2, giro: Math.random()*6 }));
+pivo.add(pedras);
+const tmp = new THREE.Object3D();
+
+// ---------------------------------------------------------------- raposa de energia no topo (do símbolo do app)
+function texturaRaposa() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); g.scale(2, 2); g.translate(0, 8);
+  const poli = (s, cor, modo = 'source-over') => {
+    const v = s.split(/[ ,]+/).map(Number); g.globalCompositeOperation = modo; g.fillStyle = cor; g.beginPath();
+    for (let i = 0; i < v.length; i += 2) i ? g.lineTo(v[i], v[i+1]) : g.moveTo(v[i], v[i+1]); g.closePath(); g.fill();
+  };
+  g.shadowColor = 'white'; g.shadowBlur = 18;
+  poli('60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130', 'rgba(255,255,255,0.78)');
+  g.shadowBlur = 0;
+  poli('42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168', 'rgba(255,255,255,1)');
+  for (const s of ['66,60 94,92 56,112', '190,60 162,92 200,112', '80,118 110,126 92,132', '176,118 146,126 164,132', '114,202 142,202 128,220'])
+    poli(s, '#000', 'destination-out');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const raposa = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uMapa: { value: texturaRaposa() }, uCor: { value: corV }, uT: { value: 0 }, uE: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    ${RUIDO}
+    uniform sampler2D uMapa; uniform vec3 uCor; uniform float uT; uniform float uE; varying vec2 vUv;
+    void main(){
+      // a imagem tremula como fogo, mais forte em cima
+      vec2 uv = vUv;
+      float tremor = (noise(vec2(uv.x*6.0, uv.y*4.0 - uT*2.5)) - 0.5) * 0.045 * (0.4 + uv.y);
+      uv.x += tremor;
+      float a = texture2D(uMapa, uv).a;
+      float chamas = noise(vec2(uv.x*10.0, uv.y*6.0 - uT*3.5));
+      a *= 0.75 + chamas*0.5;
+      float vis = 0.14 + uE * 0.9;
+      vec3 c = mix(uCor, vec3(1.0, 0.97, 0.9), smoothstep(0.85, 1.0, a) * 0.6);
+      gl_FragColor = vec4(c * a * vis * 1.2, a * vis);
+    }`,
+}));
+raposa.position.set(0, 3.55, 0); raposa.renderOrder = 3; cena.add(raposa);
+
+// ---------------------------------------------------------------- o troféu (GLB do Blender, embutido)
+let matOuro = null, matPlaqueta = null;
+const bin = Uint8Array.from(atob(GLB_BASE64), (c) => c.charCodeAt(0)).buffer;
+new GLTFLoader().parse(bin, '', (gltf) => {
+  trofeu.add(gltf.scene);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material.flatShading = true; o.material.needsUpdate = true;
+    if (o.material.name === 'ouro') matOuro = o.material;
+    if (o.material.name === 'plaqueta') matPlaqueta = o.material;
+    if (/^raposa_|^friso/.test(o.material.name)) o.material.emissiveIntensity = 0.35;
+  });
+  aplicarMetal(); desenharPlaqueta();
+});
+
+function aplicarMetal() {
+  if (!matOuro) return;
+  matOuro.color.set(metal.cor); matOuro.roughness = metal.rug; matOuro.metalness = 1; matOuro.envMapIntensity = 1.3;
+}
+
+// Plaquinha: o nome vira uma textura (no app, gerada na hora para cada campeão)
+const cPlaca = document.createElement('canvas'); cPlaca.width = 1200; cPlaca.height = 500;
+const texPlaca = new THREE.CanvasTexture(cPlaca); texPlaca.colorSpace = THREE.SRGBColorSpace; texPlaca.flipY = false;
+texPlaca.anisotropy = 8;
+function desenharPlaqueta() {
+  const g = cPlaca.getContext('2d'), W = 1200, H = 500;
+  const nome = document.getElementById('nome').value.trim() || 'Seu nome';
+  g.fillStyle = '#17110C'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#E9B640'; g.lineWidth = 8; g.strokeRect(18, 18, W-36, H-36);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  let tam = 160; g.font = `italic 900 ${tam}px 'Arial Black', 'Segoe UI Black', sans-serif`;
+  while (g.measureText(nome).width > W - 140 && tam > 60) { tam -= 6; g.font = `italic 900 ${tam}px 'Arial Black', 'Segoe UI Black', sans-serif`; }
+  const grad = g.createLinearGradient(0, 120, 0, 300); grad.addColorStop(0, '#FFE7A0'); grad.addColorStop(1, '#D9A030');
+  g.fillStyle = grad; g.fillText(nome, W/2, 205);
+  g.font = `italic 900 58px 'Arial Black', 'Segoe UI Black', sans-serif`; g.fillStyle = '#EE8A2C';
+  g.fillText(document.getElementById('sub').textContent.toUpperCase(), W/2, 370);
+  texPlaca.needsUpdate = true;
+  document.getElementById('tit').textContent = nome;
+  if (matPlaqueta) {
+    matPlaqueta.map = texPlaca; matPlaqueta.emissiveMap = texPlaca; matPlaqueta.emissive = new THREE.Color('#ffffff');
+    matPlaqueta.emissiveIntensity = 0.12; matPlaqueta.color.set('#ffffff'); matPlaqueta.metalness = 0; matPlaqueta.roughness = 0.35;
+    matPlaqueta.needsUpdate = true;
+  }
+}
+
+// ---------------------------------------------------------------- brilho (bloom)
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(cena, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.5, 0.82);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+
+function ajustar() {
+  const w = innerWidth, h = innerHeight, asp = w / h;
+  renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = asp;
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dist = Math.max(8.2, 1.75 / (t * asp));     // cabe o vórtice inteiro também no celular em pé
+  camera.position.set(0, ALVO.y + 0.9, dist); camera.lookAt(ALVO); camera.updateProjectionMatrix();
+}
+addEventListener('resize', ajustar); ajustar();
+
+// ---------------------------------------------------------------- interação: arrastar gira, tocar libera a energia
+let arrastando = false, x0 = 0, xIni = 0, velGiro = 0, ultimoToque = 0;
+const tela = renderer.domElement;
+tela.addEventListener('pointerdown', (e) => { arrastando = true; x0 = xIni = e.clientX; velGiro = 0; tela.setPointerCapture(e.pointerId); ultimoToque = performance.now(); });
+tela.addEventListener('pointermove', (e) => {
+  if (!arrastando) return;
+  const dx = e.clientX - x0; x0 = e.clientX; pivo.rotation.y += dx * 0.01; velGiro = dx * 0.01;
+});
+tela.addEventListener('pointerup', (e) => {
+  arrastando = false;
+  if (Math.abs(e.clientX - xIni) < 6) liberar();
+  ultimoToque = performance.now();
+});
+function liberar() { E.alvo = 1; E.t = performance.now(); document.getElementById('dica').style.opacity = 0; }
+
+// ---------------------------------------------------------------- controles do protótipo
+function chips(id, lista, atual, aoEscolher, comCor) {
+  const caixa = document.getElementById(id); caixa.innerHTML = '';
+  for (const item of lista) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = (comCor ? '<i></i>' : '') + item.nome;
+    if (comCor) b.style.setProperty('--cor', item.cor);
+    b.setAttribute('aria-pressed', item === atual());
+    b.onclick = () => { aoEscolher(item); chips(id, lista, atual, aoEscolher, comCor); };
+    caixa.appendChild(b);
+  }
+}
+chips('divisoes', DIVISOES, () => divisao, (d) => { divisao = d; corV.set(d.cor); luzVortice.color.set(d.cor); luzTopo.color.set(d.cor); liberar(); }, true);
+chips('metais', METAIS, () => metal, (m) => { metal = m; aplicarMetal(); }, false);
+document.getElementById('nome').addEventListener('input', desenharPlaqueta);
+corV.set(divisao.cor); luzVortice.color.set(divisao.cor); luzTopo.color.set(divisao.cor);
+
+// ---------------------------------------------------------------- animação
+const relogio = new THREE.Clock();
+function quadro() {
+  const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime;
+  // energia: sobe rápido, segura um pouco e volta devagar
+  if (FIXA) E.alvo = 1; else if (E.alvo > 0 && performance.now() - E.t > 1600) E.alvo = 0;
+  E.energia += (E.alvo - E.energia) * (E.alvo > E.energia ? 0.12 : 0.025);
+  const en = E.energia * metal.forca + (metal.forca - 1) * 0.1;
+
+  if (!arrastando) {
+    velGiro *= 0.94;
+    const parado = performance.now() - ultimoToque > 1500;
+    pivo.rotation.y += velGiro + (parado ? dt * 0.25 : 0);
+  }
+  for (const [i, c] of camadas.entries()) {
+    c.material.uniforms.uT.value = t; c.material.uniforms.uE.value = Math.max(0, en);
+    c.rotation.y += dt * (0.25 + i * 0.12) * (1 + en * 2);
+  }
+  faiscas.material.uniforms.uT.value = t; faiscas.material.uniforms.uE.value = Math.max(0, en);
+  pSem.forEach((p, i) => {
+    const h = (p.f + t * 0.05 * p.v * (1 + en * 3)) % 1;
+    const ang = p.a + t * 0.6 * p.v + h * 2.5;
+    tmp.position.set(Math.cos(ang) * p.r, h * 3.4, Math.sin(ang) * p.r);
+    tmp.rotation.set(t * p.v + p.giro, t * 0.7 * p.v, p.giro);
+    const s = p.s * Math.sin(Math.PI * h); tmp.scale.setScalar(Math.max(0.001, s));
+    tmp.updateMatrix(); pedras.setMatrixAt(i, tmp.matrix);
+  });
+  pedras.instanceMatrix.needsUpdate = true;
+  pedras.material.emissive.copy(corV).multiplyScalar(0.25 + en * 0.6);
+
+  raposa.material.uniforms.uT.value = t; raposa.material.uniforms.uE.value = Math.max(0, en);
+  raposa.lookAt(camera.position);
+  const s = 1 + en * 0.35 + Math.sin(t * 2.2) * 0.03; raposa.scale.setScalar(s);
+  raposa.position.y = 3.55 + en * 0.25 + Math.sin(t * 1.3) * 0.05;
+
+  luzVortice.intensity = 3 + en * 6 + Math.sin(t * 9) * 0.5;
+  luzTopo.intensity = 1.5 + en * 5;
+  bloom.strength = 0.4 + en * 0.3;
+  composer.render();
+  requestAnimationFrame(quadro);
+}
+quadro();
+</script>
+</body>
+</html>

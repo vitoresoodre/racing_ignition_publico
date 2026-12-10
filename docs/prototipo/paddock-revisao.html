@@ -1,0 +1,474 @@
+<title>Paddock enxuto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Layout: barra de controle do esboço no alto; celular de 390px à esquerda, "o que mudou" à direita (empilha no celular). */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --laranja-forte: #d9731a; --vermelho: #e0452b; --verde: #6fbf73;
+  --privado: #9a6cff; --exclusivo: #e9b949; --exclusivo-txt: #2a1d05;
+  --mesa: #0e0a07;
+  --fonte: 'Saira', system-ui, sans-serif;
+  --raio: 6px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mesa); color: var(--creme); font-family: var(--fonte); font-size: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.topo-esboco { max-width: 1040px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; }
+.topo-esboco h1 { font-size: 1.35rem; margin: 0; font-stretch: 112%; font-weight: 700; letter-spacing: .01em; }
+.topo-esboco h1 span { color: var(--laranja); }
+.topo-esboco p { margin: 2px 0 0; color: var(--creme-3); font-size: .85rem; }
+.controles { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-left: auto; }
+.grupo { display: flex; flex-direction: column; gap: 4px; }
+.grupo > span { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--creme-3); }
+.seg { display: flex; flex-wrap: wrap; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { background: none; border: 0; padding: 5px 12px; border-radius: 999px; font-size: .82rem; color: var(--creme-2); }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); font-weight: 650; }
+
+.palco { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 390px 1fr; gap: 28px; align-items: start; }
+@media (max-width: 820px) { .palco { grid-template-columns: 1fr; } .tel { margin: 0 auto; } }
+.tel { width: 100%; max-width: 390px; height: 780px; border: 1px solid var(--linha); border-radius: 28px; overflow: hidden; position: relative;
+  background: radial-gradient(140% 50% at 50% -10%, rgb(238 138 44 / .14), transparent 70%), var(--breu); box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+.tel-rola { height: 100%; overflow-y: auto; scrollbar-width: none; }
+.tel-rola::-webkit-scrollbar { display: none; }
+.barra-app { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; font-size: .8rem; color: var(--creme-3); }
+.barra-app b { color: var(--creme); font-stretch: 115%; letter-spacing: .04em; font-size: .85rem; }
+.barra-app b i { color: var(--laranja); font-style: normal; }
+
+/* ---------- peças do app ---------- */
+.capa { position: relative; }
+.banner { height: 112px; background:
+  linear-gradient(180deg, transparent 30%, var(--breu) 100%),
+  repeating-linear-gradient(115deg, rgb(255 255 255 / .03) 0 14px, transparent 14px 28px),
+  linear-gradient(120deg, #3b5a2a, #1f3317 60%, #2a2014); }
+.capa-corpo { padding: 0 16px; margin-top: -44px; position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: end; }
+.escudo { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(160deg, #6a8f3a, #2c4a1c); border: 3px solid var(--breu);
+  display: grid; place-items: center; font-weight: 800; font-stretch: 120%; font-size: 1.05rem; letter-spacing: .04em; color: #f0f7df; }
+.escudo.p { width: 48px; height: 48px; border-width: 0; font-size: .8rem; }
+.capa-nome h2 { margin: 0; font-size: 1.3rem; font-stretch: 108%; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.capa-linha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .78rem; color: var(--creme-3); }
+.capa-linha a { color: var(--creme-2); text-decoration: none; }
+.mais { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linha); background: var(--breu-2); font-size: 1.1rem; line-height: 1; }
+.capa-info { padding: 10px 16px 0; display: grid; gap: 8px; }
+.desc { margin: 0; color: var(--creme-2); line-height: 1.45; font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desc.aberta { -webkit-line-clamp: unset; }
+.ver-mais { background: none; border: 0; padding: 0; color: var(--laranja); font-size: .78rem; justify-self: start; }
+.numeros { display: flex; gap: 14px; align-items: center; font-size: .76rem; color: var(--creme-3); font-variant-numeric: tabular-nums; }
+.numeros b { color: var(--creme); font-weight: 650; }
+.links { margin-left: auto; display: flex; gap: 6px; }
+.links span { width: 26px; height: 26px; border-radius: 50%; background: var(--breu-3); display: grid; place-items: center; font-size: .66rem; color: var(--creme-2); font-weight: 700; }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 650; letter-spacing: .02em; }
+.chip.lider { background: var(--laranja); color: var(--breu); }
+.chip.mod { background: rgb(238 138 44 / .16); color: var(--laranja); }
+.chip.apo { background: var(--exclusivo); color: var(--exclusivo-txt); }
+.chip.pil { background: var(--breu-3); color: var(--creme-2); }
+.chip.ex { background: rgb(233 185 73 / .15); color: var(--exclusivo); }
+.chip.comp { background: rgb(224 69 43 / .16); color: #ff7a5c; }
+.chip.ami { background: var(--breu-3); color: var(--creme-2); }
+
+.miolo { padding: 14px 16px 24px; display: grid; gap: 12px; }
+.recado { border-left: 3px solid var(--laranja); background: var(--breu-2); border-radius: 0 var(--raio) var(--raio) 0; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.recado p { margin: 0; font-size: .86rem; line-height: 1.4; }
+.recado small { color: var(--creme-3); font-size: .72rem; }
+.lapis { grid-row: span 2; align-self: start; background: none; border: 0; color: var(--creme-3); padding: 2px; font-size: .9rem; }
+
+.abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--breu-2); border-radius: 10px; padding: 4px; }
+.abas button { position: relative; background: none; border: 0; border-radius: 7px; padding: 7px 2px; display: grid; gap: 1px; font-size: .8rem; font-weight: 600; color: var(--creme-2); }
+.abas button small { font-size: .66rem; font-weight: 400; color: var(--creme-3); font-variant-numeric: tabular-nums; }
+.abas button[aria-selected="true"] { background: var(--breu-3); color: var(--creme); box-shadow: inset 0 -2px 0 var(--laranja); }
+.bolinha { position: absolute; top: 3px; right: 6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--vermelho); color: #fff; font-size: .62rem; display: grid; place-items: center; padding: 0 4px; }
+
+.cabeca-lista { display: flex; align-items: center; gap: 8px; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.filtros button { border: 1px solid var(--linha); background: none; border-radius: 999px; padding: 3px 10px; font-size: .74rem; color: var(--creme-2); }
+.filtros button[aria-pressed="true"] { border-color: var(--laranja); color: var(--laranja); }
+.btn { border: 0; border-radius: var(--raio); background: var(--laranja); color: var(--breu); font-weight: 650; padding: 8px 14px; font-size: .84rem; }
+.btn.peq { padding: 5px 10px; font-size: .76rem; }
+.btn.sec { background: var(--breu-3); color: var(--creme); }
+.btn.perigo { background: rgb(224 69 43 / .14); color: #ff7a5c; }
+.btn.ouro { background: var(--exclusivo); color: var(--exclusivo-txt); }
+.btn.larga { width: 100%; padding: 11px; font-size: .9rem; }
+
+.lobbies { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lob { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 10px; background: var(--breu-2); border-radius: var(--raio); border: 1px solid transparent; text-align: left; width: 100%; }
+.lob.ex { border-color: rgb(233 185 73 / .3); }
+.hora b { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.hora small { font-size: .68rem; color: var(--creme-3); }
+.lob .nome { font-weight: 600; font-size: .88rem; display: block; }
+.lob .linha { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .72rem; color: var(--creme-3); margin-top: 3px; }
+.vagas { font-size: .74rem; font-variant-numeric: tabular-nums; color: var(--creme-2); text-align: right; }
+.vagas i { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--breu-3); margin-top: 4px; overflow: hidden; font-style: normal; }
+.vagas i::after { content: ''; display: block; height: 100%; width: var(--p); background: var(--verde); }
+.cadeado { font-size: .9rem; color: var(--creme-3); }
+.folha-lob { margin: -2px 0 4px; padding: 10px 12px; background: var(--breu-3); border-radius: 0 0 var(--raio) var(--raio); display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: .8rem; }
+
+.membros { list-style: none; margin: 0; padding: 0; display: grid; }
+.membro { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--breu-3); display: grid; place-items: center; font-size: .74rem; font-weight: 700; color: var(--creme-2); box-shadow: 0 0 0 2px var(--anel, transparent); }
+.av.lider { --anel: var(--laranja); } .av.mod { --anel: rgb(238 138 44 / .5); } .av.apo { --anel: var(--exclusivo); }
+.membro b { font-size: .86rem; font-weight: 600; }
+.membro small { display: block; font-size: .7rem; color: var(--creme-3); }
+.ponto { background: none; border: 0; color: var(--creme-3); font-size: 1.1rem; padding: 4px 8px; }
+.menu-membro { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 6px 46px; }
+.busca { width: 100%; background: var(--breu-2); border: 1px solid var(--linha); border-radius: var(--raio); padding: 9px 12px; color: var(--creme); font: inherit; font-size: .85rem; }
+.rodape-numero { font-size: .72rem; color: var(--creme-3); font-variant-numeric: tabular-nums; }
+
+.bloco { display: grid; gap: 8px; }
+.rotulo { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--creme-3); font-weight: 600; }
+.linha-pedido { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; background: var(--breu-2); border-radius: var(--raio); }
+.linha-pedido small { display: block; color: var(--creme-3); font-size: .72rem; }
+.form-linha { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.link-convite { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; background: var(--breu-2); border-radius: var(--raio); padding: 6px 6px 6px 10px; font-size: .74rem; color: var(--creme-2); }
+.link-convite code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.atalho { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--breu-2); border-radius: var(--raio); font-size: .84rem; border: 0; width: 100%; text-align: left; }
+.atalho span:last-child { color: var(--creme-3); }
+
+.camp { display: grid; gap: 4px; padding: 12px; border-radius: var(--raio); background: linear-gradient(135deg, rgb(238 138 44 / .16), var(--breu-2) 70%); border: 1px solid rgb(238 138 44 / .3); }
+.camp .rotulo { color: var(--laranja); }
+.camp b { font-size: 1rem; }
+.camp small { color: var(--creme-3); font-size: .76rem; }
+
+/* folha de baixo (menu ⋯, pedir para entrar) */
+.veu { position: absolute; inset: 0; background: rgb(0 0 0 / .55); display: flex; align-items: flex-end; z-index: 5; }
+.folha { width: 100%; background: var(--breu-2); border-radius: 16px 16px 0 0; padding: 8px 16px 22px; display: grid; gap: 4px; }
+.folha::before { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--linha); justify-self: center; margin-bottom: 8px; }
+.item { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--linha); background: none; text-align: left; font-size: .9rem; width: 100%; }
+.item:last-child { border-bottom: 0; }
+.item.perigo { color: #ff7a5c; }
+.chave { width: 38px; height: 22px; border-radius: 11px; background: var(--breu-3); position: relative; flex: none; }
+.chave::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--creme-3); transition: left .15s; }
+.chave.on { background: var(--laranja); } .chave.on::after { left: 19px; background: var(--breu); }
+.folha textarea { width: 100%; background: var(--breu); border: 1px solid var(--linha); border-radius: var(--raio); padding: 10px; color: var(--creme); font: inherit; resize: none; }
+.folha h3 { margin: 0 0 6px; font-size: 1rem; }
+
+/* lista de paddocks */
+.titulo-tela { padding: 4px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
+.titulo-tela h2 { margin: 0; font-size: 1.4rem; font-stretch: 110%; }
+.cartoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cartao { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 12px; background: var(--breu-2); border-radius: 10px; border: 1px solid transparent; width: 100%; text-align: left; }
+.cartao.convite { border-color: rgb(233 185 73 / .35); grid-template-columns: 48px 1fr; }
+.cartao b { font-size: .95rem; }
+.cartao small { display: block; color: var(--creme-3); font-size: .74rem; margin-top: 2px; }
+.cartao .desc1 { color: var(--creme-2); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; margin-top: 2px; }
+.cartao .seta { color: var(--creme-3); }
+.cartao .acoes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.esc-b { background: linear-gradient(160deg, #3a5b8f, #1c2c4a); color: #e3ecff; }
+.esc-c { background: linear-gradient(160deg, #8f3a3a, #4a1c1c); color: #ffe3e3; }
+.esc-d { background: linear-gradient(160deg, #6b3a8f, #321c4a); color: #f0e3ff; }
+
+/* painel "o que mudou" */
+.notas { display: grid; gap: 14px; }
+.notas h2 { margin: 0; font-size: 1.05rem; font-stretch: 108%; }
+.notas ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.notas li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; font-size: .86rem; line-height: 1.45; color: var(--creme-2); }
+.notas li b { color: var(--creme); font-weight: 600; }
+.tag { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; padding: 2px 0; border-radius: 4px; text-align: center; align-self: start; }
+.tag.sai { background: rgb(224 69 43 / .15); color: #ff7a5c; }
+.tag.muda { background: rgb(238 138 44 / .15); color: var(--laranja); }
+.tag.novo { background: rgb(111 191 115 / .15); color: var(--verde); }
+.nota-rodape { font-size: .78rem; color: var(--creme-3); border-top: 1px solid var(--linha); padding-top: 12px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="topo-esboco">
+  <div>
+    <h1>Paddock <span>enxuto</span></h1>
+    <p>Esboço da revisão de 15/11 · dados de exemplo · toque nos botões do celular</p>
+  </div>
+  <div class="controles">
+    <div class="grupo"><span>Tela</span><div class="seg" id="ctl-tela"></div></div>
+    <div class="grupo" id="grupo-papel"><span>Quem olha</span><div class="seg" id="ctl-papel"></div></div>
+    <div class="grupo" id="grupo-modo" hidden><span>Entrada do paddock</span><div class="seg" id="ctl-modo"></div></div>
+  </div>
+</header>
+
+<main class="palco">
+  <div class="tel"><div class="tel-rola" id="tel"></div><div id="camada"></div></div>
+  <aside class="notas" id="notas"></aside>
+</main>
+
+<script>
+const E = {
+  tela: 'paddock', papel: 'lider', modo: 'pedidos', aba: 'lobbies', filtroLob: 'todos', filtroMem: 'todos',
+  descAberta: false, menuMembro: null, lobAberto: null, folha: null, silenciado: false, copiado: false,
+  abaLista: 'meus',
+};
+const PAPEIS = [['lider', 'Líder'], ['mod', 'Moderador'], ['apo', 'Apoiador'], ['pil', 'Piloto']];
+const TELAS = [['lista', 'Lista'], ['paddock', 'Paddock'], ['fora', 'Quem é de fora']];
+const MODOS = [['aberto', 'Aberto'], ['pedidos', 'Pedidos'], ['convite', 'Só convite']];
+
+const PADDOCK = { nome: 'Exemplo Racing', sigla: 'MDC', lider: 'Raposa_GT', membros: 48, realizados: 132,
+  desc: 'Paddock de Gr.3 com corridas toda terça e quinta às 21h. Respeito na pista em primeiro lugar: quem bate e não devolve a posição é chamado para conversar. Temporadas de 6 etapas com transmissão no canal.',
+  requisitos: 'Ter 10 competitivas e ficha de conduta limpa.' };
+const LOBBIES = [
+  { h: '21:00', d: 'Hoje', nome: 'Terça Gr.3 · Spa', tipo: 'comp', pista: 'Spa-Francorchamps', ins: 14, vagas: 16 },
+  { h: '22:15', d: 'Hoje', nome: 'Treino livre', tipo: 'ami', pista: 'Suzuka', ins: 6, vagas: 16 },
+  { h: '21:00', d: 'Qui', nome: 'Exclusivo Apoiadores', tipo: 'comp', pista: 'Interlagos', ins: 9, vagas: 12, ex: true },
+  { h: '20:30', d: 'Sáb', nome: 'Endurance 45 min', tipo: 'ami', pista: 'Le Mans', ins: 3, vagas: 16 },
+];
+const MEMBROS = [
+  { psn: 'Raposa_GT', c: 'lider', linha: 'Líder do paddock' },
+  { psn: 'Turbo_Br', c: 'mod', linha: 'lobbies, convida, pedidos' },
+  { psn: 'Nina_Apex', c: 'mod', linha: 'recado, apoiadores' },
+  { psn: 'CarlosDrift', c: 'apo', linha: 'desde 12/10' },
+  { psn: 'Lu_Racing77', c: 'apo', linha: 'desde 03/11' },
+  { psn: 'PedroV8', c: 'pil', linha: 'entrou em 28/10' },
+  { psn: 'Ana_Slick', c: 'pil', linha: 'entrou em 01/11' },
+  { psn: 'Gui_Pitlane', c: 'pil', linha: 'entrou em 09/11' },
+];
+const NOME_C = { lider: 'Líder', mod: 'Moderador', apo: '★ Apoiador', pil: 'Piloto' };
+const PEDIDOS = [{ psn: 'Rafa_Kerb', msg: 'Corro Gr.3 há 2 anos', t: 'há 3 h' }, { psn: 'Joao_Bop', msg: null, t: 'ontem' }];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ehMembro = () => E.tela === 'paddock';
+const corroEx = () => ['lider', 'mod', 'apo'].includes(E.papel);
+const pode = (x) => E.papel === 'lider' || (E.papel === 'mod' && ['convidar', 'pedidos', 'recado', 'apoiador', 'remover'].includes(x));
+
+function seg(id, opcoes, chave) {
+  $(id).innerHTML = opcoes.map(([v, r]) => `<button type="button" data-${chave}="${v}" aria-pressed="${E[chave] === v}">${r}</button>`).join('');
+}
+
+function barra() { return `<div class="barra-app"><b>RACING <i>IGNITION</i></b><span>21:04</span></div>`; }
+
+function capa() {
+  const fora = E.tela === 'fora';
+  const cat = fora ? '' : `<span class="chip ${E.papel}">${NOME_C[E.papel]}</span>`;
+  let acao = `<button type="button" class="mais" data-folha="opcoes" aria-label="Opções do paddock">⋯</button>`;
+  if (fora) {
+    const rot = E.modo === 'aberto' ? 'Entrar' : E.modo === 'pedidos' ? 'Pedir para entrar' : null;
+    acao = rot ? `<button type="button" class="btn peq" data-folha="${E.modo === 'pedidos' ? 'pedir' : 'entrou'}">${rot}</button>`
+      : `<span class="chip pil">Só convite</span>`;
+  }
+  return `
+  <div class="capa">
+    <div class="banner"></div>
+    <div class="capa-corpo">
+      <div class="escudo">${PADDOCK.sigla}</div>
+      <div class="capa-nome">
+        <h2>${PADDOCK.nome}</h2>
+        <div class="capa-linha">${cat}<span>Líder <a href="#">${PADDOCK.lider}</a></span></div>
+      </div>
+      ${acao}
+    </div>
+    <div class="capa-info">
+      <p class="desc${E.descAberta ? ' aberta' : ''}">${PADDOCK.desc}</p>
+      <button type="button" class="ver-mais" data-acao="desc">${E.descAberta ? 'ver menos' : 'ver mais'}</button>
+      <div class="numeros"><span><b>${PADDOCK.membros}</b> membros</span><span><b>${PADDOCK.realizados}</b> lobbies</span>
+        <span class="links"><span title="Discord">DC</span><span title="YouTube">YT</span><span title="Instagram">IG</span></span></div>
+    </div>
+  </div>`;
+}
+
+function recado() {
+  const lapis = pode('recado') ? `<button type="button" class="lapis" aria-label="Editar recado" data-folha="recado">✎</button>` : '';
+  return `<div class="recado"><p>📌 Etapa 3 da Copa na quinta: confirmem presença até 20h30.</p>${lapis}<small>há 2 h</small></div>`;
+}
+
+function abas() {
+  const lista = [
+    ['lobbies', 'Lobbies', '4 · 1 ★'],
+    ['campeonato', 'Campeonato', 'inscrições'],
+    ['membros', 'Membros', '48'],
+  ];
+  if (E.papel === 'lider' || E.papel === 'mod') lista.push(['gestao', 'Gestão', '2 pedidos', 2]);
+  if (!lista.find((a) => a[0] === E.aba)) E.aba = 'lobbies';
+  return `<div class="abas" role="tablist">${lista.map(([id, r, s, b]) =>
+    `<button type="button" role="tab" data-aba="${id}" aria-selected="${E.aba === id}">${b ? `<span class="bolinha">${b}</span>` : ''}${r}<small>${s}</small></button>`).join('')}</div>`;
+}
+
+function painelLobbies() {
+  const membro = ehMembro();
+  const vis = LOBBIES.filter((l) => E.filtroLob === 'todos' || (E.filtroLob === 'ex') === !!l.ex);
+  const criar = membro ? `<button type="button" class="btn peq">+ Lobby</button>` : '';
+  const filtros = `<div class="filtros">${[['todos', 'Todos · 4'], ['paddock', 'Paddock · 3'], ['ex', '★ Exclusivos · 1']]
+    .map(([f, r]) => `<button type="button" data-filtrolob="${f}" aria-pressed="${E.filtroLob === f}">${r}</button>`).join('')}</div>`;
+  const itens = vis.map((l, i) => {
+    const tranc = !membro || (l.ex && !corroEx());
+    const id = l.nome;
+    const p = Math.round(l.ins / l.vagas * 100);
+    const dir = tranc ? `<span class="cadeado" aria-label="Trancado">🔒</span>`
+      : `<span class="vagas">${l.ins}/${l.vagas}<i style="--p:${p}%"></i></span>`;
+    const folha = tranc && E.lobAberto === id ? `<div class="folha-lob"><span>${!membro ? 'Só membros' : 'Só apoiadores'}</span>
+      ${!membro ? (E.modo === 'aberto' ? `<button type="button" class="btn peq" data-folha="entrou">Entrar no paddock</button>` : '') : `<button type="button" class="btn peq ouro">Apoiar ↗</button>`}</div>` : '';
+    return `<li><button type="button" class="lob${l.ex ? ' ex' : ''}" ${tranc ? `data-lob="${esc(id)}"` : ''}>
+      <span class="hora"><b>${l.h}</b><small>${l.d}</small></span>
+      <span><span class="nome">${l.nome}</span><span class="linha">${l.ex ? '<span class="chip ex">★ Exclusivo</span>' : ''}<span class="chip ${l.tipo}">${l.tipo === 'comp' ? 'Competitiva' : 'Amistosa'}</span>${l.pista}</span></span>
+      ${dir}</button>${folha}</li>`;
+  }).join('');
+  return `<div class="cabeca-lista">${filtros}${criar}</div><ul class="lobbies">${itens || '<li class="rodape-numero">Nenhum lobby neste filtro.</li>'}</ul>`;
+}
+
+function painelCampeonato() {
+  return `<div class="camp"><span class="rotulo">🏆 Inscrições abertas · até qui 20:00</span><b>Copa Exemplo · Turno 2</b>
+    <small>Gr.3 · 6 etapas · 24 de 32 vagas</small></div>
+    <div class="bloco"><span class="rotulo">Terminados</span>
+      <div class="atalho"><span><b>Copa Exemplo · Turno 1</b><br><small class="rodape-numero">Gr.3 · 6 etapas · 05/11</small></span><span>›</span></div></div>`;
+}
+
+function painelMembros() {
+  const vis = MEMBROS.filter((m) => E.filtroMem === 'todos' || (E.filtroMem === 'mod' ? ['lider', 'mod'].includes(m.c) : m.c === E.filtroMem));
+  const conta = (f) => MEMBROS.filter((m) => f === 'mod' ? ['lider', 'mod'].includes(m.c) : m.c === f).length;
+  const filtros = [['todos', `Todos · 48`], ['mod', `Moderação · ${conta('mod')}`], ['apo', `Apoiadores · ${conta('apo')}`], ['pil', `Pilotos · 43`]]
+    .map(([f, r]) => `<button type="button" data-filtromem="${f}" aria-pressed="${E.filtroMem === f}">${r}</button>`).join('');
+  const itens = vis.map((m) => {
+    const temMenu = m.c !== 'lider' && (E.papel === 'lider' || (E.papel === 'mod' && ['apo', 'pil'].includes(m.c)));
+    const aberto = E.menuMembro === m.psn;
+    let menu = '';
+    if (aberto) {
+      const b = [];
+      if (['apo', 'pil'].includes(m.c)) b.push(m.c === 'apo' ? `<button type="button" class="btn peq sec">Tirar de apoiador</button>` : `<button type="button" class="btn peq ouro">★ Apoiador</button>`);
+      if (E.papel === 'lider') {
+        if (m.c === 'mod') b.push(`<button type="button" class="btn peq sec">Permissões</button>`);
+        b.push(`<button type="button" class="btn peq sec">${m.c === 'mod' ? 'Tirar moderador' : 'Moderador'}</button>`);
+      }
+      b.push(`<button type="button" class="btn peq perigo">Remover</button>`);
+      menu = `<div class="menu-membro">${b.join('')}</div>`;
+    }
+    return `<li class="membro"><span class="av ${m.c}">${m.psn.slice(0, 2).toUpperCase()}</span>
+      <span><b>${m.psn}</b> <span class="chip ${m.c}">${NOME_C[m.c]}</span><small>${m.linha}</small></span>
+      ${temMenu ? `<button type="button" class="ponto" data-membro="${m.psn}" aria-expanded="${aberto}" aria-label="Ações de ${m.psn}">⋯</button>` : '<span></span>'}${menu}</li>`;
+  }).join('');
+  const rod = pode('apoiador') ? `<span class="rodape-numero">5 de 32 apoiadores</span>` : '';
+  return `<input class="busca" id="busca-membro" type="search" placeholder="Buscar pelo ID da PSN" aria-label="Buscar membro">
+    <div class="filtros">${filtros}</div><ul class="membros">${itens}</ul>${rod}`;
+}
+
+function painelGestao() {
+  const ped = PEDIDOS.map((p) => `<div class="linha-pedido"><span><b>${p.psn}</b><small>${p.msg ? `“${p.msg}” · ` : ''}${p.t}</small></span>
+    <button type="button" class="btn peq">Aprovar</button><button type="button" class="btn peq perigo" aria-label="Recusar">✕</button></div>`).join('');
+  return `<div class="bloco"><span class="rotulo">Pedidos · 2</span>${ped}</div>
+    <div class="bloco"><span class="rotulo">★ Convidar apoiador · 5 de 32</span>
+      <div class="form-linha"><input class="busca" id="convidar-psn" placeholder="ID da PSN" aria-label="ID da PSN"><button type="button" class="btn peq">Convidar</button></div>
+      <div class="linha-pedido"><span><b>Marco_Tyre</b><small>aguardando · vence 18/11</small></span><span></span><button type="button" class="btn peq sec">Desfazer</button></div>
+      <div class="link-convite"><code>racingignition.com.br/p/k8Qz2</code><button type="button" class="btn peq sec" data-acao="copiar">${E.copiado ? 'Copiado' : 'Copiar'}</button></div>
+    </div>
+    ${E.papel === 'lider' ? `<button type="button" class="atalho"><span>Entrada: <b>Aceita pedidos</b></span><span>Personalizar ›</span></button>` : ''}`;
+}
+
+function telaPaddock() {
+  const painel = { lobbies: painelLobbies, campeonato: painelCampeonato, membros: painelMembros, gestao: painelGestao }[E.aba]();
+  return barra() + capa() + `<div class="miolo">${recado()}${abas()}<section class="bloco" style="gap:10px">${painel}</section></div>`;
+}
+
+function telaFora() {
+  E.aba = 'lobbies';
+  const req = E.modo !== 'aberto' ? `<div class="recado" style="border-left-color:var(--creme-3)"><p><b>Requisito:</b> ${PADDOCK.requisitos}</p></div>` : '';
+  return barra() + capa() + `<div class="miolo">${req}<section class="bloco" style="gap:10px"><span class="rotulo">Próximos lobbies</span>${painelLobbies()}</section></div>`;
+}
+
+function telaLista() {
+  const abasL = `<div class="abas" role="tablist">${[['meus', 'Meus', '2 · 1 convite', 1], ['explorar', 'Explorar', '14 paddocks']].map(([id, r, s, b]) =>
+    `<button type="button" role="tab" data-abalista="${id}" aria-selected="${E.abaLista === id}">${b ? `<span class="bolinha">${b}</span>` : ''}${r}<small>${s}</small></button>`).join('')}</div>`;
+  let corpo;
+  if (E.abaLista === 'meus') {
+    corpo = `<ul class="cartoes">
+      <li><div class="cartao convite"><span class="escudo p esc-d">VLC</span><span><b>Velocità</b> <span class="chip apo">★ Convite</span><small>De Marina_Gt · vence 18/11</small></span>
+        <div class="acoes"><button type="button" class="btn peq ouro">Aceitar como apoiador</button><button type="button" class="btn peq sec">Recusar</button></div></div></li>
+      <li><button type="button" class="cartao" data-ir="paddock"><span class="escudo p">MDC</span><span><b>Exemplo Racing</b> <span class="chip ${E.papel}">${NOME_C[E.papel]}</span><small>48 membros · próximo hoje 21:00</small></span><span class="seta">›</span></button></li>
+      <li><button type="button" class="cartao"><span class="escudo p esc-b">AZR</span><span><b>Azure Motorsport</b> <span class="chip pil">Piloto</span><small>112 membros · próximo qui 20:00</small></span><span class="seta">›</span></button></li>
+    </ul>`;
+  } else {
+    corpo = `<input class="busca" id="busca-paddock" type="search" placeholder="Nome, sigla ou líder" aria-label="Buscar paddocks">
+    <ul class="cartoes">
+      <li><button type="button" class="cartao" data-ir="fora"><span class="escudo p esc-c">TRV</span><span><b>Trovão GT</b> <span class="chip pil">Aceita pedidos</span><span class="desc1">Corridas de Gr.4 e Gr.3 nas sextas, com BoP</span><small>Líder Marcos_RT · 64 membros</small></span><span class="seta">›</span></button></li>
+      <li><button type="button" class="cartao" data-ir="fora"><span class="escudo p esc-b">AZR</span><span><b>Azure Motorsport</b> <span class="chip mod">Você é membro</span><span class="desc1">Endurance e multiclasse aos sábados</span><small>Líder Bia_Lap · 112 membros</small></span><span class="seta">›</span></button></li>
+      <li><button type="button" class="cartao" data-ir="fora"><span class="escudo p esc-d">VLC</span><span><b>Velocità</b> <span class="chip pil">Aberto</span><span class="desc1">F1 25 e Gr.1, crossplay pelo EA ID</span><small>Líder Marina_Gt · 37 membros</small></span><span class="seta">›</span></button></li>
+    </ul>`;
+  }
+  return barra() + `<div class="titulo-tela"><h2>Paddock</h2></div><div class="miolo" style="padding-top:0">${abasL}${corpo}</div>`;
+}
+
+function folha() {
+  if (!E.folha) return '';
+  let c = '';
+  if (E.folha === 'opcoes') {
+    c = `<button type="button" class="item" data-acao="silenciar"><span>Silenciar avisos</span><span class="chave${E.silenciado ? ' on' : ''}"></span></button>`;
+    if (E.papel === 'lider') c += `<button type="button" class="item"><span>Personalizar</span><span>›</span></button>`;
+    c += `<button type="button" class="item"><span>Compartilhar paddock</span><span>›</span></button>`;
+    if (E.papel !== 'lider') c += `<button type="button" class="item perigo"><span>Sair do paddock</span><span>›</span></button>`;
+  } else if (E.folha === 'recado') {
+    c = `<h3>Recado</h3><textarea id="recado-texto" rows="3">Etapa 3 da Copa na quinta: confirmem presença até 20h30.</textarea>
+      <span class="rodape-numero">58/280</span><div class="form-linha" style="margin-top:6px"><button type="button" class="btn">Publicar</button><button type="button" class="btn sec">Tirar</button></div>`;
+  } else if (E.folha === 'pedir') {
+    c = `<h3>Pedir para entrar</h3><textarea id="pedido-texto" rows="2" placeholder="Mensagem (opcional)"></textarea>
+      <button type="button" class="btn larga" style="margin-top:8px" data-acao="fechar">Enviar pedido</button>`;
+  } else if (E.folha === 'entrou') {
+    c = `<h3>Você entrou no Paddock Exemplo</h3><button type="button" class="btn larga" data-ir="paddock">Ver o paddock</button>`;
+  }
+  return `<div class="veu" data-acao="fechar-veu"><div class="folha" role="dialog">${c}</div></div>`;
+}
+
+const NOTAS = {
+  paddock: [
+    ['muda', '<b>Cabeçalho numa linha:</b> nome, seu papel e o líder. A sigla fica só no escudo.'],
+    ['muda', '<b>Descrição em 2 linhas</b> com "ver mais".'],
+    ['muda', '<b>Sino vira ⋯</b> com Silenciar, Personalizar, Compartilhar e Sair do paddock.'],
+    ['muda', '<b>Recado com lápis</b>: quem tem a permissão edita ali mesmo. Sem recado, o botão fica na Gestão.'],
+    ['sai', 'Título repetido dentro de cada aba ("Próximos lobbies", "Membros").'],
+    ['sai', 'Frases de rodapé: "Todos da plataforma veem…", "Só você cria o ⭐…", "A marca de apoiador é feita à mão…".'],
+    ['sai', 'Explicações do menu ⋯ do membro e do Sair: vão para a confirmação e para a Ajuda.'],
+    ['muda', '<b>+ Lobby</b> ao lado dos filtros. Vagas em número e barrinha.'],
+    ['muda', '<b>Lobby trancado:</b> só o cadeado. Ao tocar, uma linha com "Só apoiadores" e o botão de apoiar.'],
+    ['muda', '<b>Gestão compacta:</b> recusar vira ✕, link do convite numa linha só.'],
+  ],
+  fora: [
+    ['muda', '<b>Um botão só no cabeçalho</b> conforme a entrada: Entrar, Pedir para entrar ou "Só convite".'],
+    ['novo', '<b>Pedir para entrar</b> abre uma folha com a mensagem opcional; a caixa não fica na tela.'],
+    ['muda', '<b>Requisito numa linha</b>, no lugar da caixa amarela com título.'],
+    ['sai', 'Selos "Você não é membro" e o modo de entrada repetido; o rodapé "A lista de membros é só…".'],
+    ['sai', 'O segundo "Entrar no paddock" no paddock aberto.'],
+  ],
+  lista: [
+    ['muda', '<b>Duas abas:</b> Meus e Explorar. A aba Convites some.'],
+    ['novo', '<b>Convite no topo de Meus</b>, em cartão dourado com Aceitar e Recusar.'],
+    ['muda', '<b>Seu papel no cartão</b> e o próximo lobby numa linha só.'],
+    ['muda', '<b>Explorar:</b> descrição cortada em 1 linha e o modo de entrada como selo.'],
+  ],
+};
+
+function render() {
+  seg('#ctl-tela', TELAS, 'tela');
+  seg('#ctl-papel', PAPEIS, 'papel');
+  seg('#ctl-modo', MODOS, 'modo');
+  $('#grupo-papel').hidden = E.tela === 'fora';
+  $('#grupo-modo').hidden = E.tela !== 'fora';
+  $('#tel').innerHTML = E.tela === 'lista' ? telaLista() : E.tela === 'fora' ? telaFora() : telaPaddock();
+  $('#camada').innerHTML = folha();
+  const titulo = { paddock: 'Página do paddock', fora: 'Quem não é membro', lista: 'Lista de paddocks' }[E.tela];
+  $('#notas').innerHTML = `<h2>${titulo}: o que mudou</h2><ul>${NOTAS[E.tela].map(([t, x]) =>
+    `<li><span class="tag ${t}">${{ sai: 'sai', muda: 'muda', novo: 'novo' }[t]}</span><span>${x}</span></li>`).join('')}</ul>
+    <p class="nota-rodape">As frases que saem da tela vão para a Ajuda, no tópico Paddock. Também entra: depois de aprovar, convidar ou marcar apoiador, recarregar só o bloco que mudou, não a página toda.</p>`;
+}
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button, .veu');
+  if (!t) return;
+  const ds = t.dataset;
+  if (ds.tela) { E.tela = ds.tela; E.folha = null; E.lobAberto = null; }
+  else if (ds.papel) { E.papel = ds.papel; E.menuMembro = null; }
+  else if (ds.modo) { E.modo = ds.modo; E.lobAberto = null; }
+  else if (ds.aba) { E.aba = ds.aba; E.menuMembro = null; E.lobAberto = null; }
+  else if (ds.abalista) E.abaLista = ds.abalista;
+  else if (ds.filtrolob) { E.filtroLob = ds.filtrolob; E.lobAberto = null; }
+  else if (ds.filtromem) { E.filtroMem = ds.filtromem; E.menuMembro = null; }
+  else if (ds.membro) E.menuMembro = E.menuMembro === ds.membro ? null : ds.membro;
+  else if (ds.lob) E.lobAberto = E.lobAberto === ds.lob ? null : ds.lob;
+  else if (ds.folha) E.folha = ds.folha;
+  else if (ds.ir) { E.tela = ds.ir; E.folha = null; }
+  else if (ds.acao === 'desc') E.descAberta = !E.descAberta;
+  else if (ds.acao === 'silenciar') E.silenciado = !E.silenciado;
+  else if (ds.acao === 'fechar') E.folha = null;
+  else if (ds.acao === 'fechar-veu') { if (ev.target === t) E.folha = null; else return; }
+  else if (ds.acao === 'copiar') { E.copiado = true; setTimeout(() => { E.copiado = false; render(); }, 1500); }
+  else return;
+  render();
+});
+render();
+</script>

@@ -1,0 +1,276 @@
+-- Vagas do campeonato com mais de um horário: 15 por lobby (seção 38.16, 09/11).
+--
+-- No GT7 o host ocupa uma das 16 vagas de cada sala, também na que não corre, então com mais de um
+-- lobby cada um leva 15 pilotos (2 horários = 30). Vale sempre que há separação, com o host inscrito
+-- ou não. A página mostra o mesmo número (vagasDoCampeonato em src/lib/campeonato.ts).
+
+create function campeonato_vagas(p_pilotos integer, p_separacao text) returns integer
+language sql immutable set search_path = public as $$
+  select case when p_separacao is null then p_pilotos else ceil(p_pilotos / 16.0)::integer * 15 end
+$$;
+
+create or replace function campeonato_fechar_inscricoes(p_campeonato uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  c        campeonato;
+  r        record;
+  v_n      integer;
+  v_grupos integer;
+  v_lobby  uuid;
+  v_vagas  integer;
+begin
+  select * into c from campeonato where id = p_campeonato for update;
+  if not found or c.inscricoes_fechadas_em is not null or c.encerrado_em is not null then
+    return;
+  end if;
+
+  -- Mais de um lobby com o host inscrito: ele ocupa uma vaga também nos lobbies em que não corre
+  -- (no GT7 quem cria a sala precisa estar nela), então cada lobby leva 15 pilotos + o host.
+  v_vagas := c.pilotos;
+  v_vagas := campeonato_vagas(c.pilotos, c.separacao);
+
+  -- Titulares: os primeiros a se inscrever, até as vagas; o resto é reserva.
+  update campeonato_inscricao ci set reserva = o.ordem > v_vagas
+  from (select piloto_id, row_number() over (order by inscrito_em, piloto_id) as ordem
+        from campeonato_inscricao where campeonato_id = c.id) o
+  where ci.campeonato_id = c.id and ci.piloto_id = o.piloto_id;
+
+  update campeonato_inscricao ci set pi_na_divisao = p.pi
+  from piloto p
+  where ci.campeonato_id = c.id and p.id = ci.piloto_id;
+
+  if c.separacao is null then
+    update campeonato_inscricao set numero = 1 where campeonato_id = c.id and not reserva;
+  else
+    -- Seção 38.12: os titulares divididos por igual entre os lobbies (diferença de no máximo 1, os
+    -- maiores primeiro), por PI (maior primeiro; quem nunca correu competitiva no fim) ou por
+    -- inscrição (só os lobbies necessários, um a cada 16; os que sobram são cancelados abaixo).
+    select count(*) into v_n from campeonato_inscricao where campeonato_id = c.id and not reserva;
+    v_grupos := ceil(c.pilotos / 16.0)::integer;
+    if c.separacao = 'inscricao' then
+      v_grupos := greatest(1, least(v_grupos, ceil(v_n / 16.0)::integer));
+    end if;
+    update campeonato_inscricao ci set numero = o.grupo
+    from (select ci2.piloto_id,
+                 ntile(v_grupos) over (order by
+                   case when c.separacao = 'pi' then (p.corridas_competitivas > 0) end desc,
+                   case when c.separacao = 'pi' then p.pi end desc,
+                   ci2.inscrito_em, ci2.piloto_id) as grupo
+          from campeonato_inscricao ci2 join piloto p on p.id = ci2.piloto_id
+          where ci2.campeonato_id = c.id and not ci2.reserva) o
+    where ci.campeonato_id = c.id and ci.piloto_id = o.piloto_id;
+    update campeonato_inscricao set numero = null where campeonato_id = c.id and reserva;
+  end if;
+
+  update campeonato set inscricoes_fechadas_em = now() where id = c.id;
+
+  -- Lobby sem nenhum piloto (ex.: 2 lobbies por inscrição e só 12 inscritos): cancelado.
+  for v_lobby in
+    select cl.lobby_id from campeonato_lobby cl join lobby l on l.id = cl.lobby_id
+    where cl.campeonato_id = c.id and l.estado = 'agendado'
+      and not exists (select 1 from campeonato_inscricao ci
+                      where ci.campeonato_id = c.id and ci.numero = cl.numero and not ci.reserva)
+  loop
+    update lobby set estado = 'cancelado', cancelado_por = 'sistema', cancelado_em = now() where id = v_lobby;
+  end loop;
+
+  -- Quem está no grid (ou na fila) de um lobby que não é o dele sai (o host fica: ver abaixo).
+  update inscricao i set situacao = 'saiu', saiu_em = now(), gera_dns = false,
+         presenca_confirmada_em = null, confirmado_por = null
+  from campeonato_lobby cl
+  join lobby l on l.id = cl.lobby_id
+  join campeonato_inscricao ci on ci.campeonato_id = cl.campeonato_id
+  where cl.campeonato_id = c.id and i.lobby_id = cl.lobby_id and ci.piloto_id = i.piloto_id
+    and i.situacao in ('grid', 'fila') and l.estado = 'agendado' and l.horario_largada > now()
+    and l.host_id <> i.piloto_id
+    and (ci.reserva or ci.numero is distinct from cl.numero);
+
+  -- Cada titular no grid das etapas do lobby dele que ainda não começaram.
+  for r in
+    select ci.piloto_id, cl.lobby_id
+    from campeonato_inscricao ci
+    join campeonato_lobby cl on cl.campeonato_id = ci.campeonato_id and cl.numero = ci.numero
+    join lobby l on l.id = cl.lobby_id
+    where ci.campeonato_id = c.id and not ci.reserva
+      and l.estado = 'agendado' and l.horario_largada > now()
+    order by cl.etapa, ci.inscrito_em
+  loop
+    begin
+      insert into inscricao (lobby_id, piloto_id, situacao, entrou_grid_em)
+      values (r.lobby_id, r.piloto_id, 'grid', now())
+      on conflict (lobby_id, piloto_id) do update
+        set situacao = 'grid', entrou_grid_em = now(), entrou_fila_em = null, saiu_em = null
+        where inscricao.situacao not in ('grid', 'fila');
+    exception when others then
+      null;  -- ex.: saiu do paddock depois de se inscrever; pode entrar pelo lobby depois
+    end;
+  end loop;
+
+  -- O host inscrito fica no grid de todos os lobbies que abre: no dele, pontua; nos outros,
+  -- "não pontua, só host" (seção 5.9; a classificação só conta o lobby de cada piloto).
+  if c.separacao is not null and exists (select 1 from campeonato_inscricao
+                                         where campeonato_id = c.id and piloto_id = c.criado_por) then
+    for r in
+      select cl.lobby_id, l.host_id,
+             not exists (select 1 from campeonato_inscricao ci
+                         where ci.campeonato_id = c.id and ci.piloto_id = l.host_id
+                           and not ci.reserva and ci.numero = cl.numero) as so_host
+      from campeonato_lobby cl join lobby l on l.id = cl.lobby_id
+      where cl.campeonato_id = c.id and l.estado = 'agendado' and l.horario_largada > now()
+    loop
+      begin
+        insert into inscricao (lobby_id, piloto_id, situacao, entrou_grid_em, nao_pontua)
+        values (r.lobby_id, r.host_id, 'grid', now(), r.so_host)
+        on conflict (lobby_id, piloto_id) do update
+          set situacao = 'grid', entrou_grid_em = case when inscricao.situacao = 'grid' then inscricao.entrou_grid_em else now() end,
+              entrou_fila_em = null, saiu_em = null, nao_pontua = r.so_host;
+      exception when others then
+        null;
+      end;
+    end loop;
+  end if;
+
+  insert into notificacao (usuario_id, tipo, paddock_id, texto)
+  select ci.piloto_id, 'campeonato', c.paddock_id,
+         case when ci.reserva
+              then format('🏆 "%s": as inscrições fecharam e você ficou na reserva (as %s vagas já estavam ocupadas).', c.nome, v_vagas)
+              else format('🏆 "%s": inscrições fechadas. %sConfirme presença no dia de cada etapa.', c.nome,
+                          coalesce('Você corre no ' || (case when c.separacao = 'pi' then 'lobby ' else '' end)
+                                   || campeonato_nome_lobby(c.separacao, ci.numero)
+                                   || coalesce(' (1ª etapa ' || (select campeonato_data(l.horario_largada)
+                                                                 from campeonato_lobby cl join lobby l on l.id = cl.lobby_id
+                                                                 where cl.campeonato_id = c.id and cl.numero = ci.numero
+                                                                   and l.estado <> 'cancelado'
+                                                                 order by cl.etapa limit 1) || ')', '')
+                                   || '. ', ''))
+         end
+  from campeonato_inscricao ci
+  where ci.campeonato_id = c.id;
+end
+$$;
+
+create or replace function abrir_horario_campeonato(p_campeonato uuid, p_horarios jsonb,
+                                         p_separacao text default 'pi', p_avisar boolean default true)
+returns integer
+language plpgsql security definer set search_path = public as $$
+declare
+  v_usuario uuid := usuario_atual();
+  c         campeonato;
+  p         paddock;
+  v_novo    integer;
+  v_sep     text;
+  r         record;
+  v_h       timestamptz;
+  v_lobby   uuid;
+begin
+  select * into c from campeonato where id = p_campeonato for update;
+  if not found then
+    raise exception 'Campeonato não encontrado.';
+  end if;
+  select * into p from paddock where id = c.paddock_id;
+  if not eh_administrador() then
+    if p.lider_id is distinct from v_usuario then
+      raise exception 'Só o líder do paddock abre um novo horário.';
+    end if;
+    if coalesce(param('modulo_campeonato_novo_horario'), 0) < 1 then
+      raise exception 'Abrir novo horário ainda não está liberado.';
+    end if;
+  end if;
+  if c.publicado_em is null or c.inscricoes_fechadas_em is not null or c.encerrado_em is not null then
+    raise exception 'Só dá para abrir um novo horário com as inscrições abertas.';
+  end if;
+
+  select coalesce(max(numero), 1) + 1 into v_novo from campeonato_lobby where campeonato_id = c.id;
+  if v_novo > 4 then
+    raise exception 'O campeonato já tem 4 horários por etapa, o máximo.';
+  end if;
+  if v_novo * 16 > campeonato_pilotos_teto(c.paddock_id) then
+    raise exception 'Com mais um horário o campeonato passaria de % pilotos, o teto deste paddock.', campeonato_pilotos_teto(c.paddock_id);
+  end if;
+  v_sep := coalesce(c.separacao, p_separacao);
+  if v_sep is null or v_sep not in ('pi', 'inscricao') then
+    raise exception 'Escolha como dividir os horários: por PI ou por ordem de inscrição.';
+  end if;
+  if jsonb_typeof(p_horarios) is distinct from 'array' or jsonb_array_length(p_horarios) <> c.etapas then
+    raise exception 'Informe um horário para cada uma das % etapas.', c.etapas;
+  end if;
+
+  -- Um lobby novo em cada etapa, copiado do lobby 1.
+  for r in
+    select cl.etapa, cl.a_completar, l.*
+    from campeonato_lobby cl join lobby l on l.id = cl.lobby_id
+    where cl.campeonato_id = c.id and cl.numero = 1
+    order by cl.etapa
+  loop
+    if r.estado = 'cancelado' then
+      continue;
+    end if;
+    if r.estado <> 'agendado' or r.horario_largada <= now() then
+      raise exception 'A etapa % já começou: não dá para abrir um novo horário.', r.etapa;
+    end if;
+    begin
+      v_h := (p_horarios ->> (r.etapa - 1))::timestamptz;
+    exception when others then
+      v_h := null;
+    end;
+    if v_h is null then
+      raise exception 'Falta o horário da etapa %.', r.etapa;
+    end if;
+    if v_h <= now() then
+      raise exception 'O novo horário da etapa % já passou.', r.etapa;
+    end if;
+    if (v_h at time zone 'America/Sao_Paulo')::date <> (r.horario_largada at time zone 'America/Sao_Paulo')::date then
+      raise exception 'O novo horário da etapa % precisa ser no mesmo dia (%).', r.etapa,
+        to_char(r.horario_largada at time zone 'America/Sao_Paulo', 'DD/MM');
+    end if;
+    if exists (select 1 from campeonato_lobby cl2 join lobby l2 on l2.id = cl2.lobby_id
+               where cl2.campeonato_id = c.id and cl2.etapa = r.etapa and l2.estado <> 'cancelado'
+                 and l2.horario_largada = v_h) then
+      raise exception 'A etapa % já tem um lobby nesse horário.', r.etapa;
+    end if;
+
+    insert into lobby (host_id, nome, pista, regiao, tipo, categoria, carro, bop, vagas,
+                       configuracoes, horario_largada, horario_original, paddock_id)
+    values (c.criado_por, r.nome, r.pista, r.regiao, r.tipo, r.categoria, r.carro, r.bop, 16,
+            r.configuracoes, v_h, v_h, r.paddock_id)
+    returning id into v_lobby;
+    insert into campeonato_lobby (lobby_id, campeonato_id, etapa, numero, a_completar)
+    values (v_lobby, c.id, r.etapa, v_novo, r.a_completar);
+  end loop;
+
+  update campeonato set pilotos = v_novo * 16, separacao = v_sep where id = c.id;
+
+  -- Nomes com a divisão (Ouro, Prata...) ou o número do lobby, e 16 vagas em cada.
+  update lobby l set nome = c.nome || ' · Etapa ' || cl.etapa || ' · ' || campeonato_nome_lobby(v_sep, cl.numero),
+                     vagas = 16
+  from campeonato_lobby cl
+  where cl.campeonato_id = c.id and l.id = cl.lobby_id and l.estado = 'agendado';
+
+  -- Com mais vagas, a reserva (pela ordem de inscrição) volta a ser titular; o lobby sai no fechamento.
+  for r in
+    select o.piloto_id from (
+      select piloto_id, reserva, row_number() over (order by inscrito_em, piloto_id) as ordem
+      from campeonato_inscricao where campeonato_id = c.id) o
+    where o.reserva and o.ordem <= campeonato_vagas(v_novo * 16, v_sep)
+  loop
+    update campeonato_inscricao set reserva = false, numero = null
+    where campeonato_id = c.id and piloto_id = r.piloto_id;
+    insert into notificacao (usuario_id, tipo, paddock_id, texto)
+    values (r.piloto_id, 'campeonato', c.paddock_id,
+            format('🏆 "%s" abriu um novo horário e você saiu da reserva. O seu lobby sai quando as inscrições fecharem.', c.nome));
+  end loop;
+
+  if coalesce(p_avisar, true) then
+    perform notificar_membros(c.paddock_id, 'campeonato',
+      format('🏆 %s: pela procura, "%s" abriu um novo horário, com mais vagas. Inscrições até %s.',
+             p.sigla, c.nome, campeonato_data(c.inscricoes_ate)),
+      v_usuario, true);
+  end if;
+  return v_novo;
+end
+$$;
+
+revoke execute on function campeonato_vagas(integer, text) from public, anon, authenticated;
+revoke execute on function campeonato_fechar_inscricoes(uuid) from public, anon, authenticated;
+revoke execute on function abrir_horario_campeonato(uuid, jsonb, text, boolean) from public, anon;
+grant  execute on function abrir_horario_campeonato(uuid, jsonb, text, boolean) to authenticated;

@@ -1,0 +1,208 @@
+<title>Painel do comissário</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; resumo com 4 números, abas placar (A decidir · Publicadas · Conduta), fila única com faixa de cor por tipo e decisão aberta no próprio cartão. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button, textarea, input { font-family: inherit; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
+.tela { padding: 16px 14px 24px; display: grid; gap: 14px; }
+h1 { margin: 0; font: italic 900 26px var(--fonte); line-height: 1.05; }
+.sub { font-size: 11.5px; color: var(--creme-3); margin-top: 4px; }
+
+/* resumo */
+.resumo { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); }
+.resumo button { border: 0; background: none; color: inherit; padding: 9px 2px 8px; display: grid; gap: 1px; text-align: center; cursor: pointer; }
+.resumo button + button { border-left: 1px solid var(--linha); }
+.resumo b { font: italic 900 21px var(--fonte); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.resumo small { font: 600 9px var(--fonte); color: var(--creme-3); text-transform: uppercase; letter-spacing: .07em; }
+.resumo .tem b { color: var(--c); }
+
+/* abas placar */
+.abas { display: flex; gap: 4px; }
+.abas button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 12.5px var(--fonte); }
+.abas .aba { display: flex; flex-direction: column; align-items: center; padding: 8px 6px 9px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgb(238 138 44 / .55); }
+.abas .aba small { font: 600 9.5px var(--fonte); color: var(--creme-3); font-style: normal; }
+.abas button[aria-selected="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-selected="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.abas button[aria-selected="true"] .aba small { color: rgb(23 17 12 / .7); }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { background: var(--breu-2); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 10px; font: 600 11.5px var(--fonte); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chips button i { width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--creme-3)); }
+.chips button[aria-pressed="true"] { border-color: var(--c, var(--laranja)); color: var(--creme); background: color-mix(in srgb, var(--c, var(--laranja)) 14%, var(--breu-2)); }
+
+/* fila */
+.fila { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); overflow: hidden; box-shadow: inset 4px 0 0 var(--c); }
+.item.aberto { border-color: color-mix(in srgb, var(--c) 55%, var(--linha)); }
+.cab { width: 100%; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; padding: 10px 12px 10px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: start; }
+.tipo { font: 800 9.5px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--c); display: flex; gap: 6px; align-items: center; }
+.prazo { font: 700 11px var(--fonte); color: var(--creme-2); white-space: nowrap; text-align: right; }
+.prazo.urgente { color: var(--vermelho); }
+.cab b { grid-column: 1 / -1; font: 700 14px var(--fonte); }
+.quem { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--creme-2); }
+.quem .seta { color: var(--creme-3); }
+.plano { font: 800 9.5px var(--fonte); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--roxo); color: #d8c6ff; }
+.motivo { grid-column: 1 / -1; font-size: 12px; color: var(--creme-3); font-style: italic; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.corpo { padding: 2px 14px 14px 16px; display: grid; gap: 10px; border-top: 1px dashed var(--linha); }
+.rot { font: 700 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); margin-top: 8px; display: block; }
+.lado { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.print { aspect-ratio: 16 / 10; border-radius: 8px; border: 1px solid var(--linha); background: linear-gradient(160deg, #2b2b33, #111 60%); display: grid; place-items: center; font-size: 11px; color: var(--creme-3); }
+.video { aspect-ratio: 16 / 9; border-radius: 8px; border: 1px solid var(--linha); background: #0b0806; display: grid; place-items: center; color: var(--creme-2); font-size: 12px; }
+.video span { width: 38px; height: 38px; border-radius: 50%; background: rgb(246 238 227 / .15); display: grid; place-items: center; font-size: 14px; }
+.res { list-style: none; margin: 0; padding: 0; font-size: 12px; display: grid; gap: 2px; }
+.res li { display: flex; gap: 6px; padding: 2px 6px; border-radius: 5px; }
+.res li b { min-width: 28px; }
+.res li.eu { background: color-mix(in srgb, var(--laranja) 18%, transparent); color: var(--creme); }
+.op { display: flex; gap: 6px; flex-wrap: wrap; }
+.op button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 8px; padding: 6px 10px; font: 700 12px var(--fonte); cursor: pointer; }
+.op button[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 16%, var(--breu)); }
+.op.perigo button[aria-pressed="true"] { border-color: var(--vermelho); background: color-mix(in srgb, var(--vermelho) 16%, var(--breu)); }
+textarea { width: 100%; background: var(--breu); color: var(--creme); border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; font-size: 13px; resize: vertical; }
+textarea:focus { border-color: var(--laranja); outline: none; }
+.acoes { display: flex; gap: 8px; }
+.bt { flex: 1; border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 10px; padding: 9px 10px; font: italic 800 12.5px var(--fonte); cursor: pointer; text-align: center; text-decoration: none; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+.bt:disabled { opacity: .45; cursor: not-allowed; }
+.dica { font-size: 11px; color: var(--creme-3); }
+.link { font: 700 12px var(--fonte); color: var(--laranja); text-decoration: none; }
+
+/* publicadas e conduta */
+.busca { display: flex; align-items: center; gap: 8px; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; padding: 0 10px; }
+.busca input { flex: 1; min-width: 0; background: none; border: 0; color: var(--creme); font: 600 13px var(--fonte); padding: 9px 0; outline: none; }
+.lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--breu-2); }
+.lista li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; padding: 9px 12px; position: relative; }
+.lista li + li { border-top: 1px solid var(--linha); }
+.lista b { font: 700 13px var(--fonte); }
+.lista small { font-size: 11px; color: var(--creme-3); grid-column: 1; }
+.etq { font: 800 10px var(--fonte); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--linha); color: var(--creme-2); }
+.etq.comp { color: var(--laranja); border-color: color-mix(in srgb, var(--laranja) 50%, var(--linha)); }
+.etq.anulada { color: var(--vermelho); border-color: color-mix(in srgb, var(--vermelho) 50%, var(--linha)); }
+.mais { grid-row: span 2; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); font-size: 16px; cursor: pointer; }
+.menu { grid-column: 1 / -1; display: flex; gap: 6px; padding-top: 6px; }
+.menu .bt { font-size: 12px; padding: 7px 8px; }
+.menu .bt.perigo { border-color: var(--vermelho); color: #ff8a73; }
+.vazio { text-align: center; color: var(--creme-3); font-size: 13px; padding: 18px 8px; border: 1px dashed var(--linha); border-radius: 12px; }
+.vazio b { display: block; color: var(--verde); font: italic 800 15px var(--fonte); margin-bottom: 2px; }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+</style>
+
+<div class="celular"><div class="tela" id="tela"></div></div>
+<p class="nota">Esboço interativo com dados de exemplo. Toque nos números do topo ou nos filtros para separar por tipo, e num cartão para abrir a decisão. Na aba Publicadas, o "⋯" mostra Corrigir e Mudar para amistosa.</p>
+
+<script>
+const TIPOS = {
+  contestacao: { nome: 'Contestação', cor: 'var(--laranja)' },
+  incidente: { nome: 'Incidente', cor: 'var(--vermelho)' },
+  semres: { nome: 'Sem resultado', cor: 'var(--amarelo)' },
+};
+const FILA = [
+  { id: 'c1', tipo: 'contestacao', lobby: 'Gr.3 quinta à noite', pista: 'Suzuka', de: 'Ren_Live', plano: 'Elite', prazo: 'fecha em 6 h', urgente: true, motivo: 'Terminei em 3º, mas o resultado me colocou em 5º. O print mostra.', sub: 'Posição errada' },
+  { id: 'i1', tipo: 'incidente', lobby: 'Liga Ignição · etapa 2', pista: 'Monza', de: 'FW_Speedkid', contra: 'Play_Fastt', prazo: 'há 3 h', motivo: 'Me jogou para fora na primeira chicane, volta 4.', sub: 'Incidente de corrida' },
+  { id: 's1', tipo: 'semres', lobby: 'Gr.4 relâmpago', pista: 'Spa', de: 'Host: dasilva812', prazo: 'há 52 h', urgente: true, motivo: 'O host não publicou o resultado no prazo de 48 h.', sub: '12 pilotos no grid' },
+  { id: 'c2', tipo: 'contestacao', lobby: 'Gr.3 de domingo', pista: 'Fuji', de: 'Ry_Vuelta', prazo: 'fecha em 30 h', motivo: 'Estava no grid e apareci como DNS, mas larguei e abandonei.', sub: 'Status errado' },
+];
+const PUBLICADAS = [
+  { nome: 'Gr.3 quinta à noite', pista: 'Suzuka', quando: 'hoje 23:10', tipo: 'Competitiva' },
+  { nome: 'Amistosa relâmpago', pista: 'Dragon Trail', quando: 'hoje 21:40', tipo: 'Amistosa' },
+  { nome: 'Liga Ignição · etapa 2', pista: 'Monza', quando: 'ontem 22:30', tipo: 'Competitiva' },
+  { nome: 'Gr.3 na Monza', pista: 'Monza', quando: '12/10', tipo: 'Anulada pelo comissário' },
+];
+const SUSPENSOS = [
+  { quem: 'Play_Fastt', motivo: '3 incidentes procedentes em 60 dias', ate: 'até 17/10 às 22:00', por: 'Automática' },
+];
+
+let aba = 'fila', filtro = 'todos', aberto = null, menu = null, decisao = {};
+
+function corpo(x) {
+  const d = decisao[x.id] || {};
+  if (x.tipo === 'contestacao') return `<div class="corpo">
+    <div class="lado"><div><span class="rot">Print</span><div class="print">print 1 · toque para ampliar</div></div>
+      <div><span class="rot">Resultado publicado</span><ol class="res"><li><b>1º</b>CarlosBraga</li><li><b>2º</b>vitorsoodre</li><li><b>3º</b>Ry_Vuelta</li><li><b>4º</b>FW_Speedkid</li><li class="eu"><b>5º</b>Ren_Live</li></ol></div></div>
+    <span class="rot">Resposta ao piloto</span><textarea rows="2" data-resp="${x.id}" placeholder="Ex.: o print mostra a ordem publicada.">${d.resp || ''}</textarea>
+    <div class="acoes"><button type="button" class="bt" ${d.resp ? '' : 'disabled'}>Manter o resultado</button><a href="#" class="bt laranja">Corrigir o resultado</a></div>
+    <span class="dica">Corrigir abre a correção; ao publicar, o PI é refeito e as contestações desta corrida fecham com a sua resposta.</span></div>`;
+  if (x.tipo === 'incidente') return `<div class="corpo">
+    <span class="rot">Vídeo (10 s)</span><div class="video"><span>▶</span></div>
+    <a href="#" class="link">Ver o lobby e o resultado ›</a>
+    <span class="rot">A reclamação procede?</span>
+    <div class="op"><button type="button" data-proc="nao" data-alvo="${x.id}" aria-pressed="${d.proc === 'nao'}">Não: incidente de corrida</button><button type="button" data-proc="sim" data-alvo="${x.id}" aria-pressed="${d.proc === 'sim'}">Sim</button></div>
+    ${d.proc === 'sim' ? `<span class="rot">Punição de ${x.contra}</span><div class="op perigo">${['Advertência', 'Pontos de PI', 'Posições', 'DSQ'].map(p => `<button type="button" data-pun="${p}" data-alvo="${x.id}" aria-pressed="${d.pun === p}">${p}</button>`).join('')}</div>` : ''}
+    <span class="rot">Resposta (os dois pilotos recebem)</span><textarea rows="2" data-resp="${x.id}" placeholder="Explique a decisão.">${d.resp || ''}</textarea>
+    <div class="acoes"><button type="button" class="bt laranja" ${d.resp && d.proc ? '' : 'disabled'}>Decidir</button></div></div>`;
+  return `<div class="corpo"><span class="dica">O resultado fica com os comissários. Com 7 dias da largada sem resultado, a corrida é cancelada sozinha.</span>
+    <div class="acoes"><a href="#" class="bt laranja">Publicar o resultado</a></div></div>`;
+}
+
+function itemFila(x) {
+  const t = TIPOS[x.tipo];
+  return `<li class="item ${aberto === x.id ? 'aberto' : ''}" style="--c:${t.cor}">
+    <button type="button" class="cab" data-abrir="${x.id}" aria-expanded="${aberto === x.id}">
+      <span class="tipo">${t.nome} · ${x.sub}</span><span class="prazo ${x.urgente ? 'urgente' : ''}">${x.prazo}</span>
+      <b>${x.lobby} <span style="font-weight:600;color:var(--creme-3);font-size:12px">· ${x.pista}</span></b>
+      <span class="quem">${x.de}${x.plano ? ` <span class="plano">${x.plano}</span>` : ''}${x.contra ? ` <span class="seta">→</span> ${x.contra}` : ''}</span>
+      <span class="motivo">“${x.motivo}”</span>
+    </button>${aberto === x.id ? corpo(x) : ''}</li>`;
+}
+
+function desenhar() {
+  const conta = t => FILA.filter(x => x.tipo === t).length;
+  const vis = FILA.filter(x => filtro === 'todos' || x.tipo === filtro);
+  let conteudo = '';
+  if (aba === 'fila') conteudo = `
+    <div class="chips">${[['todos', 'Tudo', null], ['contestacao', 'Contestações', TIPOS.contestacao.cor], ['incidente', 'Incidentes', TIPOS.incidente.cor], ['semres', 'Sem resultado', TIPOS.semres.cor]].map(([k, n, c]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}" ${c ? `style="--c:${c}"` : ''}>${c ? '<i></i>' : ''}${n} · ${k === 'todos' ? FILA.length : conta(k)}</button>`).join('')}</div>
+    ${vis.length ? `<ul class="fila">${vis.map(itemFila).join('')}</ul>` : '<div class="vazio"><b>Tudo em dia</b>Nada para decidir aqui.</div>'}
+    <span class="dica">Mais urgente primeiro. Com as cotas ligadas, Elite e Líder passam na frente.</span>`;
+  else if (aba === 'publicadas') conteudo = `
+    <div class="busca"><input type="search" placeholder="Buscar lobby, pista ou host" aria-label="Buscar"></div>
+    <ul class="lista">${PUBLICADAS.map((p, i) => `<li><b>${p.nome}</b><button type="button" class="mais" data-menu="${i}" aria-label="Ações">⋯</button>
+      <small>${p.pista} · ${p.quando} · <span class="etq ${p.tipo === 'Competitiva' ? 'comp' : p.tipo.startsWith('Anulada') ? 'anulada' : ''}">${p.tipo}</span></small>
+      ${menu === i ? `<div class="menu"><a href="#" class="bt">Corrigir</a>${p.tipo === 'Competitiva' ? '<button type="button" class="bt perigo">Mudar para amistosa</button>' : ''}</div>` : ''}</li>`).join('')}</ul>
+    <span class="dica">"Mudar para amistosa" anula o efeito no PI e pede confirmação.</span>`;
+  else conteudo = `
+    <span class="rot" style="margin-top:0">Suspensões ativas</span>
+    <ul class="lista">${SUSPENSOS.map(s => `<li><b>${s.quem}</b><span class="etq anulada">${s.por}</span><small>${s.motivo} · ${s.ate}</small></li>`).join('')}</ul>
+    <span class="rot">Suspender um piloto</span>
+    <div class="busca"><input type="search" placeholder="ID da PSN do piloto" aria-label="Piloto"></div>
+    <span class="dica">A suspensão impede competitivas pelo prazo escolhido. Só o administrador cancela.</span>`;
+
+  document.getElementById('tela').innerHTML = `
+    <div><h1>Painel do comissário</h1><div class="sub">${FILA.length} itens para decidir · atualizado agora</div></div>
+    <div class="resumo">${[['contestacao', 'Contestações', TIPOS.contestacao.cor], ['incidente', 'Incidentes', TIPOS.incidente.cor], ['semres', 'Sem result.', TIPOS.semres.cor]].map(([k, n, c]) => `<button type="button" class="${conta(k) ? 'tem' : ''}" style="--c:${c}" data-ir="${k}"><b>${conta(k)}</b><small>${n}</small></button>`).join('')}<button type="button" class="tem" style="--c:var(--roxo)" data-aba="conduta"><b>${SUSPENSOS.length}</b><small>Suspensos</small></button></div>
+    <div class="abas" role="tablist">${[['fila', 'A decidir', FILA.length + ' itens'], ['publicadas', 'Publicadas', 'últimas 30'], ['conduta', 'Conduta', SUSPENSOS.length + ' suspenso']].map(([k, n, s]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${aba === k}"><span class="aba">${n}<small>${s}</small></span></button>`).join('')}</div>
+    ${conteudo}`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); return; }
+  if (t.dataset.aba) { aba = t.dataset.aba; menu = null; }
+  else if (t.dataset.ir) { aba = 'fila'; filtro = t.dataset.ir; }
+  else if (t.dataset.filtro) filtro = t.dataset.filtro;
+  else if (t.dataset.abrir) aberto = aberto === t.dataset.abrir ? null : t.dataset.abrir;
+  else if (t.dataset.proc) { decisao[t.dataset.alvo] = { ...(decisao[t.dataset.alvo] || {}), proc: t.dataset.proc }; }
+  else if (t.dataset.pun) { decisao[t.dataset.alvo] = { ...(decisao[t.dataset.alvo] || {}), pun: t.dataset.pun }; }
+  else if (t.dataset.menu !== undefined) { const i = +t.dataset.menu; menu = menu === i ? null : i; }
+  else return;
+  desenhar();
+});
+document.addEventListener('input', e => {
+  const id = e.target.dataset.resp; if (!id) return;
+  decisao[id] = { ...(decisao[id] || {}), resp: e.target.value.trim() };
+  const ativo = e.target, pos = ativo.selectionStart; desenhar();
+  const n = document.querySelector(`[data-resp="${id}"]`); n.focus(); n.setSelectionRange(pos, pos);
+});
+desenhar();
+</script>

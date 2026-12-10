@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Como funciona o PI — Racing Ignition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..800;1,50..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Fonte deste PDF. Para gerar: imprimir em PDF (A4, sem margens, com fundos). */
+:root{
+  --breu:#17110c; --breu-2:#201710; --breu-3:#2c2017; --linha:#3a2b1f;
+  --creme:#f6eee3; --creme-2:#c2b3a1; --creme-3:#8f7f6d;
+  --laranja:#ee8a2c; --vermelho:#e0452b; --verde:#6fbf73;
+  --faisca:#c9a227; --chama:#ee8a2c; --combustao:#e0452b; --ignicao:#fff4e4;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:var(--breu)}
+body{font-family:'Saira',system-ui,sans-serif;color:var(--creme);font-size:10.5pt;line-height:1.5}
+.pagina{width:210mm;height:297mm;padding:16mm 16mm 14mm;position:relative;overflow:hidden;break-after:page;display:flex;flex-direction:column;gap:5mm;
+  background:radial-gradient(120% 60% at 100% 0%,rgba(238,138,44,.07),transparent 60%),var(--breu)}
+.pagina:last-child{break-after:auto}
+.rodape{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:8pt;color:var(--creme-3);border-top:1px solid var(--linha);padding-top:3mm}
+.rodape b{color:var(--creme-2);font-style:italic;font-weight:700}
+.rodape img{width:14px;vertical-align:-3px;margin-right:5px}
+
+h1,h2,h3,.num{font-style:italic;font-weight:800;font-stretch:85%;letter-spacing:.01em;margin:0;line-height:1.05}
+h2{font-size:24pt;text-transform:uppercase}
+h2 small{display:block;font-size:9pt;font-style:normal;font-weight:600;letter-spacing:.14em;color:var(--laranja);margin-bottom:1.5mm;font-stretch:100%}
+h3{font-size:13pt;margin-bottom:1.5mm}
+p{margin:0 0 2.5mm}
+.fraco{color:var(--creme-2)}
+.muito-fraco{color:var(--creme-3)}
+.laranja{color:var(--laranja)}
+.verde{color:var(--verde)} .vermelho{color:var(--vermelho)}
+b{font-weight:700}
+
+/* ---------- Capa ---------- */
+.capa{justify-content:flex-start;gap:0;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 34px,rgba(246,238,227,.018) 34px 36px),
+    radial-gradient(90% 55% at 85% 20%,rgba(238,138,44,.16),transparent 65%),var(--breu)}
+.capa .marca{display:flex;align-items:center;gap:10px;font-style:italic;font-weight:800;font-stretch:85%;font-size:15pt;letter-spacing:.02em;text-transform:uppercase}
+.capa .marca img{width:40px}
+.capa .marca span b{color:var(--laranja)}
+.luzes{display:flex;gap:9px;margin:30mm 0 8mm}
+.luzes i{width:26px;height:26px;border-radius:50%;background:var(--vermelho);box-shadow:0 0 14px rgba(224,69,43,.55);border:3px solid #0d0906}
+.capa h1{font-size:54pt;text-transform:uppercase;line-height:.92}
+.capa h1 span{color:var(--laranja)}
+.capa .turno{display:inline-flex;align-items:center;gap:2.5mm;margin-top:5mm;align-self:flex-start;padding:1.6mm 4mm;border:1px solid var(--laranja);border-radius:999px;font-style:italic;font-weight:800;font-stretch:85%;font-size:11pt;letter-spacing:.06em;text-transform:uppercase;color:var(--laranja)}
+.capa .turno b{color:var(--creme)}
+.capa .sub{font-size:13pt;color:var(--creme-2);max-width:135mm;margin-top:6mm}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:18mm}
+.resumo div{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:5mm 4.5mm}
+.resumo .num{font-size:30pt;color:var(--laranja);display:block;margin-bottom:2mm}
+.resumo p{margin:0;font-size:9.5pt;color:var(--creme-2)}
+.resumo p b{color:var(--creme)}
+.capa .indice{margin-top:14mm;display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 8mm;font-size:10pt;color:var(--creme-2);list-style:none;padding:0}
+.capa .indice li{display:flex;gap:3mm;border-bottom:1px solid var(--linha);padding-bottom:1.5mm}
+.capa .indice li span{color:var(--laranja);font-style:italic;font-weight:800;font-stretch:85%;width:7mm}
+
+/* ---------- Blocos ---------- */
+.card{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:4.5mm 5mm}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.aviso{border-left:3px solid var(--laranja);background:var(--breu-2);padding:3mm 4.5mm;border-radius:0 6px 6px 0;font-size:9.5pt}
+.aviso.verde{border-left-color:var(--verde)}
+.formula{font-style:italic;font-weight:700;font-stretch:90%;font-size:15pt;text-align:center;padding:5mm;background:var(--breu-3);border-radius:6px;letter-spacing:.02em}
+.formula sub{font-size:.6em;font-style:normal}
+.formula .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2mm}
+.formula .frac span:first-child{border-bottom:2px solid var(--creme);padding:0 3mm 1mm}
+.formula .frac span:last-child{padding-top:1mm}
+
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;counter-reset:p}
+.passo{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:4mm;position:relative}
+.passo .n{display:inline-grid;place-items:center;width:9mm;height:7mm;background:var(--laranja);color:var(--breu);font-style:italic;font-weight:800;transform:skewX(-14deg);margin-bottom:2.5mm}
+.passo .n span{transform:skewX(14deg)}
+.passo h3{font-size:11.5pt}
+.passo p{font-size:9pt;color:var(--creme-2);margin:0}
+
+/* Tabelas estilo torre de cronometragem */
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{text-align:left;font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--creme-3);padding:0 2.5mm 2mm;border-bottom:1px solid var(--linha)}
+td{padding:2.3mm 2.5mm;border-bottom:1px solid var(--linha);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{display:inline-grid;place-items:center;min-width:10mm;height:6.5mm;padding:0 1.5mm;background:var(--breu-3);transform:skewX(-14deg);font-style:italic;font-weight:800;font-size:9pt}
+.pos>span{transform:skewX(14deg)}
+.pos.p1{background:var(--laranja);color:var(--breu)}
+.pos.fin{background:var(--breu-3)}
+.pos.dnf{background:#4a3212;color:#f3b25e}
+.pos.dsq{background:#4a1a12;color:#ff8b73}
+.pos.dns{background:#2a2622;color:var(--creme-3)}
+.mais{color:var(--verde);font-weight:700}
+.menos{color:var(--vermelho);font-weight:700}
+
+.chance{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm}
+.chance div{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:3mm;text-align:center}
+.chance .num{font-size:20pt;color:var(--laranja);display:block}
+.chance small{font-size:8pt;color:var(--creme-3);display:block}
+.barra{height:5px;background:var(--breu-3);border-radius:3px;margin:2mm 0 1mm;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--laranja)}
+
+/* Divisões */
+.escala{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--linha)}
+.escala div{padding:5mm 4mm 4mm;background:var(--breu-2);position:relative}
+.escala div::before{content:"";position:absolute;left:0;right:0;top:0;height:5px}
+.escala .f::before{background:var(--faisca)} .escala .c::before{background:var(--chama)}
+.escala .co::before{background:var(--combustao)} .escala .i::before{background:var(--ignicao);box-shadow:0 0 12px var(--laranja)}
+.escala h3{font-size:15pt;margin:0 0 1mm}
+.escala .f h3{color:var(--faisca)} .escala .c h3{color:var(--chama)} .escala .co h3{color:var(--combustao)} .escala .i h3{color:var(--ignicao);text-shadow:0 0 10px rgba(238,138,44,.7)}
+.escala p{margin:0;font-variant-numeric:tabular-nums;color:var(--creme-2);font-size:9.5pt}
+
+.progresso{display:flex;gap:4px;margin:2mm 0}
+.progresso i{flex:1;height:7px;transform:skewX(-14deg);background:var(--breu-3);border:1px solid var(--linha)}
+.progresso i.cheio{background:var(--laranja);border-color:var(--laranja)}
+
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.faq div{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:4mm}
+.faq h3{font-size:11pt;color:var(--laranja)}
+.faq p{font-size:9pt;color:var(--creme-2);margin:0}
+.faq p b{color:var(--creme)}
+ul.lista{margin:0;padding-left:5mm}
+ul.lista li{margin-bottom:1.5mm}
+.compacta{gap:3.5mm}
+.compacta td{padding:1.6mm 2.5mm;font-size:9pt}
+.compacta ul.lista{font-size:9pt}
+.compacta ul.lista li{margin-bottom:1mm}
+.compacta .passo{padding:3mm}
+</style>
+</head>
+<body>
+
+<!-- 1. Capa -->
+<section class="pagina capa">
+  <div class="marca"><img src="../../public/icons/simbolo.svg" alt=""><span>Racing <b>Ignition</b></span></div>
+  <div class="luzes"><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Como funciona<br>o <span>PI</span></h1>
+  <div class="turno">Turno 2 · <b>a partir de 05/11/2026</b></div>
+  <p class="sub">Pontos Ignition: o rating dos pilotos. Um guia rápido de como cada corrida competitiva mexe no seu número, e por quê.</p>
+
+  <div class="resumo">
+    <div><span class="num">5</span><p>Piloto novo <b>começa com 1200 PI</b> e faz <b>5 corridas de avaliação</b> antes de entrar no ranking. Só <b>competitivas</b> contam, de GT7 ou F1 25.</p></div>
+    <div><span class="num">25→0</span><p>Cada competitiva vale de <b>25 pontos (1º) a 0 (último)</b>, proporcional à posição.</p></div>
+    <div><span class="num">−15</span><p><b>Quem termina nunca perde pontos.</b> Não terminou ou foi desclassificado: −15. Faltou: −25.</p></div>
+  </div>
+
+  <ul class="indice">
+    <li><span>01</span>Quais corridas contam</li>
+    <li><span>06</span>Classificação e evento</li>
+    <li><span>02</span>Pontos por posição</li>
+    <li><span>07</span>Turnos e divisões</li>
+    <li><span>03</span>A tabela de pontos</li>
+    <li><span>08</span>Reinício, ranking e correções</li>
+    <li><span>04</span>FIN, DNF, DSQ e DNS</li>
+    <li><span>09</span>Conduta na pista</li>
+    <li><span>05</span>Exemplos com números</li>
+    <li><span>10</span>Perguntas frequentes</li>
+  </ul>
+  <p class="fraco" style="margin-top:6mm"><b class="laranja">Novo no Turno 2:</b> bônus de superação e fase de avaliação para quem está chegando. Tudo na próxima página.</p>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>Cálculo do PI v5.3 · Turno 2 · 11/11/2026 · valores atuais; podem ser ajustados pela organização.</span></div>
+</section>
+
+<!-- Novidades do Turno 2 (cálculo 5.0) -->
+<section class="pagina">
+  <h2><small>Novo · Turno 2 · a partir de 05/11/2026</small>Mais chance para quem está subindo</h2>
+  <p class="fraco">Duas mudanças no cálculo, só para as competitivas a partir do Turno 2. <b style="color:var(--creme)">Nada do Turno 1 foi recalculado.</b> (O fator do grid, que reduzia os pontos de quem vencia um grid mais fraco, saiu em 10/11: quem termina leva os pontos cheios da posição, e o 1º sempre leva 25.) O resto continua igual: pontos de 25 a 0 entre quem terminou, DNF e DSQ −15, DNS −25, <b style="color:var(--creme)">quem termina nunca perde</b>, pole e posições ganhas, eventos e o reinício do turno.</p>
+
+  <div class="card">
+    <h3 class="laranja">1 · Bônus de superação</h3>
+    <p class="fraco">Terminou a corrida <b style="color:var(--creme)">na frente de pilotos de divisões acima da sua</b>? Ganha pontos extras. Cada piloto de divisão acima que ficou atrás conta pelos <b style="color:var(--creme)">degraus</b> de diferença (Faísca na frente da Ignição = 3 degraus).</p>
+    <table>
+      <tr><th>A sua divisão</th><th class="n">Por degrau</th><th class="n">Máximo por corrida</th></tr>
+      <tr><td><b style="color:var(--faisca)">Faísca</b> (e quem ainda não tem divisão)</td><td class="n mais">+2</td><td class="n" rowspan="3">+6</td></tr>
+      <tr><td><b style="color:var(--chama)">Chama</b></td><td class="n mais">+1,5</td></tr>
+      <tr><td><b style="color:var(--combustao)">Combustão</b></td><td class="n mais">+1</td></tr>
+    </table>
+    <p class="muito-fraco" style="margin:2.5mm 0 0;font-size:9pt">Vale para quem <b>terminou</b>. Conta quem terminou atrás de você, deu DNF ou foi desclassificado. Exemplo: da Faísca, em 3º, com 2 pilotos da Ignição e 1 da Combustão atrás: 8 degraus × 2 = 16, leva o máximo de <b>+6</b>. A divisão é a do dia da corrida, e o bônus não é multiplicado pelo evento.</p>
+  </div>
+
+  <div class="card">
+    <h3 class="laranja">2 · Fase de avaliação para quem está chegando</h3>
+    <p class="fraco" style="margin:0">Quem faz a <b style="color:var(--creme)">primeira competitiva a partir do Turno 2</b> passa por <b style="color:var(--creme)">5 corridas de avaliação</b>: aparece como "Em avaliação · 2 de 5", fora do ranking e sem divisão, e o PI é calculado normalmente, mas só aparece no fim (os DNS do período também). Só contam as corridas que você <b style="color:var(--creme)">largou</b>: terminou, DNF ou DSQ. Na 5ª, você entra no ranking e vê a tela <b style="color:var(--creme)">"Resultado da sua avaliação"</b>, com as corridas que contaram e o porquê da sua divisão. Quem já estava no ranking não passa pela avaliação.</p>
+  </div>
+
+  <div class="aviso verde"><b>Em uma frase:</b> surpreender quem está acima vale mais, e quem está no topo continua premiado: o 1º sempre leva os 25.</div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>Turno 2</span></div>
+</section>
+
+<!-- 2. Quais corridas contam + 4 passos -->
+<section class="pagina">
+  <h2><small>01 · Quais corridas contam</small>Competitiva vale PI. Amistosa, não.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="laranja">Competitiva</h3>
+      <ul class="lista fraco">
+        <li>Todos na <b style="color:var(--creme)">mesma categoria Gr.</b> (Gr.3, Gr.4…)</li>
+        <li><b style="color:var(--creme)">BoP ligado</b>: carros equilibrados, sem ajustes</li>
+        <li>Pelo menos <b style="color:var(--creme)">6 pilotos</b> com conta que largaram</li>
+        <li>O tipo trava no início do lobby</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Amistosa</h3>
+      <ul class="lista fraco">
+        <li>Carro e regras livres</li>
+        <li>Resultado fica no histórico</li>
+        <li><b style="color:var(--creme)">Não altera o PI</b> e faltas não contam</li>
+      </ul>
+    </div>
+  </div>
+  <div class="aviso">Se uma competitiva <b>já começar com menos de 6 pilotos</b> no grid, ela vira amistosa na hora: não vale PI e ninguém leva falta. Se começar com 6 ou mais e menos de 6 correrem de verdade, ela também é tratada como amistosa, <b>mas as faltas (DNS) continuam valendo</b>: quem se inscreveu e não apareceu não escapa por causa disso.</div>
+
+  <h2 style="margin-top:4mm"><small>02 · Pontos por posição</small>Da bandeirada ao seu novo PI</h2>
+  <div class="passos">
+    <div class="passo"><div class="n"><span>1</span></div><h3>Quem terminou</h3><p>Os pontos da posição são divididos entre quem <b>recebeu a bandeirada</b> (FIN), pela ordem de chegada.</p></div>
+    <div class="passo"><div class="n"><span>2</span></div><h3>1º leva 25</h3><p>O vencedor soma <b>25 pontos</b> e o último que terminou soma <b>0</b>. Do 1º ao último, os pontos caem por igual.</p></div>
+    <div class="passo"><div class="n"><span>3</span></div><h3>DNF e DSQ: −15</h3><p>Largou e não terminou (DNF) ou foi desclassificado (DSQ): perde <b>15 pontos</b>.</p></div>
+    <div class="passo"><div class="n"><span>4</span></div><h3>Faltou: −25</h3><p>Quem estava na lista do lobby e não correu (DNS) perde <b>25 pontos</b>.</p></div>
+  </div>
+  <div class="card">
+    <p style="margin:0">O 2º de um lobby com 16 pilotos leva <b class="laranja">23,3</b>. O que pesa é a <b>posição</b> e o <b>tamanho do lobby</b>: num lobby maior, cada posição vale menos que a de cima.</p>
+  </div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>2</span></div>
+</section>
+
+<!-- 3. A tabela -->
+<section class="pagina">
+  <h2><small>03 · A tabela de pontos</small>Quanto vale cada posição</h2>
+  <p class="fraco">Entre N pilotos que terminaram, a posição P vale:</p>
+  <div class="formula">pontos = 25 × <span class="frac"><span>N − P</span><span>N − 1</span></span></div>
+
+  <table style="margin-top:3mm">
+    <tr><th>Posição</th><th class="n">6 pilotos</th><th class="n">9 pilotos</th><th class="n">12 pilotos</th><th class="n">16 pilotos</th></tr>
+    <tr><td><span class="pos p1"><span>1</span></span></td><td class="n"><b class="laranja">25</b></td><td class="n"><b class="laranja">25</b></td><td class="n"><b class="laranja">25</b></td><td class="n"><b class="laranja">25</b></td></tr>
+    <tr><td><span class="pos"><span>2</span></span></td><td class="n">20</td><td class="n">21,9</td><td class="n">22,7</td><td class="n">23,3</td></tr>
+    <tr><td><span class="pos"><span>3</span></span></td><td class="n">15</td><td class="n">18,8</td><td class="n">20,5</td><td class="n">21,7</td></tr>
+    <tr><td><span class="pos"><span>4</span></span></td><td class="n">10</td><td class="n">15,6</td><td class="n">18,2</td><td class="n">20</td></tr>
+    <tr><td><span class="pos"><span>5</span></span></td><td class="n">5</td><td class="n">12,5</td><td class="n">15,9</td><td class="n">18,3</td></tr>
+    <tr><td><span class="pos"><span>6</span></span></td><td class="n">0</td><td class="n">9,4</td><td class="n">13,6</td><td class="n">16,7</td></tr>
+    <tr><td>…</td><td class="n"></td><td class="n">…</td><td class="n">…</td><td class="n">…</td></tr>
+    <tr><td>Último</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:2mm">
+    <div class="card">
+      <h3>DNF e DSQ</h3>
+      <p class="fraco" style="margin:0">Não entram na tabela: quem não terminou ou foi desclassificado perde <b style="color:var(--creme)">15 pontos</b>, seja quantos forem. Eles não mudam o N de quem terminou.</p>
+    </div>
+    <div class="card">
+      <h3>Mínimo de 6</h3>
+      <p class="fraco" style="margin:0">A competitiva só vale com <b style="color:var(--creme)">6 pilotos com conta</b> que largaram. Com menos, ninguém ganha pontos; só quem faltou (DNS) perde 25.</p>
+    </div>
+  </div>
+
+  <div class="aviso verde"><b>Em uma frase:</b> termine o mais à frente que puder e não falte. Terminar, mesmo em último, nunca tira PI.</div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>3</span></div>
+</section>
+
+<!-- 4. Status -->
+<section class="pagina">
+  <h2><small>04 · FIN, DNF, DSQ e DNS</small>Como cada situação entra na conta</h2>
+  <p class="fraco">As siglas seguem o padrão do automobilismo. Só quem terminou disputa os pontos da posição; DNF, DSQ e DNS têm desconto fixo.</p>
+  <table>
+    <tr><th style="width:17mm">Sigla</th><th>Significado</th><th>Pontos</th><th class="n">Desconto</th></tr>
+    <tr><td><span class="pos fin"><span>FIN</span></span></td><td><b>Terminou</b><br><span class="muito-fraco">Recebeu a bandeirada</span></td><td class="fraco">Pela posição de chegada</td><td class="n">—</td></tr>
+    <tr><td><span class="pos dnf"><span>DNF</span></span></td><td><b>Não terminou</b><br><span class="muito-fraco">Largou e caiu, saiu ou desistiu</span></td><td class="fraco">Fora da tabela de pontos; conta como corrida</td><td class="n menos">−15 PI</td></tr>
+    <tr><td><span class="pos dsq"><span>DSQ</span></span></td><td><b>Desclassificado</b><br><span class="muito-fraco">Punido pelo host ou comissário</span></td><td class="fraco">Fora da tabela de pontos; conta como corrida</td><td class="n menos">−15 PI</td></tr>
+    <tr><td><span class="pos dns"><span>DNS</span></span></td><td><b>Não largou</b><br><span class="muito-fraco">Estava na lista do lobby e faltou</span></td><td class="fraco">Fora da ordem; não conta como corrida</td><td class="n menos">−25 PI</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 class="vermelho">Vira DNS quando você…</h3>
+      <ul class="lista fraco">
+        <li>sai do grid a <b style="color:var(--creme)">menos de 15 min</b> do início do lobby, sem ninguém na fila;</li>
+        <li><b style="color:var(--creme)">não confirma presença</b> até 5 min antes e perde a vaga para a fila;</li>
+        <li>estava no grid e <b style="color:var(--creme)">não correu</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="verde">Não vira DNS quando você…</h3>
+      <ul class="lista fraco">
+        <li>sai <b style="color:var(--creme)">antes</b> dos 15 min, ou a qualquer momento com <b style="color:var(--creme)">alguém na fila</b> para ficar com a vaga;</li>
+        <li>sai ou perde a vaga <b style="color:var(--creme)">depois de um adiamento</b>;</li>
+        <li>entrou pela fila de espera a menos de 30 min do início do lobby;</li>
+        <li>a corrida é <b style="color:var(--creme)">amistosa</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="aviso">Correu sem estar na lista do lobby (aparece no print, mas não estava inscrito)? Fica com <b>0</b>: não ganha pontos nem leva o desconto do DNS.</div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>4</span></div>
+</section>
+
+<!-- 5. Exemplos -->
+<section class="pagina">
+  <h2><small>05 · Exemplos com números</small>Na pista, em PI</h2>
+
+  <div class="card">
+    <h3>Nove pilotos terminaram <span class="muito-fraco" style="font-size:9pt;font-style:normal;font-weight:500">· todos com 1300</span></h3>
+    <p class="fraco">De 25 a 0, cada posição vale 3,125 a menos que a de cima.</p>
+    <table>
+      <tr><th>Chegada</th><th class="n">Pontos</th><th class="n">PI depois</th><th>Chegada</th><th class="n">Pontos</th><th class="n">PI depois</th></tr>
+      <tr><td><span class="pos p1"><span>1</span></span></td><td class="n mais">+25</td><td class="n"><b>1325</b></td><td><span class="pos"><span>6</span></span></td><td class="n mais">+9,4</td><td class="n"><b>1309</b></td></tr>
+      <tr><td><span class="pos"><span>2</span></span></td><td class="n mais">+21,9</td><td class="n"><b>1322</b></td><td><span class="pos"><span>7</span></span></td><td class="n mais">+6,3</td><td class="n"><b>1306</b></td></tr>
+      <tr><td><span class="pos"><span>3</span></span></td><td class="n mais">+18,8</td><td class="n"><b>1319</b></td><td><span class="pos"><span>8</span></span></td><td class="n mais">+3,1</td><td class="n"><b>1303</b></td></tr>
+      <tr><td><span class="pos"><span>4</span></span></td><td class="n mais">+15,6</td><td class="n"><b>1316</b></td><td><span class="pos"><span>9</span></span></td><td class="n">0</td><td class="n"><b>1300</b></td></tr>
+      <tr><td><span class="pos"><span>5</span></span></td><td class="n mais">+12,5</td><td class="n"><b>1313</b></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Com abandono, desclassificação e falta <span class="muito-fraco" style="font-size:9pt;font-style:normal;font-weight:500">· 5 terminaram</span></h3>
+    <table>
+      <tr><th>Chegada</th><th>Piloto</th><th class="n">Conta</th><th class="n">Variação</th></tr>
+      <tr><td><span class="pos p1"><span>1</span></span></td><td><b>A</b></td><td class="n">1º de 5</td><td class="n mais">+25</td></tr>
+      <tr><td><span class="pos"><span>2</span></span></td><td><b>B</b></td><td class="n">2º de 5</td><td class="n mais">+18,8</td></tr>
+      <tr><td><span class="pos"><span>3</span></span></td><td><b>C</b></td><td class="n">3º de 5</td><td class="n mais">+12,5</td></tr>
+      <tr><td><span class="pos"><span>4</span></span></td><td><b>D</b></td><td class="n">4º de 5</td><td class="n mais">+6,3</td></tr>
+      <tr><td><span class="pos"><span>5</span></span></td><td><b>E</b></td><td class="n">5º de 5 (último)</td><td class="n">0</td></tr>
+      <tr><td><span class="pos dnf"><span>DNF</span></span></td><td><b>F</b></td><td class="n">não terminou</td><td class="n menos">−15</td></tr>
+      <tr><td><span class="pos dsq"><span>DSQ</span></span></td><td><b>G</b></td><td class="n">desclassificado</td><td class="n menos">−15</td></tr>
+      <tr><td><span class="pos dns"><span>DNS</span></span></td><td><b>H</b></td><td class="n">faltou</td><td class="n menos">−25</td></tr>
+    </table>
+    <p class="muito-fraco" style="margin:2.5mm 0 0;font-size:9pt">Os pontos de 25 a 0 ficam entre os 5 que terminaram. DNF e DSQ contam como corrida (largaram); o DNS (H) não conta para o mínimo de 6 pilotos nem como corrida disputada.</p>
+  </div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>5</span></div>
+</section>
+
+<!-- 6. Classificação e evento -->
+<section class="pagina">
+  <h2><small>06 · Classificação e evento</small>Os bônus da corrida</h2>
+  <p class="fraco">Além dos pontos da posição, a competitiva pode render dois bônus quando o host informa a <b style="color:var(--creme)">classificação</b>: a ordem de largada do grid. Ela é opcional; sem ela, a corrida vale só os pontos da posição.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="laranja">Pole: +2</h3>
+      <p class="fraco" style="margin:0">Quem fez o melhor tempo da classificação e <b style="color:var(--creme)">largou em 1º</b> ganha <b style="color:var(--creme)">2 pontos</b>, mesmo sem terminar a corrida. Desclassificado (DSQ) não leva.</p>
+    </div>
+    <div class="card">
+      <h3 class="laranja">Posições ganhas: +0,5</h3>
+      <p class="fraco" style="margin:0">Quem <b style="color:var(--creme)">terminou à frente de onde largou</b> ganha <b style="color:var(--creme)">0,5 por posição</b>, até o teto de <b style="color:var(--creme)">3 pontos</b>. Perder posição não tira ponto.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Seis largaram, quatro terminaram <span class="muito-fraco" style="font-size:9pt;font-style:normal;font-weight:500">· todos com 1300</span></h3>
+    <table>
+      <tr><th>Chegada</th><th>Piloto</th><th class="n">Largou</th><th class="n">Pontos</th><th class="n">Pole</th><th class="n">Posições</th><th class="n">Variação</th></tr>
+      <tr><td><span class="pos p1"><span>1</span></span></td><td><b>D</b></td><td class="n">4º</td><td class="n">25</td><td class="n">—</td><td class="n mais">+1,5</td><td class="n mais">+26,5</td></tr>
+      <tr><td><span class="pos"><span>2</span></span></td><td><b>A</b></td><td class="n">1º</td><td class="n">16,7</td><td class="n mais">+2</td><td class="n">—</td><td class="n mais">+18,7</td></tr>
+      <tr><td><span class="pos"><span>3</span></span></td><td><b>F</b></td><td class="n">6º</td><td class="n">8,3</td><td class="n">—</td><td class="n mais">+1,5</td><td class="n mais">+9,8</td></tr>
+      <tr><td><span class="pos"><span>4</span></span></td><td><b>B</b></td><td class="n">2º</td><td class="n">0</td><td class="n">—</td><td class="n">—</td><td class="n">0</td></tr>
+      <tr><td><span class="pos dnf"><span>DNF</span></span></td><td><b>C</b></td><td class="n">3º</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n menos">−15</td></tr>
+      <tr><td><span class="pos dsq"><span>DSQ</span></span></td><td><b>E</b></td><td class="n">5º</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n menos">−15</td></tr>
+    </table>
+    <p class="muito-fraco" style="margin:2.5mm 0 0;font-size:9pt">D e F ganharam 3 posições cada (3 × 0,5). B largou em 2º e chegou em 4º: não ganha bônus nem perde nada por isso. Quem larga em 10º e vence ganharia 4,5, mas leva o teto de 3.</p>
+  </div>
+
+  <div class="card">
+    <h3>Corrida de evento</h3>
+    <p class="fraco" style="margin:0">Em corridas que fazem parte de um <b style="color:var(--creme)">evento</b>, os pontos da posição são multiplicados (de <b style="color:var(--creme)">1,5×</b> a <b style="color:var(--creme)">3×</b>, definido em cada evento): com 2×, o vencedor leva 50 em vez de 25. DNF, DSQ, DNS e os bônus da classificação <b style="color:var(--creme)">não são multiplicados</b>. Quem soma mais pontos no evento ganha a insígnia dele no perfil.</p>
+  </div>
+
+  <div class="aviso verde"><b>Em uma frase:</b> classifique o melhor que puder e ganhe posições na pista. A pole vale mais que duas posições ganhas.</div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>6</span></div>
+</section>
+
+<!-- 7. Turnos e divisões -->
+<section class="pagina">
+  <h2><small>07 · Turnos e divisões</small>Da primeira corrida à Ignição</h2>
+  <div class="card">
+    <h3>Piloto novo: 5 corridas de avaliação</h3>
+    <p class="fraco">Toda conta começa com <b style="color:var(--creme)">1200 PI</b>. Desde o Turno 2, quem faz a primeira competitiva passa por uma <b style="color:var(--creme)">avaliação de 5 corridas</b> antes de entrar no ranking:</p>
+    <ul class="lista fraco" style="margin:0">
+      <li>No perfil e na carta aparece <b style="color:var(--creme)">"Em avaliação · 2 de 5"</b>: fora do ranking e sem divisão.</li>
+      <li>O PI é calculado normalmente desde a 1ª corrida, mas fica <b style="color:var(--creme)">escondido até o fim</b> (até para você). As faltas do período (DNS, −25 cada) também entram só no fim.</li>
+      <li>Só avançam a avaliação as corridas que você <b style="color:var(--creme)">largou</b>: terminou, DNF ou DSQ. DNS e amistosas não contam. A avaliação não vence.</li>
+      <li>Na <b style="color:var(--creme)">5ª corrida</b> você entra no ranking com o PI completo, na atualização do dia seguinte (4 h), e vê a tela <b style="color:var(--creme)">"Resultado da sua avaliação"</b>: as corridas que contaram, os pontos, as faltas e por que você entrou na sua divisão.</li>
+      <li>Quem já estava no ranking antes do Turno 2 não passa pela avaliação.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Turnos de 30 dias</h3>
+    <p class="fraco" style="margin:0">A temporada anda em <b style="color:var(--creme)">turnos de 30 dias</b>. A divisão <b style="color:var(--creme)">acompanha o seu PI</b>: uma vez por dia, de madrugada, quem está no ranking é ordenado pelo PI e dividido por fatias. No fechamento do turno, a divisão do dia vira o selo do seu perfil:</p>
+  </div>
+  <div class="escala">
+    <div class="f"><h3>Faísca</h3><p>últimos 40%</p></div>
+    <div class="c"><h3>Chama</h3><p>próximos 30%</p></div>
+    <div class="co"><h3>Combustão</h3><p>próximos 20%</p></div>
+    <div class="i"><h3>Ignição</h3><p>top 10%</p></div>
+  </div>
+  <div class="grid2">
+    <div class="aviso"><b>Empate no PI:</b> fica na frente quem correu mais competitivas no turno; depois, quem teve o melhor resultado médio; por fim, quem chegou primeiro àquele PI.</div>
+    <div class="aviso"><b>Fora do ranking</b> (sem competitiva nos últimos 30 dias): fica sem divisão até voltar a correr; a divisão volta na atualização do dia seguinte. Seu perfil mostra o selo de cada turno, como "Ignição · Turno 3 · Top 10%".</div>
+  </div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>7</span></div>
+</section>
+
+<!-- 8. Reinício, ranking, correções -->
+<section class="pagina">
+  <h2><small>08 · Reinício, ranking e correções</small>O que mais mexe no seu PI</h2>
+  <div class="card">
+    <h3>Reinício suave a cada turno</h3>
+    <p class="fraco" style="margin:0">Quando um turno novo começa, o PI de quem já correu <b style="color:var(--creme)">se aproxima de 1300 pela metade</b>, e a ordem entre os pilotos se mantém: <b style="color:var(--creme)">PI novo = 1300 + metade de (PI − 1300)</b>. Ex.: 1700 → 1500; 1500 → 1400; 1250 → 1275. Quem ainda não correu continua com 1200. Corridas, faltas e histórico continuam. Assim, a cada turno a disputa fica aberta para quem está chegando.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ranking</h3>
+      <ul class="lista fraco">
+        <li>Mostra quem correu <b style="color:var(--creme)">ao menos 1 competitiva</b> e correu uma nos <b style="color:var(--creme)">últimos 30 dias</b>. Quem está em avaliação entra depois da 5ª.</li>
+        <li>Só conta correr de fato (FIN, DNF ou DSQ). DNS não mantém ninguém no ranking.</li>
+        <li>Ficou parado? Você vai para "Inativos" e volta assim que correr de novo. Quem nunca correu aparece em "Ainda sem corrida".</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Correções</h3>
+      <ul class="lista fraco">
+        <li>Os resultados são calculados <b style="color:var(--creme)">em ordem</b>, um de cada vez, pela ordem de publicação.</li>
+        <li>Se um resultado for corrigido, ele e <b style="color:var(--creme)">todos os publicados depois</b> são recalculados.</li>
+        <li>Por isso seu PI pode mudar mesmo sem você ter corrido a corrida corrigida. Quem teve o PI alterado recebe um aviso.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="vermelho">Host sem código da sala: −25</h3>
+    <p class="fraco" style="margin:0">Quem cria o lobby é responsável pela sala. Se o lobby chegar ao <b style="color:var(--creme)">horário de início sem o código da sala</b>, ele é <b style="color:var(--creme)">cancelado</b>: ninguém do grid é punido e <b style="color:var(--creme)">só o host perde 25 PI</b>, se for <b style="color:var(--creme)">competitiva com 6 ou mais pilotos no grid</b>. Na competitiva com menos de 6 e na amistosa, o lobby só é cancelado, sem punição. O host é avisado 30 e 5 min antes; a punição aparece no histórico do PI do perfil como "Lobby sem código da sala".</p>
+  </div>
+  <p class="muito-fraco" style="font-size:9pt;margin:0">O PI é guardado com 2 casas decimais e exibido arredondado (1521). A variação aparece com uma casa e sinal (+21,3; −35).</p>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>8</span></div>
+</section>
+
+<!-- 9. Conduta na pista (incidente de corrida) -->
+<section class="pagina compacta">
+  <h2><small>09 · Conduta na pista</small>Incidente de corrida</h2>
+  <p class="fraco" style="margin:0">Batida, empurrão para fora, corte de pista, bloqueio perigoso ou regra do host desrespeitada: quem estava no <b style="color:var(--creme)">grid</b> de uma competitiva (ou etapa de campeonato) aponta o lance de outro piloto até <b style="color:var(--creme)">24 h depois do início do lobby</b>, pelo "Relatar um problema" → "Com um piloto na pista". Até 2 por corrida.</p>
+  <div class="passos">
+    <div class="passo"><div class="n"><span>1</span></div><h3>Vídeo do lance</h3><p>Obrigatório: até <b>10 s</b> e 20 MB. Na conduta antidesportiva (chat, ofensa), vale print.</p></div>
+    <div class="passo"><div class="n"><span>2</span></div><h3>Os comissários votam</h3><p>Cada comissário assiste ao vídeo e vota o <b>nível</b> do lance na tabela padrão, com o <b>motivo</b>. A punição sai da tabela. Quem abriu ou foi apontado não vota.</p></div>
+    <div class="passo"><div class="n"><span>3</span></div><h3>A maioria decide</h3><p>Com <b>3 votos iguais</b> (de 5) está decidido; vale a punição mais votada (no empate, a mais leve). Prazo de 48 h. Os dois pilotos são avisados e veem os votos, sem o nome de quem votou.</p></div>
+    <div class="passo"><div class="n"><span>4</span></div><h3>PI recalculado</h3><p>Se a punição mexe no resultado, a corrida e as seguintes são <b>recalculadas</b> sozinhas.</p></div>
+  </div>
+  <div class="card">
+    <h3>Tabela padrão de punições</h3>
+    <table>
+      <thead><tr><th>Nível</th><th>O lance</th><th>Punição</th></tr></thead>
+      <tbody>
+        <tr><td><b class="verde">0 · Sem culpa</b></td><td class="fraco">Toque leve numa disputa justa, cada um na sua faixa</td><td class="fraco">Improcedente, nada na ficha</td></tr>
+        <tr><td><b>1 · Leve</b></td><td class="fraco">Atrapalhou sem tirar o outro da pista; zigue-zague ou mudança de linha na frenagem</td><td class="fraco">Advertência</td></tr>
+        <tr><td><b>2 · Ganho indevido</b></td><td class="fraco">Ganhou posição no contato ou cortando a pista e não devolveu</td><td class="fraco">Perde <b style="color:var(--creme)">2 posições</b></td></tr>
+        <tr><td><b class="vermelho">3 · Médio</b></td><td class="fraco">Fez o outro rodar ou sair da pista</td><td class="fraco"><b style="color:var(--creme)">−5 PI</b></td></tr>
+        <tr><td><b class="vermelho">4 · Grave</b></td><td class="fraco">Como o 3, e o outro abandonou ou perdeu 3 posições ou mais</td><td class="fraco"><b style="color:var(--creme)">−10 PI</b></td></tr>
+        <tr><td><b class="vermelho">5 · Intencional</b></td><td class="fraco">Batida intencional, freada de propósito</td><td class="fraco"><span class="pos dsq"><span>DSQ</span></span> −15</td></tr>
+        <tr><td><b>Conduta</b></td><td class="fraco">Ofensa no chat ou na sala</td><td class="fraco">Advertência; grave (preconceito, ameaça): <b style="color:var(--creme)">7 dias</b> de suspensão</td></tr>
+      </tbody>
+    </table>
+    <p class="muito-fraco" style="margin:2mm 0 0;font-size:8.6pt"><b>Devolveu a posição</b> (em qualquer volta, antes da bandeirada): desce um nível. <b>Na mesma corrida</b>, o 2º lance punido sobe um nível e o 3º é DSQ. Caso fora da curva: o comissário sobe ou desce um nível, com o motivo escrito. Na etapa de campeonato (sem PI), o nível 3 perde 2 posições e o 4, 4 posições. O PI perdido aparece no gráfico do perfil como "Penalidade de conduta"; posições e DSQ refazem os pontos da corrida. Regras completas: <b>racingignition.com.br/regras</b>.</p>
+  </div>
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>9</span></div>
+</section>
+
+<!-- 9b. Conduta na pista: ficha, suspensão e recurso -->
+<section class="pagina">
+  <h2><small>09 · Conduta na pista</small>Ficha, suspensão e recurso</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ficha de conduta</h3>
+      <ul class="lista fraco">
+        <li>Conta só os incidentes <b style="color:var(--creme)">procedentes</b> contra você, nunca os apenas apontados, em relação às corridas dos <b style="color:var(--creme)">últimos 60 dias</b>.</li>
+        <li>Faixas: Limpo, Bom (até 5%), Atenção (até 15%) e Risco. A faixa só você e os comissários veem.</li>
+        <li>Sem nenhum procedente (com 5 corridas ou mais), os outros veem o selo <b class="verde">✓ Piloto limpo</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="vermelho">Suspensão</h3>
+      <ul class="lista fraco">
+        <li><b style="color:var(--creme)">3 procedentes em 60 dias = 2 dias</b> sem competitiva; depois, a contagem recomeça do zero.</li>
+        <li>Conduta grave (preconceito, ameaça): <b style="color:var(--creme)">7 dias</b>, direto. Em outro caso grave, o comissário também suspende direto, com o motivo.</li>
+        <li>Suspenso não entra nem cria competitiva; amistosa e paddock seguem liberados. Sai sem penalidade das competitivas que ainda não largaram.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="aviso"><b>Discorda da punição?</b> Peça recurso em até <b>7 dias</b> pelo e-mail <b>ignitionracing769@gmail.com</b>, com o seu ID da PSN e a corrida. Quem revisa é o administrador; a punição vale enquanto isso.</div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>10</span></div>
+</section>
+
+<!-- 10. FAQ -->
+<section class="pagina">
+  <h2><small>10 · Perguntas frequentes</small>Dúvidas de box</h2>
+  <div class="faq">
+    <div><h3>Terminei em último. Perdi PI?</h3><p><b>Não.</b> O último que terminou leva 0. Perde PI quem não terminou ou foi desclassificado (−15), quem estava no lobby e não correu (−25), o host que deixa uma competitiva com 6 ou mais pilotos chegar ao início sem o código da sala (−25), quem leva uma penalidade de conduta do comissário e, no começo de cada turno, todos com o reinício suave.</p></div>
+    <div><h3>Quanto posso ganhar ou perder numa corrida?</h3><p>Terminando, ganha de <b>0 a 25</b>, conforme a posição, mais os bônus da classificação quando ela é informada (pole <b>+2</b>; posições ganhas até <b>+3</b>) e o bônus de superação (até <b>+6</b>). Sem terminar (DNF) ou desclassificado (DSQ), perde <b>15</b>. Faltando (DNS), perde <b>25</b>.</p></div>
+    <div><h3>Amistosa conta alguma coisa?</h3><p><b>Não altera o PI</b>, não conta para o ranking e faltas não são registradas. O resultado fica no seu histórico.</p></div>
+    <div><h3>Meu PI mudou sem eu correr. É erro?</h3><p>Pode ser a <b>correção</b> de um resultado seu (a corrida é recalculada) ou o <b>reinício suave</b> do começo do turno. Nos dois casos você recebe um aviso.</p></div>
+    <div><h3>Vale a pena sair no meio?</h3><p><b>Não.</b> Sair no meio é DNF: <b>−15</b>. Terminar, mesmo em último, vale 0, sempre melhor que abandonar.</p></div>
+    <div><h3>Quando ganho divisão?</h3><p>Na <b>atualização diária</b> seguinte à sua primeira competitiva (quem está chegando desde o Turno 2: depois da 5ª, no fim da avaliação) (as divisões são refeitas uma vez por dia, de madrugada, para quem está no ranking). Até lá, aparece "Sem divisão".</p></div>
+    <div><h3>Fiquei um mês sem jogar. Perdi PI?</h3><p>Ficar parado não tira PI. Mas no começo de cada turno o PI de todos se aproxima de 1300 (o reinício suave), inclusive o seu. Depois de 30 dias sem competitiva você sai do ranking e fica sem divisão; volta assim que correr de novo.</p></div>
+    <div><h3>Meu PI caiu no começo do turno. É erro?</h3><p><b>Não.</b> É o reinício suave: todos se aproximam de 1300 pela metade, e a ordem se mantém. Quem estava acima continua acima. Você recebe um aviso com o antes e o depois.</p></div>
+    <div><h3>Larguei mal de propósito para ganhar posições. Compensa?</h3><p><b>Não.</b> O bônus das posições tem teto de 3 e a pole vale 2. E os pontos que decidem a corrida são os da chegada: largar atrás só deixa mais difícil terminar na frente.</p></div>
+    <div><h3>Correr com mais pilotos dá mais PI?</h3><p>O 1º sempre leva 25 e o último 0. Num lobby maior, cada posição do meio vale um pouco mais: o 2º de 16 leva 23,3; o 2º de 6 leva 20.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:2mm;display:flex;gap:5mm;align-items:center">
+    <img src="../../public/icons/simbolo.svg" alt="" style="width:18mm">
+    <p style="margin:0" class="fraco">Os números deste guia são os <b style="color:var(--creme)">valores atuais</b> e podem ser ajustados pela organização conforme a comunidade cresce. Ficou alguma dúvida? Fale com um comissário.</p>
+  </div>
+
+  <div class="rodape"><span><img src="../../public/icons/simbolo.svg" alt=""><b>Racing Ignition</b> · Guia do PI</span><span>11</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,472 @@
+<title>Destaques e Desafios de tempo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Esboço: destaques da corrida (piloto da corrida, ponta a ponta, ultrapassagens) e o módulo Desafios de tempo. Telas de celular lado a lado, regras embaixo de cada bloco. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --amarelo: #f2c230; --verde: #6fbf73; --vermelho: #e0452b; --roxo: #a57cff;
+  --ouro: #f2c230; --prata: #cfd6de; --bronze: #c98a4b;
+  --div-faisca: #c9a227; --div-chama: #ee8a2c; --div-combustao: #e0452b; --div-ignicao: #fff4e4;
+  --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --texto: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f0b08; color: var(--creme); font-family: var(--texto); font-size: 14px;
+  padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.cab, .bloco { max-width: 1240px; margin: 0 auto; }
+.cab { display: grid; gap: 8px; margin-bottom: 36px; }
+.cab h1 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 2.2rem; line-height: 1; text-wrap: balance; }
+.cab h1 b { color: var(--laranja); }
+.cab p { margin: 0; color: var(--creme-2); max-width: 70ch; line-height: 1.5; }
+.bloco { display: grid; gap: 20px; margin-bottom: 56px; }
+.bloco > header { display: grid; gap: 6px; border-top: 1px solid var(--linha); padding-top: 22px; }
+.bloco > header span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); font-weight: 800; }
+.bloco > header h2 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.bloco > header p { margin: 0; color: var(--creme-2); max-width: 70ch; line-height: 1.5; }
+.telas { display: grid; gap: 26px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); align-items: start; }
+.tela { display: grid; gap: 10px; min-width: 0; }
+.tela > h3 { margin: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 700; }
+.tela > h3 b { color: var(--laranja); }
+.nota { font-size: .8rem; color: var(--creme-3); line-height: 1.45; margin: 0; }
+
+.cel { background: var(--breu); border: 1px solid var(--linha); border-radius: 26px; padding: 18px 14px 20px; display: grid; gap: 14px; min-width: 0; box-shadow: 0 20px 40px rgb(0 0 0 / .4); align-content: start; }
+.voltar { color: var(--creme-2); font-size: .8rem; }
+.t { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.5rem; line-height: 1.05; text-wrap: balance; }
+.sub { margin: -8px 0 0; color: var(--creme-3); font-size: .78rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-block; padding: .1rem .45rem; border-radius: 4px; border: 1px solid var(--linha); font-size: .7rem; font-weight: 700; color: var(--creme-2); }
+.chip.comp { color: var(--laranja); border-color: color-mix(in srgb, var(--laranja) 50%, var(--linha)); }
+.rot { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 800; }
+.btn { font: inherit; font-weight: 800; font-size: .9rem; border-radius: 10px; padding: .7rem; border: 0; background: var(--laranja); color: var(--breu); cursor: pointer; width: 100%; }
+.btn.sec { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 1px var(--linha); }
+.btn:focus-visible, .seg button:focus-visible, .voto:focus-visible, .linha-pista:focus-visible { outline: 2px solid var(--creme); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* destaques */
+.dest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.d { border-radius: 12px; padding: 10px; background: var(--breu-2); border: 1px solid var(--linha); display: grid; gap: 4px; min-width: 0; }
+.d .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.d b { font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d small { font-size: .7rem; color: var(--creme-3); line-height: 1.3; }
+.d.largo { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--laranja) 22%, var(--breu-2)), var(--breu-2) 70%); border-color: color-mix(in srgb, var(--laranja) 45%, var(--linha)); }
+.d.largo .ic { width: 40px; height: 40px; font-size: 1.1rem; background: var(--laranja); color: var(--breu); }
+.d.largo .txt { display: grid; gap: 2px; min-width: 0; }
+.d.largo em { font-style: normal; font-size: .72rem; font-weight: 800; color: var(--laranja); white-space: nowrap; }
+.ic.pp { background: color-mix(in srgb, var(--amarelo) 25%, transparent); color: var(--amarelo); }
+.ic.ul { background: color-mix(in srgb, var(--verde) 25%, transparent); color: var(--verde); }
+.ic.vr { background: color-mix(in srgb, var(--roxo) 25%, transparent); color: var(--roxo); }
+.ic.ht { background: color-mix(in srgb, var(--vermelho) 25%, transparent); color: var(--vermelho); }
+
+.res { display: grid; gap: 2px; }
+.r { display: grid; grid-template-columns: 26px minmax(0, 1fr) 54px 66px; gap: 8px; align-items: center; padding: 7px 6px; border-radius: 8px; font-size: .8rem; }
+.r:nth-child(odd) { background: var(--breu-2); }
+.r .p { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1rem; text-align: center; }
+.r .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.r .n i { font-style: normal; font-size: .62rem; font-weight: 800; margin-left: 4px; padding: 0 .3rem; border-radius: 3px; vertical-align: 1px; }
+.r .g { font-size: .72rem; font-weight: 700; text-align: right; }
+.sobe { color: var(--verde); } .desce { color: var(--vermelho); } .igual { color: var(--creme-3); }
+.r .v { text-align: right; font-size: .74rem; color: var(--creme-2); }
+.r .v.roxo { color: var(--roxo); font-weight: 700; }
+.cab-r { font-size: .62rem; color: var(--creme-3); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; background: none !important; padding-block: 0; }
+.i-pp { background: var(--amarelo); color: var(--breu); } .i-ul { background: var(--verde); color: var(--breu); } .i-vr { background: var(--roxo); color: var(--breu); }
+
+.votos { display: grid; gap: 6px; }
+.voto { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--linha); background: var(--breu-2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.voto[aria-pressed="true"] { border-color: var(--laranja); box-shadow: inset 0 0 0 1px var(--laranja); background: color-mix(in srgb, var(--laranja) 12%, var(--breu-2)); }
+.voto[disabled] { opacity: .45; cursor: default; }
+.voto .q { display: grid; gap: 2px; min-width: 0; }
+.voto .q b { font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voto .q small { font-size: .7rem; color: var(--creme-3); }
+.voto .mk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--linha); display: grid; place-items: center; font-size: .7rem; font-weight: 800; }
+.voto[aria-pressed="true"] .mk { border-color: var(--laranja); background: var(--laranja); color: var(--breu); }
+.av { width: 36px; height: 44px; border-radius: 6px; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: var(--breu); border: 2px solid; }
+.relogio { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--breu-2); font-size: .78rem; color: var(--creme-2); }
+.relogio b { color: var(--creme); }
+.barra { height: 6px; border-radius: 3px; background: var(--breu-3); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--laranja); }
+
+.ganhador { border-radius: 16px; padding: 14px; display: grid; justify-items: center; gap: 6px; text-align: center;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--laranja) 35%, transparent), transparent 70%), var(--breu-2); border: 1px solid color-mix(in srgb, var(--laranja) 40%, var(--linha)); }
+.ganhador .av { width: 56px; height: 72px; font-size: 1rem; }
+.ganhador b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.4rem; }
+.ganhador small { color: var(--creme-2); font-size: .76rem; }
+
+.cont { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ct { border-radius: 12px; padding: 10px 6px; background: var(--breu-2); border: 1px solid var(--linha); display: grid; justify-items: center; gap: 4px; text-align: center; }
+.ct .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.ct b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.4rem; line-height: 1; }
+.ct small { font-size: .64rem; color: var(--creme-3); line-height: 1.2; }
+.ct.vazio { opacity: .4; }
+.abas { display: flex; gap: 14px; border-bottom: 1px solid var(--linha); font-size: .8rem; color: var(--creme-3); overflow-x: auto; scrollbar-width: none; }
+.abas span { padding-bottom: 8px; white-space: nowrap; }
+.abas .on { color: var(--creme); font-weight: 700; box-shadow: inset 0 -2px var(--laranja); }
+.linha-dado { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; padding: 6px 0; border-bottom: 1px dashed var(--linha); }
+.linha-dado span { color: var(--creme-3); }
+
+/* desafios */
+.hero { border-radius: 18px; overflow: hidden; position: relative; padding: 14px; display: grid; gap: 10px;
+  background: linear-gradient(160deg, #2a1808, #170f08 60%); border: 1px solid color-mix(in srgb, var(--laranja) 40%, var(--linha)); }
+.hero svg.tr { position: absolute; right: -14px; top: -6px; width: 62%; opacity: .9; }
+.hero .rot { color: var(--laranja); position: relative; }
+.hero .t { position: relative; max-width: 60%; }
+.hero .chips { position: relative; max-width: 70%; }
+.hero .meu { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: end; padding: 10px; border-radius: 12px; background: rgb(0 0 0 / .4); }
+.hero .meu small { font-size: .7rem; color: var(--creme-3); }
+.hero .meu b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.7rem; line-height: 1; }
+.medalha { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .62rem; font-weight: 800; color: var(--breu); flex: none; }
+.m-o { background: radial-gradient(circle at 35% 30%, #fff3b8, var(--ouro) 55%, #9c7420); }
+.m-p { background: radial-gradient(circle at 35% 30%, #fff, var(--prata) 55%, #7d8790); }
+.m-b { background: radial-gradient(circle at 35% 30%, #ffd8b0, var(--bronze) 55%, #6e4320); }
+.m-0 { background: transparent; border: 2px dashed var(--linha); }
+.alvos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; position: relative; }
+.alvo { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; background: rgb(0 0 0 / .35); font-size: .74rem; }
+.alvo.feito { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--prata) 60%, transparent); }
+.tempo-fim { position: relative; font-size: .74rem; color: var(--creme-2); }
+.tempo-fim b { color: var(--amarelo); }
+
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--breu-2); }
+.seg button { flex: 1; font: inherit; font-size: .74rem; font-weight: 700; border: 0; border-radius: 8px; padding: .4rem .2rem; background: transparent; color: var(--creme-3); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--breu-3); color: var(--creme); }
+
+.pistas { display: grid; gap: 6px; }
+.linha-pista { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--breu-2); border: 1px solid var(--linha); color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.linha-pista svg { width: 44px; height: 44px; }
+.linha-pista .q { display: grid; gap: 2px; min-width: 0; }
+.linha-pista .q b { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-pista .q small { font-size: .7rem; color: var(--creme-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-pista .dir { display: grid; justify-items: end; gap: 3px; font-size: .74rem; }
+.linha-pista .dir span { color: var(--creme-3); font-size: .66rem; }
+
+.rk { display: grid; gap: 2px; }
+.rk .r { grid-template-columns: 24px minmax(0, 1fr) 64px 22px; }
+.rk .r.eu { background: color-mix(in srgb, var(--laranja) 16%, var(--breu-2)); box-shadow: inset 2px 0 var(--laranja); }
+.rk .r .n small { display: block; font-size: .64rem; color: var(--creme-3); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.rk .t2 { text-align: right; font-weight: 700; }
+.rk .t2 small { display: block; font-size: .62rem; color: var(--creme-3); font-weight: 400; }
+.div-pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.reticencias { text-align: center; color: var(--creme-3); font-size: .8rem; letter-spacing: .3em; }
+.rec { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--breu-2); border: 1px solid var(--linha); }
+.rec svg { width: 52px; height: 52px; }
+.rec .q { display: grid; gap: 2px; }
+.rec .q small { font-size: .7rem; color: var(--creme-3); }
+.rec .q b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.35rem; color: var(--roxo); line-height: 1; }
+
+.print { aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; position: relative; overflow: hidden; border: 1px solid var(--linha);
+  background: linear-gradient(135deg, #1d2a38, #0d141c); display: grid; place-items: center; }
+.print .fake { position: absolute; inset: 10% 8%; display: grid; gap: 6px; align-content: center; }
+.print .fake i { display: block; height: 7px; border-radius: 3px; background: rgb(255 255 255 / .15); }
+.print .fake i.on { background: color-mix(in srgb, var(--laranja) 80%, transparent); box-shadow: 0 0 0 2px rgb(238 138 44 / .35); }
+.print .lido { position: absolute; right: 8px; bottom: 8px; font-size: .64rem; font-weight: 800; padding: .15rem .45rem; border-radius: 4px; background: var(--verde); color: var(--breu); }
+.leitura { display: grid; gap: 0; border-radius: 12px; border: 1px solid var(--linha); padding: 2px 10px; background: var(--breu-2); }
+.leitura .linha-dado:last-child { border-bottom: 0; }
+.leitura .ok { color: var(--verde); font-weight: 700; }
+.leitura .grande { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.5rem; color: var(--creme); }
+.aviso { font-size: .74rem; color: var(--creme-2); line-height: 1.4; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--linha); }
+
+.mapa-top { display: grid; gap: 6px; }
+.mapa-top b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.6rem; line-height: 1; }
+.mapa-top b span { color: var(--creme-3); font-size: 1rem; }
+.mapa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mp { position: relative; aspect-ratio: 1; border-radius: 10px; background: var(--breu-2); border: 1px solid var(--linha); display: grid; place-items: center; }
+.mp svg { width: 78%; height: 78%; }
+.mp .medalha { position: absolute; right: 3px; bottom: 3px; width: 16px; height: 16px; }
+.mp.sem svg path { stroke: var(--linha); }
+.legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: .7rem; color: var(--creme-3); }
+.legenda span { display: inline-flex; gap: 5px; align-items: center; }
+.legenda .medalha { width: 12px; height: 12px; }
+
+/* regras */
+.regras { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.regra { border-radius: 14px; border: 1px solid var(--linha); background: var(--breu); padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.regra h4 { margin: 0; font-size: .95rem; }
+.regra ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 5px; color: var(--creme-2); line-height: 1.45; font-size: .84rem; }
+.regra b { color: var(--creme); }
+.regra.decidir { border-style: dashed; border-color: color-mix(in srgb, var(--amarelo) 50%, var(--linha)); }
+.regra.decidir h4 { color: var(--amarelo); }
+.regra ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 8px; color: var(--creme-2); line-height: 1.45; font-size: .84rem; }
+@media (prefers-reduced-motion: no-preference) { .d.largo .ic { animation: pulso 2.4s ease-in-out infinite; } }
+@keyframes pulso { 50% { box-shadow: 0 0 0 6px rgb(238 138 44 / .18); } }
+</style>
+
+<header class="cab">
+  <h1>Destaques da corrida e <b>Desafios de tempo</b></h1>
+  <p>Esboço de 24/11. Duas novidades: os prêmios de cada competitiva (quem foi o piloto da corrida, quem largou e venceu, quem mais subiu) e um módulo novo de voltas rápidas, com um ranking por traçado de todas as pistas do GT7 e um desafio por semana. Os nomes dos pilotos são de exemplo.</p>
+</header>
+
+<!-- ============ BLOCO 1 ============ -->
+<section class="bloco">
+  <header>
+    <span>Parte 1</span>
+    <h2>Destaques da corrida</h2>
+    <p>Tudo sai sozinho do resultado publicado, a partir do grid de largada (bloco "Classificação", seção 46) e da volta mais rápida. Sem votação. <b>Piloto do dia</b>: quem fez a pole e venceu; se ninguém fez isso, quem mais ganhou posições.</p>
+  </header>
+  <div class="telas">
+    <div class="tela">
+      <h3><b>1</b> · Caso A: pole e vitória</h3>
+      <div class="cel">
+        <span class="voltar">‹ Lobby</span>
+        <p class="t">Interlagos · Gr.3</p>
+        <p class="sub">Competitiva · 14 pilotos · ontem, 21h</p>
+        <div class="dest">
+          <div class="d largo"><div class="ic" aria-hidden="true">★</div><div class="txt"><b>Piloto do dia · Raposa_77</b><small>Largou na pole e venceu</small></div><em>P1 → P1</em></div>
+          <div class="d"><div class="ic pp">P1</div><b>Ponta a ponta</b><small>Raposa_77 largou em 1º e venceu</small></div>
+          <div class="d"><div class="ic ul">+6</div><b>Rei das ultrapassagens</b><small>KaioGT: 9º → 3º</small></div>
+          <div class="d"><div class="ic vr">⏱</div><b>Volta mais rápida</b><small>Raposa_77 · 1:28.914</small></div>
+          <div class="d"><div class="ic ht">3×</div><b>Hat-trick</b><small>Raposa_77: pole, vitória e volta mais rápida</small></div>
+        </div>
+        <div class="res">
+          <div class="r cab-r"><span>#</span><span>Piloto</span><span style="text-align:right">Grid</span><span style="text-align:right">Melhor</span></div>
+          <div class="r"><span class="p">1</span><span class="n">Raposa_77<i class="i-pp">P→P</i></span><span class="g igual">1º =</span><span class="v roxo num">1:28.914</span></div>
+          <div class="r"><span class="p">2</span><span class="n">Ventania_BR</span><span class="g sobe">3º ▲1</span><span class="v num">1:29.102</span></div>
+          <div class="r"><span class="p">3</span><span class="n">KaioGT<i class="i-ul">+6</i></span><span class="g sobe">9º ▲6</span><span class="v num">1:29.230</span></div>
+          <div class="r"><span class="p">4</span><span class="n">Lu_Apex</span><span class="g desce">2º ▼2</span><span class="v num">1:29.377</span></div>
+          <div class="r"><span class="p">5</span><span class="n">DuduSlick</span><span class="g sobe">7º ▲2</span><span class="v num">1:29.540</span></div>
+          <div class="r"><span class="p">6</span><span class="n">MariFreio</span><span class="g desce">4º ▼2</span><span class="v num">1:29.611</span></div>
+        </div>
+      </div>
+      <p class="nota">Pole e vitória manda: mesmo com o KaioGT subindo 6, o Piloto do dia é o Raposa_77. O KaioGT fica com o Rei das ultrapassagens. Sem o grid de largada, não tem Piloto do dia (só a Volta mais rápida).</p>
+    </div>
+
+    <div class="tela">
+      <h3><b>2</b> · Caso B: ninguém fez pole e vitória</h3>
+      <div class="cel">
+        <span class="voltar">‹ Lobby</span>
+        <p class="t">Spa-Francorchamps · Gr.3</p>
+        <p class="sub">Competitiva · 16 pilotos · 21/11, 22h</p>
+        <div class="dest">
+          <div class="d largo"><div class="ic" aria-hidden="true">★</div><div class="txt"><b>Piloto do dia · KaioGT</b><small>Mais posições ganhas: 11º → 4º</small></div><em>+7</em></div>
+          <div class="d"><div class="ic vr">⏱</div><b>Volta mais rápida</b><small>Lu_Apex · 2:17.488</small></div>
+          <div class="d"><div class="ic" style="background:var(--breu-3);color:var(--creme-3)">↺</div><b>Do fundo ao pódio</b><small>Ninguém nesta corrida</small></div>
+        </div>
+        <div class="res">
+          <div class="r cab-r"><span>#</span><span>Piloto</span><span style="text-align:right">Grid</span><span style="text-align:right">Melhor</span></div>
+          <div class="r"><span class="p">1</span><span class="n">Lu_Apex</span><span class="g sobe">2º ▲1</span><span class="v roxo num">2:17.488</span></div>
+          <div class="r"><span class="p">2</span><span class="n">DuduSlick</span><span class="g sobe">5º ▲3</span><span class="v num">2:17.702</span></div>
+          <div class="r"><span class="p">3</span><span class="n">Ventania_BR</span><span class="g desce">1º ▼2</span><span class="v num">2:17.655</span></div>
+          <div class="r"><span class="p">4</span><span class="n">KaioGT<i class="i-ul">★ +7</i></span><span class="g sobe">11º ▲7</span><span class="v num">2:17.940</span></div>
+          <div class="r"><span class="p">5</span><span class="n">MariFreio</span><span class="g sobe">12º ▲7</span><span class="v num">2:18.210</span></div>
+          <div class="r"><span class="p">6</span><span class="n">Raposa_77</span><span class="g desce">3º ▼3</span><span class="v num">2:17.890</span></div>
+        </div>
+      </div>
+      <p class="nota">KaioGT e MariFreio ganharam 7. Desempate: quem terminou na frente. Aqui, o Piloto do dia já é o Rei das ultrapassagens, então o selo aparece uma vez só.</p>
+    </div>
+
+    <div class="tela">
+      <h3><b>3</b> · No perfil: aba Destaques</h3>
+      <div class="cel">
+        <div class="abas"><span>Troféus</span><span>Insígnias</span><span class="on">Destaques</span><span>Corridas</span><span>Conduta</span></div>
+        <div class="cont">
+          <div class="ct"><div class="ic" style="background:var(--laranja);color:var(--breu)">★</div><b class="num">4</b><small>Piloto do dia</small></div>
+          <div class="ct"><div class="ic pp">P1</div><b class="num">2</b><small>Ponta a ponta</small></div>
+          <div class="ct"><div class="ic ht">3×</div><b class="num">1</b><small>Hat-trick</small></div>
+          <div class="ct"><div class="ic ul">+</div><b class="num">5</b><small>Rei das ultrapassagens</small></div>
+          <div class="ct"><div class="ic vr">⏱</div><b class="num">7</b><small>Volta mais rápida</small></div>
+          <div class="ct vazio"><div class="ic" style="background:var(--breu-3)">↺</div><b class="num">0</b><small>Do fundo ao pódio</small></div>
+        </div>
+        <span class="rot">Recordes do piloto</span>
+        <div class="linha-dado"><span>Maior subida</span><b>+9 · Spa, 12/11</b></div>
+        <div class="linha-dado"><span>Posições ganhas no turno</span><b class="num">+38</b></div>
+        <div class="linha-dado"><span>Vitórias saindo da pole</span><b class="num">2 de 3</b></div>
+      </div>
+      <p class="nota">"Do fundo ao pódio": largou na metade de trás e terminou no top 3. Os contadores podem virar níveis de insígnia (Bronze a Lenda) depois.</p>
+    </div>
+  </div>
+
+  <div class="regras">
+    <div class="regra">
+      <h4>Como cada destaque sai</h4>
+      <ul>
+        <li><b>Piloto do dia</b>: 1º quem largou na pole e venceu. Se ninguém fez isso, quem mais ganhou posições (grid − chegada). Empate: quem terminou na frente. Se ninguém ganhou posição, o vencedor. Um por corrida (no multiclasse, um por classe).</li>
+        <li><b>Ponta a ponta</b>: largou em 1º e terminou em 1º.</li>
+        <li><b>Hat-trick</b>: ponta a ponta e volta mais rápida.</li>
+        <li><b>Rei das ultrapassagens</b>: mais posições ganhas (grid − chegada), mínimo de +3. Empate: quem terminou na frente. É o saldo de posições, não o número de ultrapassagens de verdade, que o jogo não mostra no print.</li>
+        <li><b>Do fundo ao pódio</b>: largou da metade de trás e fez top 3.</li>
+        <li><b>Volta mais rápida</b>: já existe no resultado (o roxo), só passa a contar.</li>
+        <li>Só conta quem terminou (FIN). Sem o grid de largada informado, não tem Piloto do dia.</li>
+      </ul>
+    </div>
+    <div class="regra">
+      <h4>Onde vale</h4>
+      <ul>
+        <li>Competitiva com PI e corrida de Liga. Amistosa fica de fora (resultado opcional).</li>
+        <li>Multiclasse: um conjunto por classe, como as duas poles.</li>
+        <li>Calculado na leitura, nada guardado. Correção do comissário refaz sozinho.</li>
+        <li>DSQ e incidente procedente na corrida tiram o destaque daquele piloto.</li>
+        <li>Não mexe no PI. Os bônus de pole e posição ganha (cálculo 4.3) continuam como estão.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOCO 2 ============ -->
+<section class="bloco">
+  <header>
+    <span>Parte 2 · módulo novo</span>
+    <h2>Desafios de tempo</h2>
+    <p>Volta rápida no modo Prova de tempo do GT7, provada pelo print que a IA já sabe ler. Duas coisas: o <b>Desafio da semana</b> (pista e carro fixos, todos iguais) e o <b>Recorde por traçado</b>, aberto o ano todo, em todas as pistas do catálogo.</p>
+  </header>
+  <div class="telas">
+    <div class="tela">
+      <h3><b>5</b> · Tela Desafios</h3>
+      <div class="cel">
+        <p class="t" style="font-size:1.7rem">Desafios</p>
+        <div class="hero">
+          <svg class="tr" viewBox="0 0 100 100" data-tr="suzuka" data-cor="#ee8a2c" data-esp="2.2" aria-hidden="true"></svg>
+          <span class="rot">Desafio da semana · 17</span>
+          <p class="t">Suzuka Circuit</p>
+          <div class="chips"><span class="chip comp">Gr.3</span><span class="chip">Porsche 911 RSR '17</span><span class="chip">BoP</span><span class="chip">Pneu RM</span></div>
+          <div class="alvos">
+            <div class="alvo"><span class="medalha m-o"></span><span class="num">2:00.9</span></div>
+            <div class="alvo feito"><span class="medalha m-p"></span><span class="num">2:01.8</span></div>
+            <div class="alvo"><span class="medalha m-b"></span><span class="num">2:03.0</span></div>
+          </div>
+          <div class="meu"><small>Sua melhor · 12º de 87</small><span class="medalha m-p" title="Prata"></span><b class="num">2:01.448</b><small class="num">+0,712 do 1º</small></div>
+          <span class="tempo-fim">Termina em <b class="num">3 d 14 h</b> · domingo, 23h59</span>
+        </div>
+        <button class="btn">Enviar meu tempo</button>
+        <span class="rot">Todos os circuitos</span>
+        <div class="seg" role="group" aria-label="Filtro"><button aria-pressed="true">Todos</button><button aria-pressed="false">Com volta minha</button><button aria-pressed="false">Sem volta</button></div>
+        <div class="pistas">
+          <button class="linha-pista"><svg viewBox="0 0 100 100" data-tr="spa"></svg><span class="q"><b>Spa-Francorchamps</b><small>Gr.3 · recorde de Ventania_BR</small></span><span class="dir"><b class="num">2:17.051</b><span>você: 2:17.902</span></span></button>
+          <button class="linha-pista"><svg viewBox="0 0 100 100" data-tr="interlagos"></svg><span class="q"><b>Interlagos</b><small>Gr.3 · recorde de Raposa_77</small></span><span class="dir"><b class="num">1:28.402</b><span>você: 1:29.010</span></span></button>
+          <button class="linha-pista"><svg viewBox="0 0 100 100" data-tr="brands_hatch"></svg><span class="q"><b>Brands Hatch · GP</b><small>Gr.3 · recorde de Lu_Apex</small></span><span class="dir"><b class="num">1:22.778</b><span>sem volta</span></span></button>
+          <button class="linha-pista"><svg viewBox="0 0 100 100" data-tr="laguna_seca"></svg><span class="q"><b>Laguna Seca</b><small>Gr.3 · recorde de KaioGT</small></span><span class="dir"><b class="num">1:21.330</b><span>sem volta</span></span></button>
+        </div>
+      </div>
+      <p class="nota">Abaixo, a lista inteira do catálogo de pistas (seção 66), com o desenho de cada traçado. Busca pelo nome no topo.</p>
+    </div>
+
+    <div class="tela">
+      <h3><b>6</b> · Ranking do traçado</h3>
+      <div class="cel">
+        <span class="voltar">‹ Desafios</span>
+        <p class="t">Spa-Francorchamps</p>
+        <p class="sub">Traçado completo · 7,004 km</p>
+        <div class="seg" role="group" aria-label="Categoria"><button aria-pressed="true">Gr.3</button><button aria-pressed="false">Gr.4</button><button aria-pressed="false">Gr.1</button></div>
+        <div class="rec"><svg viewBox="0 0 100 100" data-tr="spa" data-cor="#a57cff" data-esp="3"></svg><span class="q"><small>Recorde do Racing Ignition</small><b class="num">2:17.051</b><small>Ventania_BR · Mercedes-AMG GT3 · 09/11</small></span></div>
+        <div class="seg" role="group" aria-label="Quem"><button aria-pressed="true">Geral</button><button aria-pressed="false">Minha divisão</button><button aria-pressed="false">Meu paddock</button></div>
+        <div class="rk">
+          <div class="r"><span class="p">1</span><span class="n"><span class="div-pt" style="background:var(--div-ignicao)"></span>Ventania_BR<small>Mercedes-AMG GT3 '20</small></span><span class="t2 num">2:17.051</span><span class="medalha m-o"></span></div>
+          <div class="r"><span class="p">2</span><span class="n"><span class="div-pt" style="background:var(--div-ignicao)"></span>Raposa_77<small>Porsche 911 RSR '17</small></span><span class="t2 num">2:17.288<small>+0,237</small></span><span class="medalha m-o"></span></div>
+          <div class="r"><span class="p">3</span><span class="n"><span class="div-pt" style="background:var(--div-combustao)"></span>KaioGT<small>Ferrari 296 GT3 '23</small></span><span class="t2 num">2:17.640<small>+0,589</small></span><span class="medalha m-o"></span></div>
+          <div class="reticencias">···</div>
+          <div class="r eu"><span class="p">9</span><span class="n"><span class="div-pt" style="background:var(--div-chama)"></span>Você<small>BMW M4 GT3 '22</small></span><span class="t2 num">2:17.902<small>+0,851</small></span><span class="medalha m-p"></span></div>
+          <div class="r"><span class="p">10</span><span class="n"><span class="div-pt" style="background:var(--div-chama)"></span>DuduSlick<small>Audi R8 LMS Evo '19</small></span><span class="t2 num">2:18.115<small>+1,064</small></span><span class="medalha m-p"></span></div>
+        </div>
+        <button class="btn">Enviar meu tempo</button>
+        <button class="btn sec">Criar lobby nesta pista</button>
+      </div>
+      <p class="nota">No recorde por traçado o carro é livre dentro da categoria, com BoP. A página do lobby pode mostrar "Recorde da pista: 2:17.051" quando a pista bate.</p>
+    </div>
+
+    <div class="tela">
+      <h3><b>7</b> · Enviar o tempo</h3>
+      <div class="cel">
+        <span class="voltar">‹ Spa-Francorchamps</span>
+        <p class="t">Enviar meu tempo</p>
+        <div class="print" aria-label="Print de exemplo">
+          <div class="fake"><i style="width:40%"></i><i class="on" style="width:70%"></i><i style="width:55%"></i><i style="width:62%"></i></div>
+          <span class="lido">IA leu</span>
+        </div>
+        <div class="leitura">
+          <div class="linha-dado"><span>Nome ou ID da PSN</span><b class="ok">✓ achado no print</b></div>
+          <div class="linha-dado"><span>Pista</span><b class="ok">✓ Spa</b></div>
+          <div class="linha-dado"><span>Carro</span><b>BMW M4 GT3 '22 · Gr.3</b></div>
+          <div class="linha-dado"><span>Melhor volta</span><b class="grande num">2:17.902</b></div>
+        </div>
+        <div class="aviso">Tempo no top 10 vai para a conferência do comissário antes de aparecer. Print guardado 30 dias.</div>
+        <button class="btn">Enviar</button>
+      </div>
+      <p class="nota">Qualquer print do GT7 com o tempo e, em algum lugar da imagem, o seu nome no GT7 ou o seu ID da PSN (os dois que estão no cadastro). Nenhum dos dois no print: envio barrado. A IA só preenche; o piloto confere, como no resultado.</p>
+    </div>
+
+    <div class="tela">
+      <h3><b>8</b> · Mapa dos circuitos (perfil)</h3>
+      <div class="cel">
+        <div class="abas"><span>Insígnias</span><span>Destaques</span><span class="on">Circuitos</span><span>Corridas</span></div>
+        <div class="mapa-top"><b class="num">14 <span>de 73 traçados</span></b><div class="barra" aria-hidden="true"><i style="width:19%"></i></div></div>
+        <div class="mapa" id="mapa"></div>
+        <div class="legenda"><span><i class="medalha m-o"></i>Ouro</span><span><i class="medalha m-p"></i>Prata</span><span><i class="medalha m-b"></i>Bronze</span><span><i class="medalha m-0"></i>Sem volta</span></div>
+        <div class="linha-dado"><span>Recordes do Racing Ignition</span><b class="num">1</b></div>
+        <div class="linha-dado"><span>Desafios da semana feitos</span><b class="num">6 · 2 ouros</b></div>
+      </div>
+      <p class="nota">Vira uma insígnia nova, "Contra o relógio", pelos ouros somados. Quem perde um recorde recebe o aviso "Seu recorde em Spa caiu".</p>
+    </div>
+  </div>
+
+  <div class="regras">
+    <div class="regra">
+      <h4>Desafio da semana</h4>
+      <ul>
+        <li>Segunda 00h a domingo 23h59. O administrador monta a fila em <b>/admin/desafios</b>: pista, traçado, carro, pneu e os 3 tempos das medalhas.</li>
+        <li>Carro fixo e BoP: todos com a mesma máquina.</li>
+        <li>Medalha por tempo alvo, não por posição: todo mundo pode buscar o ouro.</li>
+        <li>No fim, Top 3 de cada divisão ganha troféu na Sala de Troféus (ou só o Top 3 geral, a decidir).</li>
+        <li>Sem efeito no PI.</li>
+      </ul>
+    </div>
+    <div class="regra">
+      <h4>Recorde por traçado</h4>
+      <ul>
+        <li>Todos os traçados do catálogo do GT7, cada um com ranking por categoria (Gr.3, Gr.4, Gr.1).</li>
+        <li>Fica só a melhor volta do piloto por traçado e categoria.</li>
+        <li>Medalhas pela volta de referência da pista (<b>pista_volta_ref</b>, já existe na Agenda): ouro até +1%, prata até +2,5%, bronze até +4%.</li>
+        <li>Os tempos melhoram a volta de referência da Agenda (mais dado real por pista).</li>
+      </ul>
+    </div>
+    <div class="regra">
+      <h4>Contra trapaça</h4>
+      <ul>
+        <li><b>A volta só vale com o print do tempo</b>, e o print tem que mostrar em algum lugar o nome no GT7 ou o ID da PSN do piloto (decidido em 24/11). A IA lê com um tipo novo no <b>ler-print</b>, <b>tempo</b>, e confere contra o cadastro.</li>
+        <li>Top 10 de cada ranking passa pelo comissário antes de aparecer.</li>
+        <li>O comissário pode pedir o vídeo da volta (até 10 s não serve; aqui seria o replay inteiro, link do YouTube).</li>
+        <li>Tempo recusado duas vezes: o piloto fica 7 dias sem enviar.</li>
+        <li>Limite: o jogo não mostra assistências nem ajuste no print. No desafio da semana, o carro fixo resolve quase tudo.</li>
+      </ul>
+    </div>
+    <div class="regra decidir">
+      <h4>Para você decidir</h4>
+      <ol>
+        <li><s>Piloto do dia</s>: <b>decidido em 24/11</b>, automático: pole e vitória; se não, mais posições ganhas.</li>
+        <li><s>Desafios no plano</s>: <b>decidido em 24/11</b>, livre para todos, sem cota por plano, com ranking por pista.</li>
+        <li><b>Prêmio da semana</b>: troféu para o Top 3 geral ou por divisão?</li>
+        <li><b>Ordem</b>: começar pelos Destaques (só leitura do que já existe, menor) e depois os Desafios em etapas (1: recorde por traçado; 2: desafio da semana; 3: mapa e insígnia)?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+const TR={"interlagos":"M9.2 76.2C14.4 75.8 13.9 77.5 13.9 77.5 14.7 82.4 18.4 92.1 28.9 92.8 32.9 93.2 36.9 90.4 40.3 88.6 43.7 87 70.8 73.5 76.2 70.7 80.9 68.2 86.9 65.3 87.7 63.6 89.7 58.8 82.8 48.9 80.2 47.5 75.7 44.1 67.9 46.4 60.5 47.3 56.2 47.8 43.5 48.1 40.5 47.8 35 46 35 38.3 35 37 35 35.8 44.9 24.8 46.2 24.8 49.2 24.8 47.2 31.6 49.9 34.3 52.3 36.8 55.6 33.5 55.6 33.5 58.4 30.8 57.8 30.8 57.6 22.2 57.9 20.7 61.3 16 62.2 14.7 64 12 65.3 11.2 66.7 12.6 67.5 13.9 66.4 25.2 66.7 26.7 66.9 31.6 72.1 34.1 74.3 34.6 77.7 34.9 90.5 32.5 90.5 32.5 94.5 31.8 95 30 95.4 29.2 96 27.1 91.9 18.8 91.9 18.8 87.8 14.2 80.3 10.3 75.7 8.1 73.3 6.8 67.5 6.9 66.1 7.1 65.1 7.3 40.6 20.2 37 23L9.2 62.9C6.7 66 4 72 5.2 74.7 6.6 76.6 9.2 76.2 9.2 76.2Z","spa":"M21 62.8C16.5 65.9 11.9 68.9 7.3 71.8 6.6 72.2 6 72.8 5.2 73.1 5 73.1 4.6 73.2 4.4 73.1 4.2 73 4.1 72.8 4.1 72.5 4 71.9 4.5 71.1 4.7 70.7 5.9 68.1 6.9 65.8 8.2 63.4 8.8 62.2 9.5 61 10.3 60 11.6 58.5 13.1 57.2 14.5 55.8 15.7 54.6 17 53.3 18.2 52 19.1 51.1 20.1 50.3 20.8 49.3 21.4 48.6 21.6 47.7 22.2 47 22.6 46.5 23 45.9 23.5 45.5 24.1 45 24.8 44.7 25.5 44.4 26.5 44.1 27.5 44.1 28.5 43.7 29.2 43.4 29.8 43 30.5 42.5 31.6 41.8 32.6 40.9 33.7 40 34.8 39.2 36 38.3 37.1 37.5 38 36.8 38.9 36.2 39.8 35.6 40.2 35.3 40.6 35.1 41.1 34.8 41.8 34.5 42.5 34.2 43.2 33.9 45 33.1 47 32.6 48.9 31.9 56 29.3 68.3 24.4 70.2 23.7 71.7 23.1 73.2 22.4 74.8 22.1 75.1 22 75.4 21.9 75.8 22 76.2 22.1 76.6 22.4 77 22.7 77.4 23 77.6 23.4 77.9 23.7 78.1 23.9 78.2 24.1 78.4 24.2 78.7 24.4 78.9 24.5 79.2 24.5 79.5 24.6 79.8 24.5 80 24.5 80.9 24.3 81.7 23.7 82.6 23.4 83.1 23.2 83.6 23 84.1 22.9 84.5 22.9 85 22.8 85.4 22.9 85.8 23 86.2 23.2 86.5 23.5 88.7 25.8 91 28.5 93.2 31.1 93.9 31.8 94.5 32.5 95 33.2 95.3 33.5 95.5 33.8 95.7 34.2 95.8 34.6 96 35 96 35.5 95.9 35.9 95.7 36.2 95.5 36.5 95.3 36.8 95.1 37 94.8 37.1 94.5 37.3 94.2 37.4 93.9 37.4 93.6 37.4 93.3 37.4 93.1 37.4 92.7 37.3 92.4 37.1 92.1 36.9 91.8 36.6 91.5 36.2 91.2 35.8 90 34.5 88.7 32.6 88 31.7 87.7 31.5 87.3 31.4 86.9 31.3 86.5 31.2 86.1 31.3 85.8 31.4 85.1 31.5 84.5 32 83.8 32.2 82.9 32.6 81.9 33 81 33.4 80 33.8 78.9 34.2 77.9 34.6 76.7 35 75.5 35.3 74.3 35.6 72.1 36.2 69.9 36.7 67.7 37.3 67.1 37.4 66.4 37.6 65.8 37.9 65.3 38.1 64.9 38.3 64.5 38.6 64.1 38.9 63.8 39.2 63.6 39.6 63.3 40.1 63.2 40.6 63.1 41.2 63.1 41.6 63.1 42.1 63.1 42.6 63 43.2 63 43.8 63.1 44.4 63.2 45.1 63.3 45.8 63.6 46.4 63.8 47 64 47.6 64.3 48 64.6 48.4 64.9 48.6 65.2 48.9 65.5 49.2 65.9 49.4 66.3 49.6 66.7 49.9 67.1 50.1 67.6 50.3 69.3 51 71.2 51.3 72.9 51.8 75.3 52.5 77.7 53.2 80 53.9 80.8 54.2 81.7 54.4 82.5 54.8 82.8 55 83.1 55.2 83.4 55.5 83.7 55.8 83.9 56.1 84 56.5 84.2 56.9 84.2 57.4 84.2 57.8 84.1 58.2 84 58.6 83.8 59 83.6 59.7 83.2 60.4 83.1 61.1 83 61.6 83 62 83.1 62.4 83.2 62.9 83.4 63.3 83.7 63.7 83.8 63.9 84 64 84.2 64.1 85.3 64.9 86.5 65.6 87.7 66.1 89.4 66.9 91.2 67.6 92.7 68.7 93 69 93.3 69.4 93.5 69.8 93.7 70.1 93.8 70.5 93.7 70.9 93.7 71.4 93.5 71.9 93.2 72.3 92.3 73.9 91.4 75.1 90.3 76.5 90 76.9 89.6 77.3 89.2 77.5 88.8 77.7 88.4 77.9 87.9 77.9 87.3 78.1 86.7 78 86.1 77.9 84.9 77.8 83.7 77.4 82.6 77.1 81.5 76.7 80.5 76.3 79.5 75.8 78.2 75 77 74.1 75.9 73.2 74.7 72.3 73.6 71.3 72.6 70.2 71.3 68.8 70.2 67.1 69.1 65.6 68.2 64.3 67.5 62.9 66.5 61.6 65.8 60.7 65.1 59.7 64.1 59 63.3 58.3 62.3 57.9 61.3 57.4 60.3 56.9 59.3 56.4 58.2 56 56.5 55.4 54.7 54.9 52.9 54.6 52.1 54.5 51.4 54.3 50.7 54.4 50 54.5 49.3 54.8 48.6 55 47.4 55.5 46.4 56.2 45.3 56.8 43.8 57.5 42.4 58.4 40.8 59 40 59.4 39.2 59.6 38.4 59.8 37.5 60 36.7 60.2 35.9 60.4 33.1 61 28.8 62.1 27.6 62.1 27.4 62.1 27.1 61.8 26.9 61.6 26.8 61.4 26.9 61.2 27 61 27 60.6 27.1 60.2 27 59.8 27 59.6 26.9 59.4 26.7 59.2 26.5 59.1 26.4 59.1 26.2 59.1 25.9 59.1 25.6 59.3 25.4 59.5 23.8 60.7 22.5 61.7 21 62.8Z","suzuka":"M78.5 5.3L75.4 4.3L73.7 4.3L72.3 4.8L65.5 9.3L45.7 22.9L41.6 26.3L39.9 28.5L39 30.8L38.8 33L39.6 35L40.3 36.4L40.3 37.5L39.3 39.2L39.3 39.5L45.1 47.9L47.4 51.7L48.2 53.8L48.6 55.6L48.4 58.1L48.1 58.7L45.5 59.3L37.4 59.9L35.9 59.6L30.1 57.5L29.5 57.5L29.2 57.9L29.1 58.4L29.3 59.2L33.7 62.7L35.6 64.5L36.7 65.9L37.4 67.3L37.8 68.7L37.8 70.7L37.6 73L37.1 75.3L36.3 77.5L35.1 79.5L33.6 81.3L32.1 82.7L30.4 83.8L21.8 87.5L20.9 88.2L20.3 88.9L20 90.7L20.3 93.2L21 94.7L21.5 95.2L23.4 95.9L24.6 95.7L25.9 95.3L28.9 93.4L32.1 90.4L35.1 86.4L38.2 81.3L45.8 64.3L49.1 59L52.3 58.5L52.7 58.1L52.9 56.1L52.9 52.4L51.3 48.9L48.2 45.7L46.2 43L45 40.9L44.5 38.9L44.4 37L44.9 34.9L46.6 31.1L48.1 29.8L48.9 29.6L50.9 29.9L56.2 31.2L57 31.1L58.3 30.6L59.4 29.2L60.8 24.3L61.8 22.9L62.5 22.5L67.2 21.2L68 20.9L69 19.8L70.1 15.9L70.4 15.4L79.4 9.5L79.9 8.3L79.8 7L79.5 6.4Z","brands_hatch":"M34.2 4.9L31.6 5.7L29.1 6.9L26.5 8.6L24 10.8L23 11.8L21.6 13.9L20.7 15.9L20.3 18.5L20.5 20.3L21.3 22L46.1 49.6L46.8 51L46.9 52.2L46.5 53.5L36.9 65.2L34.9 68.2L34 70.1L33.8 71.3L34.4 74.1L35.2 77.1L36.4 80L38.1 83L39.4 84.8L42.9 88.7L44.9 90.5L47.1 92L49.3 93.3L55.1 95.5L56.7 95.8L58.8 94.7L64.4 90L71.5 83.5L75 79.7L76 78.3L76.9 76.1L77.2 74L76.9 71.9L76.6 70.8L75.7 68.7L73.8 65.8L59.9 46.7L54.4 39.8L49.5 34L45.2 29.4L38.6 23.4L35.4 20.2L34.8 18.6L34.7 17.5L34.9 16.4L35.9 14.5L37.4 13.1L39.7 12L41.1 11.6L42.5 11.5L50.3 11.4L56.8 12L63.2 13.3L65.7 13.9L67.5 14.6L68.6 15.2L69 15.7L69.3 17.5L69.2 20.3L68.8 22.2L67.2 26.9L65.2 32.1L64.6 33.9L64.4 35.1L64.8 36.4L65.4 37.2L66.4 37.7L67.3 37.8L68.5 37.5L69.4 36.9L73.7 29.9L76.2 25.1L78.1 21L79.5 16.9L79.7 14.8L79.5 12.7L79.1 11.5L78.4 10.4L77.4 9.3L76.2 8.3L73 6.6L71.2 6L69.1 5.5L62.4 4.7L46.6 4.1L38.6 4.3Z","fuji":"M4.1 62L5.1 60.5L7.8 57.9L10.2 56.5L13.5 55.3L17.7 54L26.8 51.9L30.9 50.7L31.4 50L32.4 49.3L32.8 48.7L34.7 41.9L35.5 40.2L36.1 39.4L37.6 38.1L39.4 37L40.8 36.4L43 36.2L44.8 36.6L47.2 37.7L48.3 38.9L49.2 40.8L49.4 42L49.3 49.6L49.5 51.6L50.1 52.2L51.1 52.3L53 51.8L54.9 50.6L56.9 48.2L59.6 43.9L61.3 41.8L63.3 40.1L65.6 38.7L68.2 37.6L72.8 36.2L74.9 35.9L78.8 35.8L85.8 36L87.6 36.2L89.6 36.7L89.5 37.7L88.7 38.9L88.5 40L88.9 40.6L90.7 41.9L91.2 42.8L92 43.3L92.3 43.8L93 45.6L93.6 48L93.7 49.2L93.4 49.9L93.4 51.1L93.1 51.5L91.7 51.6L87.4 51.5L86.2 51.7L85.1 52L83.6 52.9L82.7 54.2L82.6 54.9L82.4 56.7L82.6 57.5L83.2 58L84.3 58.2L89.5 57.6L91.3 57.6L92.8 58L94.4 58.8L94.9 59.6L95.1 60.6L95.7 61L96 61.7L95.7 62.4L95.1 62.9L93.7 63.3L70.7 63.3L59.1 63L56.4 62.7L54.7 61.8L53.3 61.6L50.7 62.2L48.5 63.1L44.6 63.4L44.2 63.6L44.1 63.9L40.4 64.2L36.9 64.3L26.2 64.1L24.8 63.9L24.6 63.6L20.8 63.4L6.4 63.4L5 63.3L4.4 62.8Z","laguna_seca":"M75 6L74.6 5.7L73.7 5.5L70.1 5.2L63.8 5L62 5.2L56.5 7.3L51.2 9.5L49.6 10.3L47.9 11.7L46 11.9L41.5 13.5L38.1 15L34.9 16.8L33.2 17.6L31.2 18.2L23.7 20L23 20.3L22.8 20.7L22.7 21.6L23 23.7L22.9 24.9L22.7 25.5L21.8 26.6L20.2 27.8L19 28.6L10 32.9L9 33.6L7.7 34.9L6.7 36.4L5.8 38.7L5.6 40.8L6.1 42.7L8.9 46.4L20.3 59.9L21 61.2L21.1 62L20.9 63.1L20.3 64.4L18.2 67.6L12.3 75.5L8.8 79.6L5.2 84.6L4.1 86.5L4.2 87.2L4.6 87.7L7.2 88.4L17.9 90.6L33.5 93.6L39.5 94.4L44.3 94.9L52.7 94.8L55.6 94.4L60.8 93.8L64.4 92.7L69.8 90.3L76.5 87L78.2 86.4L80.4 85.1L81.6 84L82.1 83L82.1 81.8L81.6 80.3L81 79.1L80.2 78.3L79.4 77.9L78.5 77.7L77.6 77.7L76.7 77.9L76 78.4L74.2 80.1L70.7 82.8L68 84.4L65.1 85.7L61.6 86.9L56.9 88L55.7 88.1L54 87.6L53.2 87L52.4 86.1L51.3 82.7L49.2 73.1L47.7 64.3L47.6 62.8L47.9 60.8L48.3 59.9L49.1 59L50.4 58L52.9 56.3L62.5 51L65.3 49.7L69.3 48.5L84.4 45.8L91.5 44.3L93.4 43.7L94.6 42.5L95.4 41.2L95.8 39L95.7 37.5L94.5 35L93.5 33.2L87.8 24.4L81.1 14.4Z","monza":"M64.8 71.9C56.6 72.1 48.3 72.2 40.1 72.3 38.4 72.3 40.1 69.9 38.3 70.7 35.8 71.7 33.3 72.5 30.6 72.6 28.1 72.6 24.4 72.6 22.8 72.1 20.9 71.5 19.1 70 18.4 69.5 17.2 68.5 16 66.9 15.1 64.8 14.1 62.3 13.2 58.2 12.6 54.5 12.3 52.6 11.4 47.9 11.2 46.1 11 44.4 9.6 45.5 9.2 44.3 7.4 39.6 5.2 36 5.1 35.3 4.2 33.6 4 32.5 4.3 31.3 4.5 30.6 5.8 29.5 6.5 29.3 9.8 28.7 12.8 28 16.3 27.5 16.8 27.4 17.4 27.9 17.6 28.3 19.3 30.5 24 37.7 26.8 40.8 29.5 43.9 32.4 46.3 35.8 49.5 39.1 52.5 42.6 55.8 45.9 58.6 46.7 59.4 48.3 58.4 49.8 58.5 50.2 58.6 51.3 58.9 52 59.5 52.4 59.8 52.7 60.4 53.3 60.6 53.9 60.8 55.8 60.8 56.1 60.8 68.5 60.8 79.7 60.8 92.2 60.9 94.7 60.9 95.9 62 96 64.3 96 65.1 95.9 66.1 95.2 66.9 94.4 68.1 92.8 69.3 91.5 69.9 89.2 70.9 86.7 70.9 84.3 71.2 78.1 71.9 71.2 71.7 64.8 71.9Z","red_bull_ring":"M95.6 63.8L95 64.5L94.4 64.9L90.2 67L84.5 68.9L64.9 74.1L47.9 78.2L42.1 79.4L41.6 79.1L40.3 77.6L39 75.5L38.1 73.6L35.8 71L32.9 67.1L29.2 60.4L23.3 48.9L20 43.1L16.7 37.9L13.3 33.3L5.4 24L4.4 22.6L4.3 21.8L4.7 21.2L6.2 20.9L13 20.6L16.4 20.8L20.5 21.2L35.9 23.8L41.5 24.5L57.5 26.2L62.3 26.9L63 27.6L63.2 28.3L62.8 29.9L61.9 31.5L60.3 33.4L58.4 35L56.3 36.3L54.4 37.2L52 37.8L49.5 37.9L46.5 37.5L37.8 36.1L34.9 35.9L33.6 36.1L32.4 36.5L31.4 37.1L30.6 37.9L29.6 39.6L29.2 40.9L29.2 42.2L29.6 43.4L33 50.5L34.3 52.8L35.5 54.5L36.4 55.5L38 56.4L38.8 56.6L40.5 56.7L42.3 56.4L43.3 55.7L48.1 50.9L50 49.4L51.2 48.9L53.5 48.2L61.1 48L83.5 48.1L90.6 48.4L91.5 48.8L92.2 49.5L93.1 51.5L94.3 55.7L94.9 59.4L95.5 60.4L95.8 61.2L95.9 62.9Z","tsukuba":"M4.3 57L4.3 60.1L5 63.5L5.9 65.4L8 68.5L9.7 70.2L11.5 71.3L14.5 72.5L17.4 73L23 73.3L33.2 73.4L67.9 73.1L90.1 72.7L92.7 72L94.5 71L95.4 70.1L95.9 68.8L95.9 67.3L95.3 65.7L94.3 64.6L92.9 64.1L89.6 64.9L83.3 67.2L79.7 68.2L76.2 68.9L72.8 69.3L64.3 69.4L61.5 69.2L59.4 68.7L56.6 67.6L54.4 66.2L52 63.7L44.4 54.6L43.1 53.7L41.5 53.3L39.4 53.6L37.8 54.3L23.9 61.7L19.6 63.7L18.8 63.8L17.3 63.6L15.9 63L15 62.2L14.4 61.2L14.2 59.4L14.8 57.7L15.6 56.7L18 55.8L24.8 53.8L27.4 52.9L29.6 51.2L33.5 47.7L36.6 45.2L41.4 43.1L56.9 37.5L58.6 36.7L59.9 35.8L60.9 34.7L61.5 33.4L61.7 31.9L61.5 30.3L61 29L59.7 27.5L58.6 26.9L57.1 26.6L55.3 26.7L52 27.9L42.5 32.6L23.2 41.4L12.9 46.5L10 48.2L7 51L5.8 52.9L4.9 55.7Z","watkins_glen":"M4.2 61.9L4.5 59.1L4.9 56.9L6.7 49.9L7.3 48.5L8.4 46.7L9.1 46L10.9 44.7L13.2 43.8L18.9 42.7L20.9 41.9L23.4 40.1L26.5 37L28.8 35L31.1 33.5L34.1 32.2L34.9 32L41.8 31.7L55.7 31.6L66 31.8L68.5 32.2L70 33L71.7 33.4L73.6 33.3L74.4 33L75.8 32.3L77.5 31.7L80.9 31.6L83.4 32L85.3 33L86.6 34.7L87.3 36.7L87.4 38.7L86.6 40.8L86.1 41.6L85 42.7L83.2 44.2L75.7 50.1L73.2 52.4L72.8 53.8L73.1 55.4L73.8 56.7L74.6 57.4L75.6 57.8L79.4 58L90.4 58.1L94.2 58.5L94.7 58.8L95.4 59.7L95.8 61.4L95.6 62.5L94.9 63.5L94.4 63.9L93.2 64.5L86.9 65.1L74.1 65.6L64.8 65.7L62.7 65.6L62.1 64.8L61.8 63.3L62.9 60.4L66.4 52.8L67.3 50L66.9 49.1L66.1 48.3L65.6 48L64.3 48L59.2 48.5L50.1 50.2L48.7 50.6L47.4 51.2L46.6 51.9L45.9 52.9L45.6 53.8L44.4 63.8L43.8 66.5L43.2 67.2L42.5 67.8L41.1 68.3L40.1 68.4L38 68.2L31.5 67.2L7.1 64.1L5.2 63.8L4.7 63.3Z","le_mans":"M95 17.7L95.4 18.6L95.7 20.3L95.7 22.8L95.3 29.2L94.3 34.7L92.9 39.5L92 42.1L89.6 47.3L87.5 51.1L86.6 52.1L85.8 52.7L85.4 53.4L85.3 54.4L85.7 55.5L86.4 56.7L86.3 58L85.4 59.2L83.8 60.4L79.1 62.7L75.3 65.1L67.2 71.7L66.7 72L65.7 72L62.7 70.7L61.9 70.6L61 70.7L59.2 71.4L58.3 72.2L57.4 73.4L56.7 74L55.9 74.3L54.8 74.3L52 73.3L50.4 73.4L48.6 74L46.5 74.4L44.3 75.2L39.6 77.7L36.7 79.8L35.6 80.4L34 80.9L27.7 82.1L24.9 82.4L23.3 82.4L22 82.2L20.9 81.8L18.5 80L18.1 79.7L16.9 79.6L16.4 79.3L14 77.2L12.3 76.2L11.6 75.3L10.8 73L10.3 72.3L9.4 71.9L8.4 71.8L7.1 71L5.5 69.1L4.2 67.1L4.2 66.5L5 64.9L5.7 64.1L9.4 60.2L12 58.3L20.4 53L26.3 49.7L33.9 45.5L35.7 44.7L36.5 44.6L36.9 44.3L37.7 43.5L39.7 42.2L64.4 27.8L66.3 26.4L66.5 26L67.2 25.4L69 25L74.3 22.8L81.2 20.7L89.8 18.5L94.3 17.6Z","daytona":"M4.1 44.6L4.3 42.5L4.9 39.7L6 37.1L7.1 35.4L9.3 32.7L10.8 31.4L13 30L14.7 29.2L15.9 28.8L19.1 28.1L23.2 27.6L25.3 27.5L29.5 27.7L32.9 28.3L36.2 29.8L38.2 30.1L40.8 29.6L41.3 29.3L42.1 28L43.3 27.5L63.9 27.4L75 27.5L79.8 27.8L82.8 28.5L84.3 28.9L87 30.1L89.4 31.7L90.5 32.6L92.3 34.7L93.8 37L94.4 38.2L95.3 40.9L95.7 43.7L95.8 45.2L95.5 48.1L94.7 51L93.4 53.6L91.7 56L89.5 58L87.3 59.7L84.2 61.3L82.8 61.9L81.8 62.1L80 62.1L77.3 60.9L76.3 60.2L75.7 59.6L75.3 59L75.3 58.3L75.8 57.4L77.2 55.7L85.6 47.2L87.7 44.8L87.9 43.8L87.8 42.7L87.3 42L86.4 41.2L85.7 41.2L84.9 41.3L83.9 41.7L83.1 42.3L77.6 47.2L74.1 49.7L72.2 50.2L69.3 50.6L53.4 51.2L49.6 51.8L47.6 52.5L47.1 52.9L46.7 53.7L46.8 54.1L47.2 55L48.2 55.3L50 55.6L58.2 56.3L61.8 57L64.8 58.1L69.8 59.5L70.5 60L71.1 60.6L71.7 62L71.3 63.2L70.4 64.6L68.7 66.5L66.7 67.8L64.4 68.8L63.4 69.6L59.6 71L56.6 71.8L53.8 72.3L49.8 72.6L47.1 72.4L44.2 72L39 70.6L37 69.9L34.9 68.6L20.2 63.2L15.8 61.3L12.9 59.8L10.2 57.9L8.6 56.5L7.3 54.9L6.1 53.1L5.3 51.1L4.6 49L4.2 46.9Z"};
+(function () {
+  function desenha(svg, d, cor, esp) {
+    svg.innerHTML = '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="' + esp + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  document.querySelectorAll('svg[data-tr]').forEach(function (s) {
+    var d = TR[s.dataset.tr]; if (d) desenha(s, d, s.dataset.cor || '#c2b3a1', s.dataset.esp || '4');
+  });
+  var medalhas = ['o','p','o','b','p','p','0','b','o','0','p','0','b','p','0','o'];
+  var chaves = Object.keys(TR);
+  var mapa = document.getElementById('mapa');
+  medalhas.forEach(function (m, i) {
+    var el = document.createElement('div'); el.className = 'mp' + (m === '0' ? ' sem' : '');
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 100 100');
+    var cor = { o: '#f2c230', p: '#cfd6de', b: '#c98a4b', '0': '#3a2b1f' }[m];
+    desenha(s, TR[chaves[i % chaves.length]], cor, 5);
+    el.appendChild(s);
+    var md = document.createElement('i'); md.className = 'medalha m-' + m; el.appendChild(md);
+    mapa.appendChild(el);
+  });
+  document.querySelectorAll('.seg').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+})();
+</script>

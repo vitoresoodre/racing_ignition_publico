@@ -1,0 +1,152 @@
+<title>Aviso do spam no cadastro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Esboço: três telas de celular lado a lado (formulário, pop-up dos termos, depois de criar). Visual do app, só escuro. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --laranja-forte: #d9731a; --verde: #6fbf73; --amarelo: #f2c230;
+  --raio: 6px;
+  --f-texto: Inter, system-ui, sans-serif;
+  --f-titulo: "Space Grotesk", Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+body { background: var(--breu); color: var(--creme); font-family: var(--f-texto); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2rem 3rem; }
+h1, h2, h3 { font-family: var(--f-titulo); text-wrap: balance; margin: 0; }
+.cab { max-width: 70rem; margin: 0 auto 2rem; display: grid; gap: .5rem; }
+.cab h1 { font-size: 1.6rem; }
+.cab p { margin: 0; color: var(--creme-2); max-width: 60ch; }
+.telas { max-width: 70rem; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 2rem; align-items: start; }
+.tela { display: grid; gap: .75rem; min-width: 0; }
+.rotulo { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--creme-3); font-weight: 600; }
+.rotulo b { color: var(--laranja); }
+.celular { border: 1px solid var(--linha); border-radius: 28px; padding: 1.4rem 1rem 1.6rem; background:
+  radial-gradient(140% 50% at 50% -10%, rgb(238 138 44 / .16), transparent 75%), var(--breu);
+  display: grid; gap: 1.1rem; position: relative; overflow: hidden; max-width: 100%; }
+.logo { justify-self: center; width: 56px; height: 56px; border-radius: 14px; background: var(--laranja-forte); display: grid; place-items: center; font-family: var(--f-titulo); font-weight: 700; color: var(--breu); }
+.celular h2 { text-align: center; font-size: 1.35rem; }
+.campo { display: grid; gap: .3rem; }
+.campo span { font-weight: 600; font-size: .85rem; }
+.campo .input { height: 40px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--breu-2); padding: 0 .7rem; display: flex; align-items: center; color: var(--creme-2); font-size: .9rem; }
+.campo small { color: var(--creme-3); font-size: .78rem; }
+.botao { height: 44px; border-radius: var(--raio); background: var(--laranja); color: var(--breu); font-weight: 700; display: grid; place-items: center; border: 0; font: inherit; font-weight: 700; }
+.botao.sec { background: transparent; color: var(--creme); border: 1px solid var(--linha); }
+
+/* O aviso grande do spam */
+.spam { border: 2px solid var(--laranja); border-radius: 12px; background: linear-gradient(180deg, rgb(238 138 44 / .18), rgb(238 138 44 / .06)); padding: 1rem; display: grid; gap: .65rem; }
+.spam-topo { display: flex; gap: .75rem; align-items: center; }
+.spam svg { flex: none; width: 46px; height: 46px; }
+.spam h3 { font-size: 1.45rem; line-height: 1.1; color: var(--laranja); text-transform: uppercase; letter-spacing: .02em; }
+.spam p { margin: 0; font-size: .95rem; }
+.spam p b { color: var(--creme); }
+.pastas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pastas span { font-size: .78rem; font-weight: 700; padding: .25rem .55rem; border-radius: 999px; background: var(--breu-3); border: 1px solid var(--linha); color: var(--creme); }
+.spam.compacto h3 { font-size: 1.15rem; }
+.spam.compacto svg { width: 36px; height: 36px; }
+
+/* Pop-up */
+.fundo { position: absolute; inset: 0; background: rgb(10 7 4 / .72); }
+.popup { position: relative; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 12px; padding: 1rem; display: grid; gap: .8rem; margin-top: 2.5rem; }
+.popup p { margin: 0; font-size: .88rem; color: var(--creme-2); }
+.popup p b { color: var(--creme); }
+.email { color: var(--laranja) !important; word-break: break-all; }
+
+/* Depois de criar */
+.ok { border-left: 3px solid var(--verde); background: var(--breu-2); border-radius: var(--raio); padding: .7rem .9rem; font-size: .88rem; }
+.ok b { color: var(--verde); }
+.nota { max-width: 70rem; margin: 2.5rem auto 0; border-top: 1px solid var(--linha); padding-top: 1rem; color: var(--creme-2); font-size: .9rem; display: grid; gap: .4rem; }
+.nota p { margin: 0; max-width: 70ch; }
+@media (prefers-reduced-motion: no-preference) {
+  .spam svg .envelope { animation: balanca 2.4s ease-in-out infinite; transform-origin: 50% 60%; }
+  @keyframes balanca { 0%, 70%, 100% { transform: rotate(0) } 78% { transform: rotate(-8deg) } 86% { transform: rotate(6deg) } 94% { transform: rotate(-3deg) } }
+}
+</style>
+
+<header class="cab">
+  <h1>Aviso do spam no cadastro</h1>
+  <p>Esboço para aprovar antes de subir. O aviso grande aparece em três momentos: no formulário de criar conta, no pop-up dos termos e logo depois de a conta ser criada.</p>
+</header>
+
+<main class="telas">
+  <!-- 1. Formulário -->
+  <section class="tela">
+    <div class="rotulo"><b>1</b> · Formulário de criar conta</div>
+    <div class="celular">
+      <div class="logo">RI</div>
+      <h2>Criar conta</h2>
+
+      <div class="spam" role="alert">
+        <div class="spam-topo">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g class="envelope"><rect x="5" y="11" width="38" height="27" rx="4" fill="#2c2017" stroke="#ee8a2c" stroke-width="2.5"/><path d="M6 13l18 14 18-14" fill="none" stroke="#ee8a2c" stroke-width="2.5" stroke-linejoin="round"/></g><circle cx="38" cy="12" r="8" fill="#ee8a2c"/><path d="M38 7.5v5.5M38 16v.2" stroke="#17110c" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <h3>Olhe no spam!</h3>
+        </div>
+        <p>O e-mail de confirmação <b>quase sempre cai no Spam ou no Lixo eletrônico</b>. Sem abrir o link, você não entra.</p>
+        <div class="pastas"><span>Spam</span><span>Lixo eletrônico</span><span>Promoções</span></div>
+      </div>
+
+      <div class="campo"><span>ID da PSN</span><div class="input">Raposa_GT</div></div>
+      <div class="campo"><span>Nome no GT7</span><div class="input">Raposa</div></div>
+      <div class="campo"><span>E-mail</span><div class="input">raposa@exemplo.com</div><small>Qualquer e-mail seu que funcione. Vamos mandar um link para confirmar.</small></div>
+      <div class="campo"><span>Senha</span><div class="input">••••••••••</div></div>
+      <button class="botao" type="button">Criar conta</button>
+    </div>
+  </section>
+
+  <!-- 2. Pop-up dos termos -->
+  <section class="tela">
+    <div class="rotulo"><b>2</b> · Pop-up dos termos</div>
+    <div class="celular">
+      <div class="logo">RI</div>
+      <h2>Criar conta</h2>
+      <div class="campo"><span>ID da PSN</span><div class="input">Raposa_GT</div></div>
+      <div class="campo"><span>Nome no GT7</span><div class="input">Raposa</div></div>
+      <div class="campo"><span>E-mail</span><div class="input">raposa@exemplo.com</div></div>
+      <div class="fundo"></div>
+      <div class="popup">
+        <h3 style="font-size:1.1rem">Termos de uso</h3>
+        <p>O link de confirmação vai para <b class="email">raposa@exemplo.com</b>. Confira se está certo. Se estiver errado, toque em <b>Voltar</b> e corrija.</p>
+        <div class="spam compacto">
+          <div class="spam-topo">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><g class="envelope"><rect x="5" y="11" width="38" height="27" rx="4" fill="#2c2017" stroke="#ee8a2c" stroke-width="2.5"/><path d="M6 13l18 14 18-14" fill="none" stroke="#ee8a2c" stroke-width="2.5" stroke-linejoin="round"/></g><circle cx="38" cy="12" r="8" fill="#ee8a2c"/><path d="M38 7.5v5.5M38 16v.2" stroke="#17110c" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <h3>Não chegou? Olhe no spam</h3>
+          </div>
+          <div class="pastas"><span>Spam</span><span>Lixo eletrônico</span><span>Promoções</span></div>
+        </div>
+        <p>Tudo certo? Toque em <b>Aceitar e criar conta</b>. Ao tocar, você aceita os Termos de uso e a Política de privacidade.</p>
+        <button class="botao" type="button">Aceitar e criar conta</button>
+        <button class="botao sec" type="button">Voltar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Depois de criar -->
+  <section class="tela">
+    <div class="rotulo"><b>3</b> · Conta criada (volta para Entrar)</div>
+    <div class="celular">
+      <div class="logo">RI</div>
+      <h2>Entrar</h2>
+      <div class="ok"><b>Conta criada!</b> Enviamos o link para <b class="email">raposa@exemplo.com</b>. Abra o link e depois entre aqui.</div>
+
+      <div class="spam" role="alert">
+        <div class="spam-topo">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g class="envelope"><rect x="5" y="11" width="38" height="27" rx="4" fill="#2c2017" stroke="#ee8a2c" stroke-width="2.5"/><path d="M6 13l18 14 18-14" fill="none" stroke="#ee8a2c" stroke-width="2.5" stroke-linejoin="round"/></g><circle cx="38" cy="12" r="8" fill="#ee8a2c"/><path d="M38 7.5v5.5M38 16v.2" stroke="#17110c" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <h3>Não achou? Olhe no spam!</h3>
+        </div>
+        <p>Procure por <b>Racing Ignition</b> no <b>Spam</b> ou no <b>Lixo eletrônico</b>. Se estiver lá, marque como "Não é spam".</p>
+        <div class="pastas"><span>Spam</span><span>Lixo eletrônico</span><span>Promoções</span></div>
+      </div>
+
+      <div class="campo"><span>E-mail</span><div class="input">raposa@exemplo.com</div></div>
+      <div class="campo"><span>Senha</span><div class="input"></div></div>
+      <button class="botao" type="button">Entrar</button>
+      <small style="color:var(--creme-3);font-size:.78rem;text-align:center">Errou o e-mail? É só criar a conta de novo, com o mesmo ID e o e-mail certo.</small>
+    </div>
+  </section>
+</main>
+
+<footer class="nota">
+  <p><b>Só na tela de criar conta.</b> Quem já tem conta e só vai entrar não vê o aviso.</p>
+  <p>Dá para ficar só com o 1, ou com o 1 e o 3. O 2 é reforço no último toque antes de criar.</p>
+</footer>

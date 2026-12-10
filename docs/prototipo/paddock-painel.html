@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do paddock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Esboço da aba Painel do paddock (líder e moderador com a permissão "Ver painel"). Dados de exemplo. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --roxo: #a77bf3;
+  --exclusivo: #e9b949; --exclusivo-txt: #2a1d05; --acc: #8fbf4a; --acc-txt: #142008;
+  --mesa: #0e0a07; --fonte: 'Saira', system-ui, sans-serif;
+  --ignicao: #ff5a2a; --combustao: #ee8a2c; --chama: #e9b949; --faisca: #8fb7d9;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mesa); color: var(--creme); font-family: var(--fonte); font-size: 14px;
+  padding: 20px 16px 40px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.topo-esboco { max-width: 1040px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; }
+.topo-esboco h1 { font-size: 1.35rem; margin: 0; font-stretch: 112%; font-weight: 700; }
+.topo-esboco h1 span { color: var(--laranja); }
+.topo-esboco p { margin: 2px 0 0; color: var(--creme-3); font-size: .85rem; }
+.controles { margin-left: auto; display: flex; flex-direction: column; gap: 4px; }
+.controles > span { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--creme-3); }
+.seg-ctl { display: flex; flex-wrap: wrap; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg-ctl button { background: none; border: 0; padding: 5px 12px; border-radius: 999px; font-size: .82rem; color: var(--creme-2); }
+.seg-ctl button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); font-weight: 650; }
+.palco { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 390px 1fr; gap: 28px; align-items: start; }
+@media (max-width: 820px) { .palco { grid-template-columns: 1fr; } .tel { margin: 0 auto; } }
+.tel { width: 100%; max-width: 390px; height: 800px; border: 1px solid var(--linha); border-radius: 28px; overflow: hidden; position: relative;
+  background: radial-gradient(140% 50% at 50% -10%, rgb(238 138 44 / .14), transparent 70%), var(--breu); box-shadow: 0 30px 80px rgb(0 0 0 / .5); display: flex; flex-direction: column; }
+.tel-rola { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.tel-rola::-webkit-scrollbar { display: none; }
+
+/* cabeçalho do paddock (compacto) e abas */
+.pd-cab { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 16px 16px 10px; }
+.esc { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-stretch: 120%; font-size: .74rem;
+  background: linear-gradient(160deg, #6a8f3a, #2c4a1c); color: #f0f7df; box-shadow: 0 0 0 2px var(--breu), 0 0 0 4px var(--acc); }
+.pd-cab b { font-size: 1.05rem; font-stretch: 108%; display: block; }
+.pd-cab small { color: var(--creme-3); font-size: .74rem; }
+.mais { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--breu-2); font-size: 1.1rem; }
+.abas { display: flex; margin: 4px 12px 0; background: var(--breu-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.abas button { flex: 1; border: 0; background: none; padding: 7px 2px; border-radius: 8px; font-size: .78rem; color: var(--creme-3); position: relative; }
+.abas button[aria-pressed="true"] { background: var(--breu-3); color: var(--creme); font-weight: 650; }
+.abas button[aria-pressed="true"]::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 2px; border-radius: 2px; background: var(--acc); }
+.miolo { padding: 14px 16px 28px; display: grid; gap: 14px; }
+
+.pilulas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pilulas button { flex: none; border: 1px solid var(--linha); background: none; padding: 5px 12px; border-radius: 999px; font-size: .78rem; color: var(--creme-2); }
+.pilulas button[aria-pressed="true"] { background: var(--creme); color: var(--breu); border-color: var(--creme); font-weight: 650; }
+.rotulo { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--creme-3); font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+.rotulo button { border: 0; background: none; padding: 0; color: var(--laranja); font-size: .72rem; text-transform: none; letter-spacing: 0; }
+.cartao { background: var(--breu-2); border-radius: 12px; padding: 12px 14px; }
+
+/* números grandes */
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi { background: var(--breu-2); border-radius: 12px; padding: 10px 12px; }
+.kpi small { display: block; font-size: .7rem; color: var(--creme-3); }
+.kpi b { font-size: 1.55rem; font-stretch: 110%; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi i { font-style: normal; font-size: .72rem; margin-left: 4px; }
+.sobe { color: var(--verde); } .desce { color: var(--vermelho); }
+
+/* barras da atividade */
+.barras { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 96px; margin-top: 8px; }
+.barras div { display: grid; gap: 3px; justify-items: center; height: 100%; align-content: end; }
+.barras span { width: 100%; border-radius: 4px 4px 1px 1px; background: var(--laranja); opacity: .85; min-height: 2px; }
+.barras div:last-child span { opacity: 1; background: linear-gradient(var(--laranja), #b9621a); }
+.barras em { font-style: normal; font-size: .62rem; color: var(--creme-3); }
+.barras strong { font-size: .64rem; color: var(--creme-2); font-weight: 600; }
+
+/* alertas */
+.alertas { display: grid; gap: 6px; }
+.alerta { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; background: var(--breu-2); border-radius: 10px; padding: 9px 12px; border: 0; text-align: left; width: 100%; }
+.alerta .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; background: var(--breu-3); }
+.alerta b { font-size: .86rem; font-weight: 600; display: block; }
+.alerta small { color: var(--creme-3); font-size: .72rem; }
+.alerta .n { font-weight: 700; font-size: 1rem; }
+.alerta.ruim .ic { background: rgb(224 69 43 / .18); color: var(--vermelho); }
+.alerta.bom .ic { background: rgb(111 191 115 / .16); color: var(--verde); }
+
+/* ranking interno */
+.rank { display: grid; }
+.rk { display: grid; grid-template-columns: 20px 34px 1fr auto; gap: 10px; align-items: center; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--linha); background: none; text-align: left; width: 100%; }
+.rk:last-child { border-bottom: 0; }
+.rk .pos { color: var(--creme-3); font-size: .78rem; font-variant-numeric: tabular-nums; text-align: right; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .74rem; background: var(--breu-3); box-shadow: 0 0 0 2px var(--div, var(--linha)); }
+.rk b { font-size: .88rem; font-weight: 600; display: block; }
+.rk small { color: var(--creme-3); font-size: .72rem; }
+.rk .val { text-align: right; font-variant-numeric: tabular-nums; }
+.rk .val b { font-size: .95rem; }
+.medidor { height: 4px; border-radius: 2px; background: var(--breu-3); margin-top: 4px; width: 64px; margin-left: auto; overflow: hidden; }
+.medidor i { display: block; height: 100%; background: var(--laranja); }
+.estrela { color: var(--exclusivo); font-size: .72rem; }
+
+/* ficha do membro (folha) */
+.fundo-folha { position: absolute; inset: 0; background: rgb(0 0 0 / .55); display: none; z-index: 5; }
+.folha { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; background: var(--breu); border-radius: 20px 20px 0 0; border-top: 1px solid var(--linha); overflow-y: auto; scrollbar-width: none; z-index: 6; display: none; }
+.folha.aberta, .fundo-folha.aberta { display: block; }
+.puxador { width: 40px; height: 4px; border-radius: 2px; background: var(--linha); margin: 8px auto 4px; }
+.ficha-cab { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 8px 16px 12px; }
+.ficha-cab .av { width: 54px; height: 54px; font-size: .95rem; box-shadow: 0 0 0 3px var(--div); }
+.ficha-cab b { font-size: 1.1rem; display: block; }
+.ficha-cab small { color: var(--creme-3); font-size: .74rem; }
+.chip { display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; background: var(--breu-3); color: var(--creme-2); }
+.chip.apo { background: var(--exclusivo); color: var(--exclusivo-txt); }
+.chip.div { background: var(--div); color: var(--breu); }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.trio div { background: var(--breu-2); border-radius: 10px; padding: 8px 10px; }
+.trio small { display: block; font-size: .66rem; color: var(--creme-3); }
+.trio b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.semanas { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-top: 6px; }
+.semanas i { aspect-ratio: 1; border-radius: 3px; background: var(--breu-3); }
+.semanas i[data-n="1"] { background: rgb(238 138 44 / .35); }
+.semanas i[data-n="2"] { background: rgb(238 138 44 / .65); }
+.semanas i[data-n="3"] { background: var(--laranja); }
+.legenda { display: flex; justify-content: space-between; font-size: .64rem; color: var(--creme-3); margin-top: 4px; }
+.pilha { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 8px; background: var(--breu-3); }
+.pilha i { display: block; height: 100%; }
+.pilha-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .7rem; color: var(--creme-2); margin-top: 6px; }
+.pilha-leg span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+.linhas-dado { display: grid; }
+.linhas-dado div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--linha); font-size: .84rem; }
+.linhas-dado div:last-child { border-bottom: 0; }
+.linhas-dado span { color: var(--creme-3); }
+.linhas-dado b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.forma { display: flex; gap: 4px; }
+.forma i { font-style: normal; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: .72rem; font-weight: 700; background: var(--breu-3); }
+.forma i.p1 { background: var(--exclusivo); color: var(--exclusivo-txt); }
+.forma i.pod { background: rgb(238 138 44 / .3); }
+.forma i.dnf { background: rgb(224 69 43 / .25); color: var(--vermelho); font-size: .6rem; }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 16px 20px; }
+.acoes button { border: 1px solid var(--linha); background: var(--breu-2); padding: 10px; border-radius: 10px; font-size: .84rem; }
+.acoes .prim { background: var(--laranja); color: var(--breu); border-color: var(--laranja); font-weight: 650; }
+
+/* ritmo por pista */
+.sel-pista { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; background: var(--breu-2); border-radius: 10px; padding: 10px 12px; border: 0; width: 100%; text-align: left; }
+.sel-pista b { display: block; font-size: .92rem; }
+.sel-pista small { color: var(--creme-3); font-size: .72rem; }
+.ritmo { display: grid; }
+.rt { display: grid; grid-template-columns: 20px 1fr 76px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.rt:last-child { border-bottom: 0; }
+.rt .pos { color: var(--creme-3); font-size: .78rem; text-align: right; }
+.rt b { font-size: .86rem; font-weight: 600; }
+.rt .gap { height: 5px; border-radius: 3px; background: var(--breu-3); margin-top: 4px; overflow: hidden; }
+.rt .gap i { display: block; height: 100%; background: var(--roxo); }
+.rt .tempo { text-align: right; font-variant-numeric: tabular-nums; font-size: .86rem; }
+.rt .tempo small { display: block; color: var(--creme-3); font-size: .68rem; }
+.rt.melhor .tempo { color: var(--roxo); font-weight: 700; }
+.corte { display: flex; align-items: center; gap: 8px; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--exclusivo); padding: 6px 0 2px; }
+.corte::before, .corte::after { content: ''; flex: 1; height: 1px; background: rgb(233 185 73 / .4); }
+.corte.prata { color: var(--creme-2); } .corte.prata::before, .corte.prata::after { background: var(--linha); }
+
+/* visão Geral | Campeonatos e origem */
+.visao { display: flex; background: var(--breu-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.visao button { flex: 1; border: 0; background: none; padding: 7px; border-radius: 999px; font-size: .84rem; color: var(--creme-3); }
+.visao button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); font-weight: 650; }
+.origem { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.origem button { border: 1px solid var(--linha); background: var(--breu-2); border-radius: 12px; padding: 9px 12px; text-align: left; }
+.origem button[aria-pressed="true"] { border-color: var(--laranja); box-shadow: inset 0 0 0 1px var(--laranja); }
+.origem small { display: block; font-size: .7rem; color: var(--creme-3); }
+.origem b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.origem i { font-style: normal; font-size: .7rem; color: var(--creme-3); margin-left: 4px; }
+.barras span.lid { background: var(--acc); }
+.barras .duas { display: flex; flex-direction: column; justify-content: end; width: 100%; height: 70%; gap: 1px; }
+.barras .duas span { border-radius: 0; }
+.barras .duas span:first-child { border-radius: 4px 4px 0 0; }
+.leg2 { display: flex; gap: 12px; font-size: .68rem; color: var(--creme-2); margin-top: 8px; }
+.leg2 span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+
+/* campeonato */
+.camp-cab { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--breu-2); border-radius: 12px; padding: 10px 12px; border: 0; width: 100%; text-align: left; }
+.camp-cab b { display: block; font-size: .95rem; }
+.camp-cab small { color: var(--creme-3); font-size: .72rem; }
+.etapas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px; }
+.etapas span { height: 6px; border-radius: 3px; background: var(--breu-3); }
+.etapas span.feita { background: var(--laranja); }
+.etapas span.prox { background: repeating-linear-gradient(90deg, var(--laranja) 0 3px, transparent 3px 6px); }
+.tab-camp { display: grid; }
+.tc { display: grid; grid-template-columns: 18px 1fr repeat(6, 22px) 36px; gap: 4px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--linha); font-size: .76rem; }
+.tc:last-child { border-bottom: 0; }
+.tc.cab { color: var(--creme-3); font-size: .64rem; text-transform: uppercase; letter-spacing: .06em; }
+.tc .pos { color: var(--creme-3); text-align: right; }
+.tc b { font-weight: 600; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc i { font-style: normal; height: 22px; border-radius: 5px; display: grid; place-items: center; font-size: .66rem; font-weight: 700; background: var(--breu-3); color: var(--creme-2); }
+.tc i.p1 { background: var(--exclusivo); color: var(--exclusivo-txt); }
+.tc i.pod { background: rgb(238 138 44 / .3); color: var(--creme); }
+.tc i.dns { background: rgb(224 69 43 / .25); color: var(--vermelho); font-size: .56rem; }
+.tc i.vaz { background: none; border: 1px dashed var(--linha); }
+.tc .pts { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tc.cab .pts, .tc.cab span { font-weight: 400; text-align: center; }
+.candidatos { display: grid; gap: 0; }
+
+/* lado direito */
+.notas { display: grid; gap: 14px; }
+.notas section { background: var(--breu-2); border: 1px solid var(--linha); border-radius: 14px; padding: 16px 18px; }
+.notas h2 { margin: 0 0 8px; font-size: 1rem; font-stretch: 110%; }
+.notas h2 span { color: var(--laranja); }
+.notas ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--creme-2); line-height: 1.45; }
+.notas b { color: var(--creme); }
+.notas .pergunta { border-color: rgb(238 138 44 / .5); }
+.notas code { font-size: .82em; background: var(--breu-3); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header class="topo-esboco">
+  <div>
+    <h1>Painel do <span>paddock</span></h1>
+    <p>Esboço · aba nova para o líder e o moderador com "Ver painel" · dados de exemplo</p>
+  </div>
+  <div class="controles">
+    <span>Tela</span>
+    <div class="seg-ctl" id="ctl-tela">
+      <button data-tela="resumo" aria-pressed="true">Geral</button>
+      <button data-tela="camp" aria-pressed="false">Campeonatos</button>
+      <button data-tela="ficha" aria-pressed="false">Ficha do membro</button>
+      <button data-tela="ritmo" aria-pressed="false">Ritmo por pista</button>
+    </div>
+  </div>
+</header>
+
+<main class="palco">
+  <div class="tel">
+    <div class="tel-rola" id="rola">
+      <div class="pd-cab">
+        <div class="esc">MDC</div>
+        <div><b>Exemplo Racing</b><small>48 membros · 6 lobbies</small></div>
+        <button class="mais" aria-label="Mais">⋯</button>
+      </div>
+      <nav class="abas" aria-label="Abas do paddock">
+        <button aria-pressed="false">Lobbies</button>
+        <button aria-pressed="false">Campeonato</button>
+        <button aria-pressed="false">Membros</button>
+        <button aria-pressed="true">Painel</button>
+        <button aria-pressed="false">Gestão</button>
+      </nav>
+      <div class="miolo" id="miolo"></div>
+    </div>
+    <div class="fundo-folha" id="fundo"></div>
+    <div class="folha" id="folha"></div>
+  </div>
+
+  <aside class="notas" id="notas"></aside>
+</main>
+
+<script>
+// ---------- dados de exemplo ----------
+const DIV = { ign: ['Ignição', 'var(--ignicao)'], com: ['Combustão', 'var(--combustao)'], cha: ['Chama', 'var(--chama)'], fai: ['Faísca', 'var(--faisca)'], sem: ['Sem divisão', 'var(--linha)'] };
+// corridas, entrou no grid, largou, DNS, saiu antes, posição média, vitórias, pódios, dias sem correr, procedentes, PI, divisão, apoiador, host, ritmo Interlagos (ms)
+const M = [
+  ['Raposa_Veloz', 22, 24, 23, 0, 1, 3.1, 5, 11, 1, 0, 1612.4, 'ign', 1, 4, 81210, 'Volante'],
+  ['TurboCaatinga', 19, 22, 19, 2, 1, 4.6, 2, 7, 2, 1, 1544.0, 'com', 1, 2, 81880, 'Volante'],
+  ['Xique_Racer', 17, 18, 18, 0, 0, 5.2, 1, 5, 0, 0, 1498.7, 'com', 0, 6, 82050, 'Controle'],
+  ['Sertao_07', 15, 17, 15, 1, 1, 6.8, 0, 3, 3, 0, 1402.2, 'cha', 1, 0, 82740, 'Controle'],
+  ['NordesteGT', 14, 15, 14, 0, 1, 3.9, 3, 8, 1, 0, 1576.9, 'ign', 0, 1, 81390, 'Volante'],
+  ['Pista_Seca', 12, 16, 12, 3, 1, 8.1, 0, 1, 5, 2, 1288.5, 'fai', 0, 0, 83920, 'Controle'],
+  ['Asa_Branca_RT', 11, 11, 11, 0, 0, 5.9, 1, 4, 2, 0, 1455.0, 'cha', 1, 3, 82410, 'Volante'],
+  ['Cangaço_Motor', 9, 12, 9, 2, 1, 7.4, 0, 1, 9, 1, 1349.8, 'cha', 0, 0, 83300, 'Controle'],
+  ['Vento_Sertão', 6, 6, 6, 0, 0, 6.2, 0, 2, 16, 0, 1410.3, 'cha', 1, 0, 82990, 'Volante'],
+  ['Baião_Speed', 4, 7, 4, 2, 1, 9.5, 0, 0, 22, 1, 1236.1, 'fai', 0, 0, 84650, 'Controle'],
+  ['Juazeiro_GT', 2, 2, 2, 0, 0, 7.0, 0, 0, 27, 0, 1300.0, 'sem', 0, 0, 0, 'Controle'],
+  ['Forró_Lap', 0, 1, 0, 1, 0, 0, 0, 0, 41, 0, 1200.0, 'sem', 0, 0, 0, 'Controle'],
+].map(([psn, corridas, grid, largou, dns, saiu, posMedia, vit, pod, diasSem, proc, pi, div, apo, host, ritmo, equip]) =>
+  ({ psn, corridas, grid, largou, dns, saiu, posMedia, vit, pod, diasSem, proc, pi, div, apo, host, ritmo, equip,
+     presenca: grid ? Math.round(100 * largou / grid) : 0 }))
+  // Frequência por origem: lobbies privados do paddock (qualquer membro cria) e lobbies públicos do líder.
+  .map((m) => { const priv = Math.round(m.corridas * (0.45 + ((m.pi * 13) % 35) / 100)); return { ...m, priv, lid: m.corridas - priv }; });
+const ORIGENS = { tudo: 'Tudo', priv: 'Lobbies do paddock', lid: 'Lobbies do líder' };
+const corridasDe = (m) => estado.origem === 'priv' ? m.priv : estado.origem === 'lid' ? m.lid : m.corridas;
+const SEM_PRIV = { d30: [6, 9, 8, 11, 10, 13, 12, 15], turno: [0, 0, 0, 0, 7, 10, 12, 15], tudo: [4, 6, 9, 8, 11, 10, 13, 15] };
+
+// Campeonatos do paddock (exemplo): 6 etapas, 4 feitas. Célula = posição, 'DNS', '—' (não correu, sem DNS) ou '' (etapa por vir).
+const CAMPS = [
+  { nome: 'Copa Exemplo · Gr.3', info: 'Etapa 5 de 6 · sáb 21/11 21:00 · 18 inscritos', feitas: 4, linhas: [
+    ['Raposa_Veloz', ['1', '2', '1', '3']], ['NordesteGT', ['2', '1', '4', '1']], ['TurboCaatinga', ['3', 'DNS', '2', '2']],
+    ['Xique_Racer', ['4', '3', '3', '5']], ['Asa_Branca_RT', ['6', '4', '5', '4']], ['Sertao_07', ['5', '6', '—', '6']],
+    ['Cangaço_Motor', ['8', '5', '7', 'DNS']], ['Pista_Seca', ['7', 'DNS', 'DNS', '8']], ['Vento_Sertão', ['—', '7', '6', '—']] ] },
+  { nome: 'Endurance do Sertão · Gr.4', info: 'Encerrado · 3 etapas · 12 inscritos', feitas: 3, total: 3, linhas: [
+    ['NordesteGT', ['1', '1', '2']], ['Raposa_Veloz', ['2', '3', '1']], ['Xique_Racer', ['3', '2', '3']],
+    ['TurboCaatinga', ['4', '4', 'DNS']], ['Asa_Branca_RT', ['5', 'DNS', '4']] ] },
+];
+const PONTOS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const pts = (c) => /^\d+$/.test(c) ? (PONTOS[+c - 1] || 0) : 0;
+
+const PERIODOS = { d30: '30 dias', turno: 'Turno 2', tudo: 'Desde que entrou' };
+const FATOR = { d30: 1, turno: 0.6, tudo: 3.4 };
+const SEMANAS = { d30: [9, 14, 12, 18, 16, 21, 19, 24], turno: [0, 0, 0, 0, 11, 16, 19, 24], tudo: [6, 9, 14, 12, 18, 16, 21, 24] };
+const ROT_SEM = ['21/9', '28/9', '5/10', '12/10', '19/10', '26/10', '2/11', '9/11'];
+
+const METRICAS = {
+  freq:   { rotulo: 'Frequência', valor: (m, f) => Math.round(corridasDe(m) * f), fmt: (v) => `${v}`, sub: (m) => `${m.priv} paddock · ${m.lid} líder · ${m.diasSem <= 1 ? 'hoje' : `há ${m.diasSem} d`}`, desc: true, un: 'corridas' },
+  camp:   { rotulo: 'Campeonatos', valor: (m) => CAMPS.reduce((s, c) => s + (c.linhas.some((l) => l[0] === m.psn) ? 1 : 0), 0), fmt: (v) => `${v}`, sub: (m) => {
+            const cel = CAMPS.flatMap((c) => (c.linhas.find((l) => l[0] === m.psn) || [, []])[1]);
+            return cel.length ? `${cel.filter((x) => /^\d/.test(x)).length} de ${cel.length} etapas` : 'não correu'; }, desc: true, un: '' },
+  pres:   { rotulo: 'Presença', valor: (m) => m.grid ? m.presenca : -1, fmt: (v) => v < 0 ? '—' : `${v}%`, sub: (m) => `${m.dns} DNS · ${m.saiu} saídas`, desc: true, un: 'largou' },
+  pos:    { rotulo: 'Posição média', valor: (m) => m.posMedia || 99, fmt: (v) => v === 99 ? '—' : `${v.toFixed(1).replace('.', ',')}º`, sub: (m) => `${m.vit} vit · ${m.pod} pód`, desc: false, un: '' },
+  pi:     { rotulo: 'PI', valor: (m) => m.pi, fmt: (v) => v.toFixed(0), sub: (m) => DIV[m.div][0], desc: true, un: '' },
+  cond:   { rotulo: 'Conduta', valor: (m) => m.proc, fmt: (v) => v ? `${v}` : '✓', sub: (m) => m.proc ? 'procedentes' : 'limpo', desc: false, un: '' },
+  host:   { rotulo: 'Host', valor: (m) => m.host, fmt: (v) => `${v}`, sub: () => 'lobbies criados', desc: true, un: '' },
+};
+
+let estado = { tela: 'resumo', periodo: 'd30', metrica: 'freq', filtro: 'todos', membro: 'TurboCaatinga', pista: 0, origem: 'tudo', camp: 0 };
+const visao = () => `<div class="visao">
+  <button data-tela="resumo" aria-pressed="${estado.tela !== 'camp'}">Geral</button>
+  <button data-tela="camp" aria-pressed="${estado.tela === 'camp'}">Campeonatos</button></div>`;
+
+const ini = (psn) => psn.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+const av = (m) => `<span class="av" style="--div:${DIV[m.div][1]}">${ini(m.psn)}</span>`;
+const pilulas = (opcoes, atual, chave) => `<div class="pilulas">${Object.entries(opcoes).map(([k, v]) =>
+  `<button data-${chave}="${k}" aria-pressed="${k === atual}">${v}</button>`).join('')}</div>`;
+const tempo = (ms) => { const s = ms / 1000; return `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0').replace('.', ',')}`; };
+
+// ---------- tela: resumo ----------
+function telaResumo() {
+  const f = FATOR[estado.periodo];
+  const ativos = M.filter((m) => m.diasSem <= 14).length;
+  const soma = (k) => Math.round(M.reduce((s, m) => s + m[k], 0) * f);
+  const corridas = Math.round(M.reduce((s, m) => s + corridasDe(m), 0) * f);
+  const grid = M.reduce((s, m) => s + m.grid, 0), largou = M.reduce((s, m) => s + m.largou, 0);
+  const sem = SEMANAS[estado.periodo], max = Math.max(...sem), semP = SEM_PRIV[estado.periodo];
+  const barra = (n, i) => {
+    const p = semP[i], l = n - p;
+    const mostra = estado.origem === 'priv' ? p : estado.origem === 'lid' ? l : n;
+    const hP = estado.origem === 'lid' ? 0 : Math.round(100 * p / max), hL = estado.origem === 'priv' ? 0 : Math.round(100 * l / max);
+    return `<div><strong>${mostra || ''}</strong><span class="duas"><span class="lid" style="height:${hL}%"></span><span style="height:${hP}%"></span></span><em>${ROT_SEM[i]}</em></div>`;
+  };
+  const inativos = M.filter((m) => m.diasSem > 14), dnsAlto = M.filter((m) => m.dns >= 2), novos = 3;
+
+  const met = METRICAS[estado.metrica];
+  let lista = M.filter((m) => estado.filtro === 'todos' || (estado.filtro === 'apo' ? m.apo : !m.apo));
+  lista = lista.slice().sort((a, b) => met.desc ? met.valor(b, f) - met.valor(a, f) : met.valor(a, f) - met.valor(b, f));
+  const topo = Math.max(...lista.map((m) => Math.max(0, met.valor(m, f)))) || 1;
+
+  const orig = (k, rot, n) => `<button data-origem="${k}" aria-pressed="${estado.origem === k}"><small>${rot}</small><b>${n}</b><i>corridas</i></button>`;
+  return `
+    ${visao()}
+    ${pilulas(PERIODOS, estado.periodo, 'periodo')}
+    <div class="origem">
+      ${orig(estado.origem === 'priv' ? 'tudo' : 'priv', 'Lobbies do paddock', soma('priv'))}
+      ${orig(estado.origem === 'lid' ? 'tudo' : 'lid', 'Lobbies do líder', soma('lid'))}
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Membros ativos</small><b>${ativos}<i>/ 48</i></b></div>
+      <div class="kpi"><small>Corridas do paddock</small><b>${corridas}<i class="sobe">▲ 18%</i></b></div>
+      <div class="kpi"><small>Presença</small><b>${Math.round(100 * largou / grid)}%<i class="desce">▼ 2</i></b></div>
+      <div class="kpi"><small>Corridas por ativo</small><b>${(corridas / ativos).toFixed(1).replace('.', ',')}</b></div>
+    </div>
+
+    <div class="cartao">
+      <div class="rotulo">Corridas por semana <span style="text-transform:none;letter-spacing:0">${ORIGENS[estado.origem]}</span></div>
+      <div class="barras">${sem.map(barra).join('')}</div>
+      <div class="leg2"><span style="--c:var(--laranja)">Do paddock</span><span style="--c:var(--acc)">Do líder</span></div>
+    </div>
+
+    <div class="rotulo">Atenção</div>
+    <div class="alertas">
+      <button class="alerta ruim" data-filtro-alerta="inativo"><span class="ic">⏸</span><span><b>Sumidos há 14+ dias</b><small>${inativos.map((m) => m.psn).slice(0, 2).join(', ')}…</small></span><span class="n">${inativos.length}</span></button>
+      <button class="alerta ruim"><span class="ic">!</span><span><b>DNS em alta</b><small>2 ou mais no período</small></span><span class="n">${dnsAlto.length}</span></button>
+      <button class="alerta bom"><span class="ic">+</span><span><b>Entraram no período</b><small>Já correram 1 ou mais</small></span><span class="n">${novos}</span></button>
+    </div>
+
+    <div class="rotulo">Membros <span style="text-transform:none;letter-spacing:0">ordenar por</span></div>
+    ${pilulas(Object.fromEntries(Object.entries(METRICAS).map(([k, v]) => [k, v.rotulo])), estado.metrica, 'metrica')}
+    ${pilulas({ todos: 'Todos', apo: '★ Apoiadores', pil: 'Pilotos' }, estado.filtro, 'filtro')}
+    <div class="cartao rank">
+      ${lista.map((m, i) => {
+        const v = met.valor(m, f);
+        return `<button class="rk" data-membro="${m.psn}">
+          <span class="pos">${i + 1}</span>${av(m)}
+          <span><b>${m.psn} ${m.apo ? '<span class="estrela">★</span>' : ''}</b><small>${met.sub(m)}</small></span>
+          <span class="val"><b>${met.fmt(v)}</b>${met.desc && v >= 0 ? `<div class="medidor"><i style="width:${Math.round(100 * v / topo)}%"></i></div>` : ''}</span>
+        </button>`; }).join('')}
+    </div>
+    <div class="rotulo"><span></span><button>Baixar planilha ↓</button></div>`;
+}
+
+// ---------- folha: ficha do membro ----------
+function fichaHTML(m) {
+  const f = FATOR[estado.periodo];
+  const sem = Array.from({ length: 12 }, (_, i) => Math.max(0, Math.min(3, Math.round((m.corridas / 6) * Math.abs(Math.sin(i * 1.7 + m.pi)) + (i > 8 ? 1 : 0) - (m.diasSem > 14 && i > 9 ? 3 : 0)))));
+  const fin = m.largou - Math.min(2, m.saiu) - m.proc, dnf = m.largou - fin;
+  const total = m.grid || 1;
+  const forma = ['1', '3', '2', 'DNF', '5', '2', '4', '1'].slice(0, Math.min(8, m.corridas));
+  return `
+    <div class="puxador"></div>
+    <div class="ficha-cab" style="--div:${DIV[m.div][1]}">
+      ${av(m)}
+      <div><b>${m.psn}</b><small><span class="chip div">${DIV[m.div][0]}</span> ${m.apo ? '<span class="chip apo">★ Apoiador</span>' : '<span class="chip">Piloto</span>'} · ${m.equip}</small></div>
+      <button class="mais" data-fechar aria-label="Fechar">✕</button>
+    </div>
+    <div class="miolo" style="padding-top:0">
+      ${pilulas(PERIODOS, estado.periodo, 'periodo')}
+      <div class="trio">
+        <div><small>Corridas</small><b>${Math.round(m.corridas * f)}</b></div>
+        <div><small>Presença</small><b>${m.presenca}%</b></div>
+        <div><small>Pos. média</small><b>${m.posMedia ? m.posMedia.toFixed(1).replace('.', ',') : '—'}</b></div>
+      </div>
+
+      <div class="cartao">
+        <div class="rotulo">Frequência <span style="text-transform:none;letter-spacing:0">${m.diasSem <= 1 ? 'correu hoje' : `última há ${m.diasSem} d`}</span></div>
+        <div class="semanas">${sem.map((n) => `<i data-n="${n}"></i>`).join('')}</div>
+        <div class="legenda"><span>12 semanas atrás</span><span>esta semana</span></div>
+      </div>
+
+      <div class="cartao">
+        <div class="rotulo">Assiduidade</div>
+        <div class="pilha">
+          <i style="width:${100 * fin / total}%;background:var(--verde)"></i>
+          <i style="width:${100 * dnf / total}%;background:var(--laranja)"></i>
+          <i style="width:${100 * m.saiu / total}%;background:var(--creme-3)"></i>
+          <i style="width:${100 * m.dns / total}%;background:var(--vermelho)"></i>
+        </div>
+        <div class="pilha-leg">
+          <span style="--c:var(--verde)">Terminou ${fin}</span><span style="--c:var(--laranja)">DNF/DSQ ${dnf}</span>
+          <span style="--c:var(--creme-3)">Saiu antes ${m.saiu}</span><span style="--c:var(--vermelho)">DNS ${m.dns}</span>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="rotulo">Últimas corridas</div>
+        <div class="forma" style="margin-top:6px">${forma.map((p) => `<i class="${p === '1' ? 'p1' : p === 'DNF' ? 'dnf' : +p <= 3 ? 'pod' : ''}">${p}</i>`).join('')}</div>
+      </div>
+
+      <div class="cartao linhas-dado">
+        <div><span>Lobbies do paddock · do líder</span><b>${Math.round(m.priv * f)} · ${Math.round(m.lid * f)}</b></div>
+        <div><span>Etapas de campeonato</span><b>${METRICAS.camp.sub(m)}</b></div>
+        <div><span>Vitórias · pódios</span><b>${m.vit} · ${m.pod}</b></div>
+        <div><span>PI</span><b>${m.pi.toFixed(2).replace('.', ',')} <span class="sobe">▲ 38</span></b></div>
+        <div><span>Melhor volta média · Interlagos</span><b style="color:var(--roxo)">${m.ritmo ? tempo(m.ritmo) : '—'}</b></div>
+        <div><span>Confirma presença</span><b>em média 18 min antes</b></div>
+        <div><span>Lobbies criados (host)</span><b>${m.host}</b></div>
+        <div><span>Conduta</span><b>${m.proc ? `${m.proc} procedente${m.proc > 1 ? 's' : ''}` : 'limpo ✓'}</b></div>
+        <div><span>No paddock desde</span><b>02/10 · 45 dias</b></div>
+      </div>
+    </div>
+    <div class="acoes"><button>Ver perfil</button><button class="prim">${m.apo ? 'Tirar de apoiador' : '★ Marcar apoiador'}</button></div>`;
+}
+
+// ---------- tela: ritmo por pista ----------
+const PISTAS = [['Interlagos', '9 corridas no paddock'], ['Spa-Francorchamps', '6 corridas'], ['Suzuka', '4 corridas']];
+function telaRitmo() {
+  const [nome, info] = PISTAS[estado.pista];
+  const desloc = estado.pista * 37000 + (estado.pista === 2 ? -6000 : 0);
+  const lista = M.filter((m) => m.ritmo).map((m) => ({ ...m, t: m.ritmo + desloc + ((m.pi * 7 + estado.pista * 311) % 600) }))
+    .sort((a, b) => a.t - b.t);
+  const melhor = lista[0].t, pior = lista[lista.length - 1].t;
+  const metade = Math.ceil(lista.length / 2);
+  return `
+    ${visao()}
+    <div class="rotulo"><button data-tela="camp">‹ Campeonatos</button><span></span></div>
+    ${pilulas(PERIODOS, estado.periodo, 'periodo')}
+    <button class="sel-pista" data-trocar-pista><span><b>${nome}</b><small>${info}</small></span><span style="color:var(--creme-3)">Trocar ›</span></button>
+    <div class="pilulas"><button aria-pressed="true">Gr.3</button><button aria-pressed="false">Gr.4</button></div>
+    <div class="kpis">
+      <div class="kpi"><small>Volta mais rápida</small><b style="color:var(--roxo)">${tempo(melhor)}</b></div>
+      <div class="kpi"><small>Diferença 1º ao último</small><b>+${((pior - melhor) / 1000).toFixed(1).replace('.', ',')}s</b></div>
+    </div>
+    <div class="rotulo">Melhor volta média <span style="text-transform:none;letter-spacing:0">${lista.length} com tempo</span></div>
+    <div class="cartao ritmo">
+      <div class="corte">Ouro · ${metade}</div>
+      ${lista.map((m, i) => `${i === metade ? `<div class="corte prata">Prata · ${lista.length - metade}</div>` : ''}
+        <div class="rt ${i === 0 ? 'melhor' : ''}">
+          <span class="pos">${i + 1}</span>
+          <span><b>${m.psn}</b><div class="gap"><i style="width:${Math.max(6, 100 - Math.round(100 * (m.t - melhor) / (pior - melhor || 1)))}%"></i></div></span>
+          <span class="tempo">${tempo(m.t)}<small>${i ? `+${((m.t - melhor) / 1000).toFixed(3).replace('.', ',')}` : 'referência'}</small></span>
+        </div>`).join('')}
+    </div>
+    <div class="rotulo"><span>Divisão sugerida em 2 lobbies</span><button>Usar no campeonato ›</button></div>`;
+}
+
+// ---------- tela: campeonatos ----------
+function telaCamp() {
+  const c = CAMPS[estado.camp], total = c.total || 6;
+  const linhas = c.linhas.map(([psn, cel]) => ({ m: M.find((x) => x.psn === psn), cel, p: cel.reduce((s, x) => s + pts(x), 0),
+    correu: cel.filter((x) => /^\d/.test(x)).length, dns: cel.filter((x) => x === 'DNS').length })).sort((a, b) => b.p - a.p);
+  const presenca = Math.round(100 * linhas.reduce((s, l) => s + l.correu, 0) / (linhas.length * c.feitas));
+  const dnsTot = linhas.reduce((s, l) => s + l.dns, 0);
+  const lider = linhas[0], vice = linhas[1];
+  const fora = M.filter((m) => !c.linhas.some((l) => l[0] === m.psn) && m.diasSem <= 14);
+  const cel = (x) => x === '' ? '<i class="vaz"></i>' : `<i class="${x === '1' ? 'p1' : x === 'DNS' ? 'dns' : /^[23]$/.test(x) ? 'pod' : ''}">${x}</i>`;
+  return `
+    ${visao()}
+    <div class="pilulas">${CAMPS.map((k, i) => `<button data-camp="${i}" aria-pressed="${i === estado.camp}">${k.nome.split(' · ')[0]}</button>`).join('')}</div>
+    <div class="camp-cab"><span><b>${c.nome}</b><small>${c.info}</small>
+      <div class="etapas">${Array.from({ length: total }, (_, i) => `<span class="${i < c.feitas ? 'feita' : i === c.feitas ? 'prox' : ''}"></span>`).join('')}</div></span></div>
+    <div class="kpis">
+      <div class="kpi"><small>Presença nas etapas</small><b>${presenca}%</b></div>
+      <div class="kpi"><small>DNS no campeonato</small><b>${dnsTot}</b></div>
+      <div class="kpi"><small>Vantagem do líder</small><b>${lider.p - vice.p}<i>pts</i></b></div>
+      <div class="kpi"><small>Ainda em jogo</small><b>${(total - c.feitas) * 25}<i>pts</i></b></div>
+    </div>
+
+    <div class="rotulo">Classificação <span style="text-transform:none;letter-spacing:0">25-18-15-12-10…</span></div>
+    <div class="cartao tab-camp">
+      <div class="tc cab"><span></span><span style="text-align:left">Piloto</span>${Array.from({ length: total }, (_, i) => `<span>E${i + 1}</span>`).join('')}${'<span></span>'.repeat(6 - total)}<span class="pts">Pts</span></div>
+      ${linhas.map((l, i) => `<button class="tc" data-membro="${l.m.psn}" style="border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;width:100%">
+        <span class="pos">${i + 1}</span><b>${l.m.psn}</b>
+        ${Array.from({ length: total }, (_, k) => cel(k < c.feitas ? l.cel[k] : '')).join('')}${'<span></span>'.repeat(6 - total)}
+        <span class="pts">${l.p}</span></button>`).join('')}
+    </div>
+
+    <div class="rotulo">Atenção</div>
+    <div class="alertas">
+      <button class="alerta ruim"><span class="ic">!</span><span><b>Faltaram a 2+ etapas</b><small>${linhas.filter((l) => c.feitas - l.correu >= 2).map((l) => l.m.psn).join(', ') || 'ninguém'}</small></span><span class="n">${linhas.filter((l) => c.feitas - l.correu >= 2).length}</span></button>
+      <button class="alerta bom"><span class="ic">+</span><span><b>Ativos fora do campeonato</b><small>${fora.map((m) => m.psn).join(', ') || 'ninguém'}</small></span><span class="n">${fora.length}</span></button>
+    </div>
+
+    <button class="sel-pista" data-tela="ritmo"><span><b>Ritmo por pista</b><small>Melhor volta média e divisão Ouro / Prata</small></span><span style="color:var(--creme-3)">›</span></button>
+    <div class="rotulo"><span></span><button>Baixar planilha ↓</button></div>`;
+}
+
+// ---------- notas do lado ----------
+const NOTAS = {
+  resumo: `
+    <section><h2>Aba <span>Painel</span> · visão Geral</h2><ul>
+      <li>Aba nova entre Membros e Gestão. Só aparece para o <b>líder</b> e o <b>moderador com a permissão "Ver painel"</b> (pílula nova nas permissões).</li>
+      <li>Duas visões no alto: <b>Geral</b> (o ranking do paddock) e <b>Campeonatos</b>.</li>
+    </ul></section>
+    <section><h2>O que <span>conta</span></h2><ul>
+      <li>Só duas origens: <b>lobbies do paddock</b> (os privados, criados por qualquer membro) e <b>lobbies do líder</b> (os públicos que o líder cria). Corrida em lobby público de outro host não entra.</li>
+      <li>Os dois cartões mostram o total de cada origem e servem de filtro: tocar em um filtra a tela toda (números, barras e ranking); tocar de novo volta a "Tudo".</li>
+      <li>O lobby privado criado pelo líder conta como <b>do paddock</b>, para não contar duas vezes.</li>
+      <li>Nas barras, laranja = do paddock, verde = do líder. No ranking, a linha diz "8 paddock · 6 líder".</li>
+      <li>As etapas de campeonato contam como lobby do paddock (são lobbies privados).</li>
+      <li><b>Período</b> no alto: 30 dias, turno atual, desde que entrou. Vale para tudo da tela e para a ficha.</li>
+      <li>4 números do paddock: <b>ativos</b> (correram em 14 dias), <b>corridas</b> com a variação contra o período anterior, <b>presença</b> (largou ÷ entrou no grid) e <b>corridas por ativo</b>.</li>
+      <li><b>Corridas por semana</b> em barras, 8 semanas.</li>
+    </ul></section>
+    <section><h2>Atenção</h2><ul>
+      <li>Atalhos que filtram a lista: <b>sumidos</b> há 14+ dias, <b>DNS em alta</b> (2+ no período) e <b>quem entrou</b> no período.</li>
+    </ul></section>
+    <section><h2>Ranking interno</h2><ul>
+      <li>Lista de todos os membros ordenada pela métrica escolhida: <b>Frequência, Presença, Posição média, PI, Campeonatos, Conduta, Host</b>. Filtro Todos / Apoiadores / Pilotos.</li>
+      <li>Anel do avatar na cor da divisão. Toque abre a <b>ficha</b>.</li>
+      <li><b>Baixar planilha</b>: os números de todos em CSV, para o líder montar o campeonato fora do site.</li>
+    </ul></section>
+    <section class="pergunta"><h2>Decidido</h2><ul>
+      <li>A origem filtra <b>frequência, presença e posição média</b>. O <b>PI</b> é o do piloto na plataforma e não muda com a origem.</li>
+      <li><b>Só quem é membro hoje.</b> Quem saiu não aparece.</li>
+      <li><b>Ativo</b> = correu (lobby do paddock ou do líder) nos últimos <b>14 dias</b>.</li>
+      <li>Competitivas e amistosas <b>juntas</b>.</li>
+      <li><b>Baixar planilha</b> para todos que veem o painel.</li>
+    </ul></section>`,
+  camp: `
+    <section><h2>Visão <span>Campeonatos</span></h2><ul>
+      <li>Pílulas com os campeonatos do paddock: o atual primeiro, depois os encerrados.</li>
+      <li>Cartão do campeonato com a próxima etapa e a barra das etapas (cheia = feita, tracejada = a próxima).</li>
+      <li>4 números: <b>presença nas etapas</b> (etapas corridas ÷ etapas feitas de quem está inscrito), <b>DNS</b>, <b>vantagem do líder</b> sobre o 2º e <b>pontos ainda em jogo</b>.</li>
+      <li><b>Classificação</b> com uma coluna por etapa: posição (dourado = vitória, laranja = pódio), DNS em vermelho, "—" para quem faltou sem DNS (o reserva) e tracejado para a etapa por vir. Toque no piloto abre a ficha.</li>
+      <li><b>Atenção</b>: quem faltou a 2 etapas ou mais, e os <b>membros ativos que não estão no campeonato</b> (convidar para o próximo).</li>
+      <li><b>Ritmo por pista</b> virou uma entrada desta visão, porque serve para dividir Ouro e Prata.</li>
+    </ul></section>
+    <section class="pergunta"><h2>Decidido</h2><ul>
+      <li>Classificação conforme o campeonato: <b>por PI</b> mostra uma classificação por divisão (Ouro, Prata…); <b>por inscrição</b> mostra uma só.</li>
+      <li><b>Só a tabela</b> por enquanto (sem gráfico de evolução).</li>
+      <li>"Pontos em jogo" = pontos do 1º lugar da tabela do campeonato × etapas que faltam.</li>
+    </ul></section>`,
+  ficha: `
+    <section><h2>Ficha do <span>membro</span></h2><ul>
+      <li>Folha que sobe ao tocar no membro (no Painel ou na aba Membros, para quem vê o painel).</li>
+      <li>3 números: <b>corridas, presença, posição média</b>.</li>
+      <li><b>Frequência</b> em quadradinhos de 12 semanas (mais forte = mais corridas) e a última corrida.</li>
+      <li><b>Assiduidade</b> numa barra: terminou, DNF/DSQ, saiu antes da largada, DNS. É o que mais pesa para escolher titulares.</li>
+      <li><b>Últimas corridas</b> com a posição (dourado = vitória).</li>
+      <li>Lista: vitórias e pódios, PI com a variação, <b>melhor volta média</b> na pista mais corrida, quanto tempo antes confirma presença, lobbies como host, conduta e há quanto tempo está no paddock.</li>
+      <li>Botões: Ver perfil e marcar ou tirar apoiador (o menu "⋯" da aba Membros continua).</li>
+    </ul></section>
+    <section class="pergunta"><h2>Decidido</h2><ul>
+      <li>Conduta: <b>só o número</b> de procedentes no período (sem a faixa da ficha de conduta, que continua do dono e dos comissários).</li>
+      <li><b>Controle ou volante</b> fica no topo.</li>
+    </ul></section>`,
+  ritmo: `
+    <section><h2>Ritmo <span>por pista</span></h2><ul>
+      <li>Escolhe a pista (só as que o paddock correu, da mais corrida para a menos) e vê a <b>melhor volta média</b> de cada membro nela, com a diferença para o mais rápido (roxo).</li>
+      <li>Vem de <code>melhor_volta_ms</code> do resultado (já guardado); quem não tem tempo na pista fica fora.</li>
+      <li>Corte <b>Ouro / Prata</b> pela metade, como sugestão para dividir os lobbies do campeonato.</li>
+      <li><b>Usar no campeonato</b>: leva essa ordem para o campeonato em rascunho (no lugar da divisão por PI). Etapa 2.</li>
+    </ul></section>
+    <section class="pergunta"><h2>Decidido</h2><ul>
+      <li>Separado por <b>pista e categoria</b> (pílulas Gr.3, Gr.4… das que o paddock correu naquela pista).</li>
+      <li><b>Média das melhores voltas</b> do piloto na pista e categoria, no período.</li>
+      <li><b>"Usar no campeonato"</b> fica para a etapa 2.</li>
+    </ul></section>`,
+};
+
+// ---------- montagem ----------
+function render() {
+  document.querySelectorAll('#ctl-tela button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tela === estado.tela));
+  document.getElementById('miolo').innerHTML = estado.tela === 'ritmo' ? telaRitmo() : estado.tela === 'camp' ? telaCamp() : telaResumo();
+  const aberta = estado.tela === 'ficha';
+  document.getElementById('folha').classList.toggle('aberta', aberta);
+  document.getElementById('fundo').classList.toggle('aberta', aberta);
+  if (aberta) document.getElementById('folha').innerHTML = fichaHTML(M.find((m) => m.psn === estado.membro));
+  document.getElementById('notas').innerHTML = NOTAS[estado.tela];
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, #fundo');
+  if (!b) return;
+  const d = b.dataset || {};
+  if (d.tela) estado.tela = d.tela;
+  else if (d.periodo) estado.periodo = d.periodo;
+  else if (d.metrica) estado.metrica = d.metrica;
+  else if (d.filtro) estado.filtro = d.filtro;
+  else if (d.origem) estado.origem = d.origem;
+  else if (d.camp) estado.camp = +d.camp;
+  else if (d.membro) { estado.membro = d.membro; estado.tela = 'ficha'; }
+  else if ('fechar' in d || b.id === 'fundo') estado.tela = 'resumo';
+  else if ('trocarPista' in d) estado.pista = (estado.pista + 1) % PISTAS.length;
+  else if (d.filtroAlerta) { estado.metrica = 'freq'; estado.filtro = 'todos'; }
+  else return;
+  render();
+});
+render();
+</script>
+</body>
+</html>

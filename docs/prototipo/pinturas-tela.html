@@ -1,0 +1,306 @@
+<title>Exposição das Pinturas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Esboço da exposição em stories (seção 79): tela cheia em pé, barrinhas no topo, toque nos lados; ao lado, a entrada e o resultado. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --amarelo: #f2c230; --verde: #6fbf73;
+  --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --texto: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f0b08; color: var(--creme); font-family: var(--texto);
+  padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.cab { max-width: 1180px; margin: 0 auto 24px; display: grid; gap: 6px; }
+.cab h1 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 2rem; text-wrap: balance; }
+.cab h1 b { color: var(--laranja); }
+.cab p { margin: 0; color: var(--creme-2); max-width: 72ch; line-height: 1.5; font-size: .92rem; }
+.telas { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.tela { display: grid; gap: 10px; min-width: 0; }
+.tela > h2 { margin: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 700; }
+.tela > h2 b { color: var(--laranja); }
+.nota { font-size: .8rem; color: var(--creme-3); line-height: 1.45; margin: 0; }
+
+/* ---- O story ---- */
+.story { position: relative; aspect-ratio: 9 / 16; max-width: 100%; border-radius: 26px; overflow: hidden; background: #000; user-select: none; -webkit-user-select: none; box-shadow: 0 20px 40px rgb(0 0 0 / .45); touch-action: manipulation; }
+.story canvas.foto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.story::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / .6), transparent 22%, transparent 58%, rgb(0 0 0 / .85)); }
+.barras { position: absolute; top: 12px; left: 10px; right: 10px; z-index: 3; display: flex; gap: 4px; }
+.barras i { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .3); overflow: hidden; }
+.barras i b { display: block; height: 100%; width: 0; background: #fff; }
+.cabeca { position: absolute; top: 24px; left: 12px; right: 12px; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: var(--breu); border: 2px solid #fff; }
+.cabeca .quem { display: grid; min-width: 0; line-height: 1.15; }
+.cabeca .quem b { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cabeca .quem small { font-size: .7rem; color: rgb(255 255 255 / .75); }
+.cabeca .cont { font-size: .72rem; font-weight: 700; color: rgb(255 255 255 / .8); font-variant-numeric: tabular-nums; }
+.cabeca button { width: 30px; height: 30px; border: 0; background: transparent; color: #fff; font-size: 1.3rem; cursor: pointer; }
+.toque { position: absolute; top: 70px; bottom: 120px; z-index: 2; border: 0; background: transparent; cursor: pointer; }
+.toque.esq { left: 0; width: 35%; }
+.toque.dir { right: 0; width: 65%; }
+.pe { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 3; display: grid; gap: 10px; }
+.pe .titulo { display: grid; gap: 2px; }
+.pe .titulo span { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); }
+.pe .titulo b { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.9rem; line-height: 1; text-wrap: balance; }
+.pe .titulo small { font-size: .78rem; color: rgb(255 255 255 / .75); }
+.votar { font: inherit; font-weight: 800; font-size: .95rem; border-radius: 999px; padding: .8rem; border: 0; background: var(--laranja); color: var(--breu); cursor: pointer; }
+.votar.meu { background: rgb(0 0 0 / .45); color: var(--laranja); box-shadow: inset 0 0 0 2px var(--laranja); }
+.votar.sua { background: rgb(0 0 0 / .45); color: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); cursor: default; }
+.posicao { display: inline-flex; align-items: baseline; gap: 8px; }
+.posicao em { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.1rem; padding: 0 .55rem; border-radius: 6px; background: rgb(0 0 0 / .55); }
+.posicao em.p1 { background: var(--amarelo); color: var(--breu); }
+.posicao strong { color: var(--amarelo); font-variant-numeric: tabular-nums; }
+.pausa { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; font-size: 2.4rem; opacity: 0; transition: opacity .15s; }
+.story.pausado .pausa { opacity: .8; }
+.estouro { position: absolute; left: 50%; top: 45%; z-index: 4; font-size: 4rem; transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none; }
+.estouro.on { animation: estouro .7s ease-out; }
+@keyframes estouro { 30% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+.botao:focus-visible, .votar:focus-visible, .toque:focus-visible, .cabeca button:focus-visible, .anel:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* ---- Entrada (página) ---- */
+.cel { background: var(--breu); border: 1px solid var(--linha); border-radius: 26px; padding: 18px 14px 22px; display: grid; gap: 14px; min-width: 0; box-shadow: 0 20px 40px rgb(0 0 0 / .4); }
+.voltar { color: var(--creme-2); font-size: .82rem; text-decoration: none; }
+.topo { display: grid; gap: 6px; }
+.topo h3 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.55rem; line-height: 1.05; }
+.selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.selo { display: inline-block; padding: .08rem .45rem; border-radius: 4px; border: 1px solid var(--linha); font-size: .72rem; font-weight: 700; color: var(--creme-2); }
+.selo.aberta { color: var(--verde); border-color: color-mix(in srgb, var(--verde) 55%, var(--linha)); }
+.aneis { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.anel { flex: none; display: grid; justify-items: center; gap: 4px; width: 64px; border: 0; background: none; color: var(--creme-2); font: inherit; font-size: .68rem; cursor: pointer; padding: 0; }
+.anel span { width: 60px; height: 60px; border-radius: 50%; padding: 3px; background: conic-gradient(var(--laranja), #7dff6a, var(--amarelo), var(--laranja)); }
+.anel.visto span { background: var(--linha); }
+.anel canvas { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--breu); display: block; }
+.anel small { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assistir { font: inherit; font-weight: 800; font-size: .95rem; border-radius: 10px; padding: .75rem; border: 0; background: var(--laranja); color: var(--breu); cursor: pointer; }
+.minha { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--laranja) 55%, var(--linha)); background: var(--breu-2); }
+.minha canvas { width: 48px; height: 64px; border-radius: 6px; display: block; }
+.minha span { display: grid; min-width: 0; font-size: .82rem; }
+.minha small { color: var(--creme-2); font-size: .74rem; }
+.botao { font: inherit; font-weight: 800; font-size: .78rem; border-radius: 6px; padding: .4rem .75rem; border: 1px solid var(--laranja); background: var(--laranja); color: var(--breu); cursor: pointer; }
+.botao.sec { background: transparent; color: var(--creme); border-color: var(--linha); }
+.vencedor { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--amarelo); background: color-mix(in srgb, var(--amarelo) 12%, var(--breu-2)); }
+.vencedor > span:first-child { font-size: 1.6rem; }
+.vencedor > span:last-child { display: grid; }
+.vencedor b { color: var(--laranja); }
+.vencedor small { color: var(--creme-2); font-size: .78rem; }
+.chamada { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--laranja) 45%, var(--linha)); background: var(--breu-2); }
+.chamada > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
+.chamada b { font-size: .9rem; }
+.chamada small { color: var(--creme-2); font-size: .75rem; }
+.chamada .acao { font-weight: 800; font-size: .78rem; color: var(--breu); background: var(--laranja); padding: .3rem .7rem; border-radius: 999px; }
+.chamada .mini-anel { width: 40px; height: 40px; border-radius: 50%; padding: 2px; background: conic-gradient(var(--laranja), #7dff6a, var(--amarelo), var(--laranja)); }
+.chamada .mini-anel canvas { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--breu-2); display: block; }
+.fantasma { height: 50px; border-radius: 12px; background: var(--breu-2); border: 1px dashed var(--linha); display: grid; place-items: center; color: var(--creme-3); font-size: .74rem; }
+.saud { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.3rem; }
+.modo { display: flex; gap: 6px; }
+.modo button { font: inherit; font-size: .74rem; font-weight: 700; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--breu-2); color: var(--creme-2); cursor: pointer; }
+.modo button.on { border-color: var(--laranja); color: var(--laranja); }
+@media (prefers-reduced-motion: reduce) { .estouro.on { animation: none; } }
+</style>
+
+<header class="cab">
+  <h1>Exposição em stories · <b>Copa GOJIRA</b></h1>
+  <p>Cada pintura vira um story em pé, tela cheia. As barrinhas no topo são as fotos daquele carro (até 3), que passam sozinhas a cada 5 s. Tocar à direita avança, à esquerda volta, segurar pausa, e depois da última foto entra o próximo piloto. O voto fica embaixo; tocar duas vezes na foto também vota. Pode testar aqui. Fotos e pilotos de exemplo.</p>
+</header>
+
+<main class="telas">
+  <section class="tela">
+    <h2><b>1</b> · O story</h2>
+    <div class="modo" role="group" aria-label="Momento"><button class="on" data-modo="votar">Votação aberta</button><button data-modo="resultado">Resultado</button></div>
+    <div class="story" id="story" tabindex="-1">
+      <canvas class="foto"></canvas>
+      <div class="barras"></div>
+      <div class="cabeca">
+        <span class="av"></span>
+        <span class="quem"><b></b><small></small></span>
+        <span class="cont"></span>
+        <button aria-label="Fechar">×</button>
+      </div>
+      <button class="toque esq" aria-label="Voltar"></button>
+      <button class="toque dir" aria-label="Avançar"></button>
+      <div class="pausa" aria-hidden="true">❚❚</div>
+      <div class="estouro" aria-hidden="true">🧡</div>
+      <div class="pe">
+        <div class="titulo"></div>
+        <button class="votar"></button>
+      </div>
+    </div>
+    <p class="nota">No resultado, os stories vão do 1º ao último, com a posição e os votos. Durante a votação a ordem é sorteada para cada piloto, para a primeira pintura não levar vantagem.</p>
+  </section>
+
+  <section class="tela">
+    <h2><b>2</b> · A página, antes de abrir</h2>
+    <div class="cel">
+      <a class="voltar" href="#">‹ Judite racing team</a>
+      <div class="topo">
+        <h3>Pinturas · Copa GOJIRA</h3>
+        <div class="selos"><span class="selo">5 pinturas</span><span class="selo aberta">Votação até 05/12 23:59</span></div>
+      </div>
+      <div class="aneis" id="aneis"></div>
+      <button class="assistir">▶ Ver as pinturas</button>
+      <div class="minha"><canvas id="minha"></canvas><span><b>Sua pintura</b><small>Azul Suzuka · 2 de 3 fotos</small></span><button class="botao sec">Editar</button></div>
+      <p class="nota">Os círculos são os pilotos, como nos stories: o anel colorido é de quem você ainda não viu e fica cinza depois. "Sua pintura" só aparece para o inscrito, e "Editar" abre o envio das fotos.</p>
+    </div>
+  </section>
+
+  <section class="tela">
+    <h2><b>3</b> · Depois de 05/12</h2>
+    <div class="cel">
+      <a class="voltar" href="#">‹ Judite racing team</a>
+      <div class="topo">
+        <h3>Pinturas · Copa GOJIRA</h3>
+        <div class="selos"><span class="selo">5 pinturas</span><span class="selo">Votação encerrada</span><span class="selo">112 votos</span></div>
+      </div>
+      <div class="vencedor"><span aria-hidden="true">🏆</span><span><b>Kaiju_BR</b><small>Gojira Verde · 41 votos</small></span></div>
+      <button class="assistir">▶ Ver do 1º ao último</button>
+    </div>
+    <h2 style="margin-top:14px"><b>4</b> · Chamada no Início</h2>
+    <div class="cel">
+      <span class="saud">Boa noite, piloto</span>
+      <div class="fantasma">cartão da Copa GOJIRA (dias de etapa)</div>
+      <div class="chamada"><span class="mini-anel"><canvas id="chamada"></canvas></span><span><b>Pinturas · Copa GOJIRA</b><small>5 pinturas · votação até 05/12 23:59</small></span><span class="acao">Votar</span></div>
+      <p class="nota">Tocar já abre os stories direto.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const PALETAS = [
+  ['#0e1a12', '#3a4a40', '#7dff6a', '#d4af37'], ['#1a0f08', '#ee8a2c', '#17110c', '#f6eee3'],
+  ['#140a24', '#ff4fd8', '#4fe3ff', '#1b1030'], ['#08121c', '#2f6fd6', '#f6eee3', '#e0452b'],
+  ['#08121c', '#1c3f78', '#f2c230', '#f6eee3'], ['#1c0808', '#b3121b', '#f6eee3', '#111'],
+];
+// Foto de exemplo em pé; `vista` muda o enquadramento (0 inteiro, 1 mais perto, 2 detalhe).
+function pintar(c, p, vista = 0, w = 540, h = 960) {
+  const [fundo, corpo, f1, f2] = PALETAS[p % PALETAS.length];
+  c.width = w; c.height = h; const g = c.getContext('2d');
+  const ceu = g.createLinearGradient(0, 0, 0, h); ceu.addColorStop(0, fundo); ceu.addColorStop(.7, '#050505'); g.fillStyle = ceu; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, h * .62, w, h * .38);
+  const luz = g.createRadialGradient(w / 2, h * .5, 10, w / 2, h * .5, w * .8); luz.addColorStop(0, f1 + '33'); luz.addColorStop(1, 'transparent'); g.fillStyle = luz; g.fillRect(0, 0, w, h);
+  const esc = [w / 560, w / 400, w / 230][vista], dx = [0, 40, -150][vista];
+  g.save(); g.translate(w / 2 + dx * esc / 2, h * .56); g.scale(esc, esc);
+  g.beginPath(); g.moveTo(-250, 40); g.lineTo(-240, -10); g.quadraticCurveTo(-170, -30, -110, -40); g.quadraticCurveTo(-50, -95, 60, -92);
+  g.quadraticCurveTo(140, -88, 180, -40); g.quadraticCurveTo(240, -32, 255, 0); g.lineTo(250, 40); g.closePath();
+  const lata = g.createLinearGradient(0, -95, 0, 40); lata.addColorStop(0, corpo); lata.addColorStop(1, '#050505'); g.fillStyle = lata; g.fill();
+  g.save(); g.clip();
+  g.fillStyle = f1; g.fillRect(-260, -18, 520, 14); g.fillStyle = f2; g.fillRect(-260, -2, 520, 5);
+  g.beginPath(); g.moveTo(-40, -92); g.lineTo(10, -92); g.lineTo(-60, 40); g.lineTo(-110, 40); g.closePath(); g.globalAlpha = .55; g.fillStyle = f1; g.fill(); g.globalAlpha = 1;
+  g.restore();
+  g.fillStyle = 'rgba(160,200,255,.25)'; g.beginPath(); g.moveTo(-95, -42); g.quadraticCurveTo(-40, -88, 55, -86); g.lineTo(140, -42); g.closePath(); g.fill();
+  [-150, 150].forEach((x) => { g.beginPath(); g.arc(x, 40, 34, 0, Math.PI * 2); g.fillStyle = '#0a0a0a'; g.fill(); g.beginPath(); g.arc(x, 40, 18, 0, Math.PI * 2); g.fillStyle = '#555'; g.fill(); });
+  g.fillStyle = f2; g.font = 'italic 800 22px Inter, sans-serif'; g.fillText('#' + (7 + p * 11), -20, 22);
+  g.restore();
+}
+
+const PILOTOS = [
+  { psn: 'Kaiju_BR', nome: 'Gojira Verde', cor: '#7dff6a', p: 0, fotos: 3, votos: 41 },
+  { psn: 'Turbo_Raposa', nome: 'Laranja Ignition', cor: '#ee8a2c', p: 1, fotos: 2, votos: 29 },
+  { psn: 'NeonVice', nome: 'Vice Night', cor: '#a57cff', p: 2, fotos: 3, votos: 22 },
+  { psn: 'Você', nome: 'Azul Suzuka', cor: '#4fb8c4', p: 3, fotos: 2, votos: 12, eu: true },
+  { psn: 'RossoCorsa77', nome: null, cor: '#e0452b', p: 5, fotos: 1, votos: 8 },
+];
+const SORTEADA = [2, 0, 4, 1, 3].map((i) => PILOTOS[i]);
+const POR_RESULTADO = [...PILOTOS].sort((a, b) => b.votos - a.votos);
+
+const st = document.getElementById('story');
+const foto = st.querySelector('canvas.foto'), barras = st.querySelector('.barras');
+const av = st.querySelector('.av'), quemB = st.querySelector('.quem b'), quemS = st.querySelector('.quem small'), cont = st.querySelector('.cont');
+const titulo = st.querySelector('.titulo'), votar = st.querySelector('.votar'), estouro = st.querySelector('.estouro');
+const DURACAO = 5000;
+let modo = 'votar', lista = SORTEADA, ip = 0, ifoto = 0, decorrido = 0, pausado = false, ultimo = performance.now(), meuVoto = 'Kaiju_BR';
+const vistos = new Set();
+
+function mostrar() {
+  const x = lista[ip];
+  vistos.add(x.psn); desenharAneis();
+  pintar(foto, x.p, ifoto);
+  barras.innerHTML = Array.from({ length: x.fotos }, (_, k) => `<i><b style="width:${k < ifoto ? 100 : 0}%"></b></i>`).join('');
+  av.style.background = x.cor; av.textContent = x.psn.slice(0, 2).toUpperCase();
+  quemB.textContent = x.psn; quemS.textContent = modo === 'resultado' ? 'Votação encerrada' : 'Copa GOJIRA';
+  cont.textContent = `${ip + 1}/${lista.length}`;
+  const pos = POR_RESULTADO.indexOf(x) + 1;
+  titulo.innerHTML = modo === 'resultado'
+    ? `<span class="posicao"><em class="${pos === 1 ? 'p1' : ''}">${pos}º</em><strong>${x.votos} votos</strong></span><b>${x.nome ?? x.psn}</b>${pos === 1 ? '<small>🏆 Vencedor da exposição</small>' : ''}`
+    : `<span>Pintura</span><b>${x.nome ?? 'Sem nome'}</b>`;
+  desenharVoto();
+}
+function desenharVoto() {
+  const x = lista[ip];
+  votar.hidden = modo === 'resultado';
+  if (x.eu) { votar.className = 'votar sua'; votar.textContent = 'Sua pintura'; return; }
+  votar.className = 'votar' + (meuVoto === x.psn ? ' meu' : '');
+  votar.textContent = meuVoto === x.psn ? '✓ Seu voto · tocar tira' : meuVoto ? 'Mudar meu voto para esta' : 'Votar nesta pintura';
+}
+function avancar() {
+  const x = lista[ip];
+  if (ifoto < x.fotos - 1) ifoto++; else { ip = (ip + 1) % lista.length; ifoto = 0; }
+  decorrido = 0; mostrar();
+}
+function voltar() {
+  if (ifoto > 0) ifoto--; else if (ip > 0) { ip--; ifoto = lista[ip].fotos - 1; } else ifoto = 0;
+  decorrido = 0; mostrar();
+}
+function votarAqui() {
+  const x = lista[ip]; if (x.eu || modo === 'resultado') return;
+  meuVoto = meuVoto === x.psn ? null : x.psn; desenharVoto();
+  if (meuVoto) { estouro.classList.remove('on'); void estouro.offsetWidth; estouro.classList.add('on'); }
+}
+function quadro(t) {
+  const dt = t - ultimo; ultimo = t;
+  if (!pausado) { decorrido += dt; if (decorrido >= DURACAO) avancar(); }
+  const b = barras.children[ifoto]?.firstChild; if (b) b.style.width = Math.min(100, decorrido / DURACAO * 100) + '%';
+  requestAnimationFrame(quadro);
+}
+
+// Toque: curto passa, segurar pausa, dois toques vota.
+let apertou = 0, segurou = false, timerSegurar, ultimoToque = 0;
+st.querySelectorAll('.toque').forEach((z) => {
+  z.addEventListener('pointerdown', () => { apertou = Date.now(); segurou = false; timerSegurar = setTimeout(() => { segurou = true; pausado = true; st.classList.add('pausado'); }, 220); });
+  const soltar = () => { clearTimeout(timerSegurar); if (segurou) { pausado = false; st.classList.remove('pausado'); } };
+  z.addEventListener('pointerup', soltar); z.addEventListener('pointerleave', soltar);
+  z.addEventListener('click', () => {
+    if (segurou) return;
+    const agora = Date.now();
+    if (agora - ultimoToque < 280) { ultimoToque = 0; clearTimeout(z._t); votarAqui(); return; }
+    ultimoToque = agora;
+    z._t = setTimeout(() => (z.classList.contains('esq') ? voltar() : avancar()), 280);
+  });
+});
+votar.addEventListener('click', votarAqui);
+st.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') avancar(); if (e.key === 'ArrowLeft') voltar(); });
+st.querySelector('.cabeca button').addEventListener('click', () => { ip = 0; ifoto = 0; decorrido = 0; mostrar(); });
+
+document.querySelectorAll('.modo button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.modo button').forEach((o) => o.classList.toggle('on', o === b));
+  modo = b.dataset.modo; lista = modo === 'resultado' ? POR_RESULTADO : SORTEADA; ip = 0; ifoto = 0; decorrido = 0; mostrar();
+}));
+
+function desenharAneis() {
+  const caixa = document.getElementById('aneis');
+  if (!caixa.children.length) {
+    SORTEADA.forEach((x) => {
+      const a = document.createElement('button'); a.className = 'anel'; a.dataset.psn = x.psn;
+      a.innerHTML = `<span><canvas></canvas></span><small>${x.psn}</small>`;
+      pintar(a.querySelector('canvas'), x.p, 2, 120, 120);
+      a.addEventListener('click', () => {
+        document.querySelector('.modo button[data-modo="votar"]').click();
+        ip = SORTEADA.indexOf(x); ifoto = 0; decorrido = 0; mostrar(); st.focus(); st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      caixa.append(a);
+    });
+  }
+  [...caixa.children].forEach((a) => a.classList.toggle('visto', vistos.has(a.dataset.psn) && a.dataset.psn !== lista[ip]?.psn));
+}
+document.querySelectorAll('.assistir').forEach((b, i) => b.addEventListener('click', () => {
+  document.querySelector(`.modo button[data-modo="${i === 0 ? 'votar' : 'resultado'}"]`).click(); st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}));
+pintar(document.getElementById('minha'), 3, 0, 96, 128);
+pintar(document.getElementById('chamada'), 0, 2, 80, 80);
+mostrar();
+requestAnimationFrame(quadro);
+</script>

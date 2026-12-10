@@ -1,0 +1,212 @@
+<title>Lobbies Racing Ignition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; abas estilo placar + Filtrar, cartão "começa já", lista agrupada por dia com cartões de imagem da pista (faixa 10:4) e barra de vagas. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
+.tela { padding: 16px 14px 24px; display: grid; gap: 14px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h1 { margin: 0; font: italic 900 28px var(--fonte); line-height: 1; }
+.sub { font-size: 11.5px; color: var(--creme-3); margin-top: 4px; }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 10px; padding: 8px 12px; font: italic 800 12.5px var(--fonte); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+.bt.redondo { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; font-style: normal; }
+.bt svg { width: 15px; height: 15px; }
+
+/* abas estilo placar */
+.abas { display: flex; gap: 4px; }
+.abas button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 12.5px var(--fonte); }
+.abas .aba { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 7px 10px 8px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cor, var(--laranja)) 60%, transparent); }
+.abas .aba small { font: 600 9.5px var(--fonte); color: var(--creme-3); font-style: normal; text-transform: uppercase; letter-spacing: .05em; }
+.abas button[aria-pressed="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-pressed="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.abas button[aria-pressed="true"] .aba small { color: rgb(23 17 12 / .7); }
+
+.barra-filtro { display: flex; align-items: center; gap: 8px; margin-top: -4px; }
+.bt-filtro { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); border: 1px solid var(--linha); color: var(--creme); border-radius: 10px; padding: 6px 11px; font: italic 800 12px var(--fonte); cursor: pointer; }
+.bt-filtro svg { width: 14px; height: 14px; fill: none; stroke: var(--laranja); stroke-width: 2.2; stroke-linejoin: round; }
+.bt-filtro[aria-expanded="true"] { border-color: var(--laranja); }
+.contador { background: var(--laranja); color: var(--breu); border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; font: 800 10px var(--fonte); font-style: normal; padding: 0 5px; }
+.chip-rapido { background: var(--breu-2); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 10px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.chip-rapido[aria-pressed="true"] { border-color: var(--verde); color: var(--creme); background: color-mix(in srgb, var(--verde) 15%, var(--breu-2)); }
+.caixa { background: var(--breu-2); border: 1px solid color-mix(in srgb, var(--laranja) 40%, var(--linha)); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.rot { font: 700 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.busca { display: flex; align-items: center; gap: 8px; background: var(--breu); border: 1px solid var(--linha); border-radius: 8px; padding: 0 10px; }
+.busca:focus-within { border-color: var(--laranja); }
+.busca svg { width: 15px; height: 15px; fill: none; stroke: var(--creme-3); stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.busca input { flex: 1; min-width: 0; background: none; border: 0; color: var(--creme); font: 600 13.5px var(--fonte); padding: 8px 0; outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--laranja) 18%, var(--breu)); border-color: var(--laranja); color: var(--creme); }
+.acoes { display: flex; justify-content: space-between; align-items: center; }
+.limpar { background: none; border: 0; color: var(--creme-3); font: 600 12px var(--fonte); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+
+/* dia */
+.dia { display: flex; align-items: center; gap: 8px; font: 800 11px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); margin-top: 2px; }
+.dia::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+.dia b { color: var(--laranja); }
+
+/* cartão do lobby */
+.lista { display: grid; gap: 10px; }
+.card { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: var(--breu-2); text-decoration: none; color: inherit; display: block; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: color-mix(in srgb, var(--laranja) 50%, var(--linha)); transform: translateY(-1px); }
+.foto { position: relative; aspect-ratio: 10 / 4; max-width: 100%; background-size: cover; background-position: center; }
+.foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(23 17 12 / .05) 30%, rgb(23 17 12 / .92)); }
+.foto > * { position: absolute; z-index: 1; }
+.foto .hora { left: 12px; bottom: 9px; display: grid; line-height: 1; }
+.foto .hora b { font: italic 900 26px var(--fonte); font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+.foto .hora small { font: 700 10.5px var(--fonte); color: var(--creme-2); margin-top: 3px; text-transform: uppercase; letter-spacing: .06em; }
+.foto .pista { right: 12px; bottom: 10px; text-align: right; font: italic 800 12px var(--fonte); max-width: 60%; text-shadow: 0 1px 8px rgb(0 0 0 / .8); display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.foto .pista svg { width: 34px; height: 26px; }
+.foto .pista svg path { fill: none; stroke: var(--creme); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(0 0 0 / .7)); }
+.foto .topo-dir { top: 9px; right: 10px; display: flex; gap: 5px; }
+.foto .topo-esq { top: 9px; left: 10px; display: flex; gap: 5px; }
+.selo { font: 800 10px var(--fonte); letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: rgb(23 17 12 / .75); border: 1px solid rgb(246 238 227 / .2); backdrop-filter: blur(4px); color: var(--creme); display: inline-flex; align-items: center; gap: 5px; }
+.selo.pi { background: var(--laranja); color: var(--breu); border-color: var(--laranja); font-style: italic; }
+.selo.pad { color: #d8c6ff; border-color: color-mix(in srgb, var(--roxo) 60%, transparent); }
+.selo.pista-agora { background: var(--vermelho); border-color: var(--vermelho); }
+.selo.pista-agora i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulso 1.2s infinite; }
+@keyframes pulso { 50% { opacity: .25; } }
+.selo.adiado { color: var(--amarelo); border-color: color-mix(in srgb, var(--amarelo) 60%, transparent); }
+.corpo { padding: 10px 12px 11px; display: grid; gap: 7px; }
+.corpo b { font: 700 14.5px var(--fonte); line-height: 1.25; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--creme-3); }
+.tag { border: 1px solid var(--linha); border-radius: 5px; padding: 0 6px; font: 700 10.5px var(--fonte); color: var(--creme-2); }
+.tag.regras { color: var(--amarelo); border-color: color-mix(in srgb, var(--amarelo) 45%, var(--linha)); }
+.rodape { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.host { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--creme-3); min-width: 0; }
+.host span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini { width: 20px; height: 20px; border-radius: 50%; background: var(--breu-3); display: grid; place-items: center; font: italic 800 8px var(--fonte); color: var(--creme-2); flex: none; }
+.vagas { display: grid; gap: 3px; justify-items: end; min-width: 92px; }
+.vagas span { font: 700 11.5px var(--fonte); font-variant-numeric: tabular-nums; }
+.vagas span.cheio { color: var(--amarelo); }
+.vagas .trilho { width: 92px; height: 5px; border-radius: 5px; background: var(--breu-3); overflow: hidden; }
+.vagas .trilho i { display: block; height: 100%; background: var(--verde); border-radius: 5px; }
+.vagas .trilho i.quase { background: var(--laranja); }
+.vagas .trilho i.cheio { background: var(--amarelo); }
+.eu { font: 800 10.5px var(--fonte); color: var(--verde); }
+
+/* destaque "começa já" */
+.agora { border-color: color-mix(in srgb, var(--laranja) 70%, var(--linha)); box-shadow: 0 0 0 1px rgb(238 138 44 / .2), 0 10px 28px rgb(238 138 44 / .15); }
+.faixa-agora { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; background: linear-gradient(90deg, rgb(238 138 44 / .22), transparent); font: 800 11px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--laranja); }
+.faixa-agora span:last-child { letter-spacing: 0; text-transform: none; color: var(--creme); font-size: 12px; }
+
+.vazio { text-align: center; padding: 20px 10px; color: var(--creme-3); font-size: 13px; display: grid; gap: 10px; justify-items: center; }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .selo.pista-agora i { animation: none; } .card { transition: none; } }
+</style>
+
+<div class="celular"><div class="tela" id="tela"></div></div>
+<p class="nota">Esboço com dados de exemplo. As "fotos" das pistas são fundos desenhados no lugar da imagem real de cada pista (a fonte da imagem ainda está em decisão). Toque nos filtros para ver a lista mudar.</p>
+
+<script>
+// fundos de exemplo no lugar das fotos de cada pista
+const FOTO = {
+  'Circuit de Spa-Francorchamps': 'radial-gradient(90% 120% at 80% 10%, #6f8a5a, #2a3a24 45%, #12160f 85%)',
+  'Suzuka Circuit': 'radial-gradient(100% 120% at 20% 0%, #8fb3d9, #3a5576 40%, #141c27 85%)',
+  'Autodromo de Interlagos': 'radial-gradient(100% 130% at 70% 0%, #d9a35c, #7a4a1f 45%, #1d140c 85%)',
+  'Autodromo Nazionale Monza': 'radial-gradient(110% 120% at 30% 0%, #c9c3a3, #5d6b45 45%, #161a10 85%)',
+  'Dragon Trail': 'radial-gradient(100% 120% at 60% 0%, #8fd0d6, #2f6f7a 45%, #0f1c1e 85%)',
+  'WeatherTech Raceway Laguna Seca': 'radial-gradient(100% 120% at 40% 0%, #e3c27e, #8a6a34 45%, #1e170c 85%)',
+};
+const TRACADO = {
+  'Circuit de Spa-Francorchamps': 'M6 22 C4 14 10 6 16 8 L26 4 C32 2 36 8 33 13 L27 19 C22 24 15 26 9 25 Z',
+  'Suzuka Circuit': 'M5 14 C5 5 16 5 19 11 C22 17 30 19 33 13 C36 7 30 3 24 6 L10 22 C7 25 5 21 5 14 Z',
+  'Autodromo de Interlagos': 'M7 7 L30 5 C36 7 34 14 28 14 L18 16 C13 17 16 23 22 23 L30 25 C22 28 9 26 6 19 Z',
+  'Autodromo Nazionale Monza': 'M6 24 L6 9 C6 4 10 4 13 6 L33 16 C36 19 34 24 30 24 Z',
+  'Dragon Trail': 'M6 8 L32 8 C36 8 36 14 32 14 L14 14 C10 14 10 20 14 20 L32 20 C36 20 36 26 30 26 L8 26 C4 26 4 8 6 8 Z',
+  'WeatherTech Raceway Laguna Seca': 'M6 20 L10 6 L26 5 C33 5 34 11 29 13 L34 19 C35 24 30 26 25 24 Z',
+};
+const curto = { 'Circuit de Spa-Francorchamps': 'Spa-Francorchamps', 'Suzuka Circuit': 'Suzuka', 'Autodromo de Interlagos': 'Interlagos', 'Autodromo Nazionale Monza': 'Monza', 'Dragon Trail': 'Dragon Trail · Seaside', 'WeatherTech Raceway Laguna Seca': 'Laguna Seca' };
+
+const LOBBIES = [
+  { id: 1, dia: 'hoje', diaNome: 'Hoje', hora: '21:00', nome: 'Gr.3 quinta à noite', pista: 'Circuit de Spa-Francorchamps', tipo: 'comp', cat: 'Gr.3', host: 'CarlosBraga', ocup: 11, vagas: 14, fila: 0, regiao: 'Brasil', agora: 'Começa em 25 min', eu: true, regras: true },
+  { id: 2, dia: 'hoje', diaNome: 'Hoje', hora: '20:10', nome: 'Amistosa relâmpago', pista: 'Dragon Trail', tipo: 'amis', carro: 'Carro livre', host: 'Ren_Live', ocup: 9, vagas: 12, fila: 0, regiao: 'Brasil', naPista: true },
+  { id: 3, dia: 'hoje', diaNome: 'Hoje', hora: '22:30', nome: 'Liga Ignição · etapa 3', pista: 'Suzuka Circuit', tipo: 'comp', cat: 'Gr.3', host: 'vitorsoodre', ocup: 16, vagas: 16, fila: 3, regiao: 'Brasil' },
+  { id: 4, dia: 'amanha', diaNome: 'Amanhã · 07/10', hora: '21:00', nome: 'Treino do DOVITU', pista: 'Autodromo de Interlagos', tipo: 'amis', carro: 'Porsche 911 RSR', host: 'FW_Speedkid', ocup: 5, vagas: 12, fila: 0, regiao: 'Brasil', paddock: 'VITU', adiado: true },
+  { id: 5, dia: 'amanha', diaNome: 'Amanhã · 07/10', hora: '22:00', nome: 'Gr.4 de terça', pista: 'WeatherTech Raceway Laguna Seca', tipo: 'comp', cat: 'Gr.4', host: 'bia_nogueira', ocup: 3, vagas: 14, fila: 0, regiao: 'América do Sul' },
+  { id: 6, dia: 'sab', diaNome: 'Sáb · 11/10', hora: '16:00', nome: 'Endurance 1 hora', pista: 'Autodromo Nazionale Monza', tipo: 'comp', cat: 'Gr.3', host: 'Ry_Vuelta', ocup: 7, vagas: 16, fila: 0, regiao: 'Brasil' },
+];
+
+let tipo = 'todos', comVaga = false, caixa = false, busca = '', onde = 'todos', regiao = '';
+const ini = n => n.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+
+function card(l) {
+  const pct = l.ocup / l.vagas, cheio = l.ocup >= l.vagas;
+  const fotoEstilo = `background-image:${FOTO[l.pista]}`;
+  const seloEsq = [l.naPista ? '<span class="selo pista-agora"><i></i>Na pista</span>' : '', l.adiado ? '<span class="selo adiado">Adiado</span>' : ''].join('');
+  const seloDir = [l.paddock ? `<span class="selo pad">${l.paddock}</span>` : '', l.tipo === 'comp' ? '<span class="selo pi">Vale PI</span>' : ''].join('');
+  return `<a href="#" class="card ${l.agora ? 'agora' : ''}">
+    ${l.agora ? `<div class="faixa-agora"><span>${l.agora}</span><span>Você está no grid</span></div>` : ''}
+    <div class="foto" style="${fotoEstilo}">
+      ${seloEsq ? `<div class="topo-esq">${seloEsq}</div>` : ''}${seloDir ? `<div class="topo-dir">${seloDir}</div>` : ''}
+      <div class="hora"><b>${l.hora}</b><small>${l.diaNome.split(' · ')[0]}</small></div>
+      <div class="pista">${curto[l.pista]}<svg viewBox="0 0 40 30" aria-hidden="true"><path d="${TRACADO[l.pista]}"/></svg></div>
+    </div>
+    <div class="corpo">
+      <b>${l.nome}</b>
+      <div class="tags"><span class="tag">${l.tipo === 'comp' ? 'Competitiva · ' + l.cat : 'Amistosa'}</span>${l.carro ? `<span>${l.carro}</span>` : ''}${l.regras ? '<span class="tag regras">⚠ Regras extras</span>' : ''}<span>${l.regiao}</span></div>
+      <div class="rodape">
+        <div class="host"><span class="mini">${ini(l.host)}</span><span>Host ${l.host}</span></div>
+        <div class="vagas"><span class="${cheio ? 'cheio' : ''}">${cheio ? `Lotado · ${l.fila} na fila` : `${l.ocup}/${l.vagas} no grid`}</span><span class="trilho"><i class="${cheio ? 'cheio' : pct >= .75 ? 'quase' : ''}" style="width:${Math.min(100, pct * 100)}%"></i></span></div>
+      </div>
+    </div></a>`;
+}
+
+function desenhar() {
+  const q = busca.toLowerCase();
+  const ativos = (busca ? 1 : 0) + (onde !== 'todos') + (regiao ? 1 : 0);
+  const conta = t => LOBBIES.filter(l => t === 'todos' || l.tipo === t).length;
+  const vis = LOBBIES.filter(l => (tipo === 'todos' || l.tipo === tipo) && (!comVaga || l.ocup < l.vagas)
+    && (onde === 'todos' || (onde === 'pad') === !!l.paddock) && (!regiao || l.regiao === regiao)
+    && (!q || [l.nome, l.pista, l.cat || '', l.carro || '', l.host].some(t => t.toLowerCase().includes(q))));
+  const destaque = vis.find(l => l.agora);
+  const resto = vis.filter(l => l !== destaque);
+  const dias = [...new Set(resto.map(l => l.diaNome))];
+  document.getElementById('tela').innerHTML = `
+    <div class="topo"><div><h1>Lobbies</h1><div class="sub">${LOBBIES.length} marcados · atualizado agora</div></div>
+      <div style="display:flex;gap:6px"><button type="button" class="bt redondo" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button type="button" class="bt laranja">+ Criar lobby</button></div></div>
+    <div class="abas" role="group" aria-label="Tipo">${[['todos', 'Todos'], ['comp', 'Competitivas'], ['amis', 'Amistosas']].map(([k, n]) => `<button type="button" data-tipo="${k}" aria-pressed="${tipo === k}"><span class="aba">${n}<small>${conta(k)} lobbies</small></span></button>`).join('')}</div>
+    <div class="barra-filtro"><button type="button" class="bt-filtro" id="bt-filtro" aria-expanded="${caixa}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtrar${ativos ? `<span class="contador">${ativos}</span>` : ''}</button>
+      <button type="button" class="chip-rapido" data-vaga aria-pressed="${comVaga}">Só com vaga</button></div>
+    ${caixa ? `<div class="caixa">
+      <span class="rot">Buscar</span>
+      <div class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="busca" type="search" placeholder="Nome, pista, categoria, carro ou host" value="${busca}" autocomplete="off"></div>
+      <span class="rot">Onde</span><div class="chips">${[['todos', 'Todos'], ['pub', 'Públicos'], ['pad', 'Meus paddocks']].map(([k, n]) => `<button type="button" data-onde="${k}" aria-pressed="${onde === k}">${n}</button>`).join('')}</div>
+      <span class="rot">Região</span><div class="chips">${['', 'Brasil', 'América do Sul'].map(r => `<button type="button" data-regiao="${r}" aria-pressed="${regiao === r}">${r || 'Todas'}</button>`).join('')}</div>
+      <div class="acoes"><button type="button" class="limpar" data-limpar>Limpar filtros</button><button type="button" class="bt laranja" data-fechar>Ver lobbies</button></div>
+    </div>` : ''}
+    ${!vis.length ? '<div class="vazio">Nenhum lobby com esses filtros.<button type="button" class="bt laranja">+ Criar lobby</button></div>' : ''}
+    ${destaque ? `<div class="lista">${card(destaque)}</div>` : ''}
+    ${dias.map(d => `<div class="dia"><b>${d.split(' · ')[0]}</b>${d.includes(' · ') ? d.split(' · ')[1] : ''}</div><div class="lista">${resto.filter(l => l.diaNome === d).map(card).join('')}</div>`).join('')}`;
+  const b = document.getElementById('busca');
+  if (b) b.addEventListener('input', e => { busca = e.target.value.trim(); const p = e.target.selectionStart; desenhar(); const n = document.getElementById('busca'); n.focus(); n.setSelectionRange(p, p); });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); return; }
+  if (t.dataset.tipo) tipo = t.dataset.tipo;
+  else if ('vaga' in t.dataset) comVaga = !comVaga;
+  else if (t.id === 'bt-filtro') caixa = !caixa;
+  else if (t.dataset.onde) onde = t.dataset.onde;
+  else if ('regiao' in t.dataset) regiao = t.dataset.regiao;
+  else if ('limpar' in t.dataset) { busca = ''; onde = 'todos'; regiao = ''; }
+  else if ('fechar' in t.dataset) caixa = false;
+  else return;
+  desenhar();
+});
+desenhar();
+</script>

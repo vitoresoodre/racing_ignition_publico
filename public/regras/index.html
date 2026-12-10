@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17110c">
+<link rel="icon" href="../icons/icone.svg" type="image/svg+xml">
+<title>Regras de Ultrapassagem — Racing Ignition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..800;1,50..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Página /regras do site (seção 26.15) e fonte do PDF docs/Racing-Ignition-Regras-de-Ultrapassagem.pdf.
+   Para gerar o PDF: chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=saida.pdf file:///…/public/regras/index.html
+   Na tela (@media screen, no fim do estilo) as páginas A4 viram uma página corrida que cabe no celular.
+   Os desenhos são montados pelo script no fim do arquivo (vista de cima, carros apontando no sentido da corrida). */
+:root{
+  --breu:#17110c; --breu-2:#201710; --breu-3:#2c2017; --linha:#3a2b1f;
+  --creme:#f6eee3; --creme-2:#c2b3a1; --creme-3:#8f7f6d;
+  --laranja:#ee8a2c; --vermelho:#e0452b; --verde:#6fbf73;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:var(--breu)}
+body{font-family:'Saira',system-ui,sans-serif;color:var(--creme);font-size:10.5pt;line-height:1.5}
+.pagina{width:210mm;height:297mm;padding:15mm 16mm 12mm;position:relative;overflow:hidden;break-after:page;display:flex;flex-direction:column;gap:4mm;background:var(--breu)}
+.pagina:last-child{break-after:auto}
+.rodape{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:8pt;color:var(--creme-3);border-top:1px solid var(--linha);padding-top:2.5mm}
+.rodape b{color:var(--creme-2);font-style:italic;font-weight:700}
+
+h1,h2,h3{font-style:italic;font-weight:800;font-stretch:85%;margin:0;line-height:1.05}
+h2{font-size:20pt;text-transform:uppercase;display:flex;align-items:center;gap:3.5mm;border-bottom:1px solid var(--linha);padding-bottom:2.5mm;margin-top:1mm}
+h2 .n{font-style:normal;font-stretch:100%;font-size:10pt;background:var(--laranja);color:var(--breu);border-radius:4px;padding:.6mm 2.4mm}
+h3{font-size:12.5pt;text-transform:uppercase}
+p{margin:0 0 2mm}
+.fraco{color:var(--creme-2)}
+b{font-weight:700}
+.rotulo{font-size:8pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:1mm 0 1.5mm}
+.rotulo.verde{color:var(--verde)} .rotulo.vermelho{color:var(--vermelho)} .rotulo.laranja{color:var(--laranja)}
+
+/* Capa */
+.capa{align-items:center;justify-content:center;text-align:center;gap:0;
+  background:linear-gradient(168deg,transparent 0 63%,#2c1d12 63% 72%,transparent 72% 75%,#3b2614 75% 79%,transparent 79%),var(--breu)}
+.capa img{width:58mm;margin-bottom:10mm}
+.capa .marca{font-style:italic;font-weight:800;font-stretch:85%;font-size:24pt;text-transform:uppercase}
+.capa .marca b{color:var(--laranja)}
+.capa hr{width:28mm;border:0;border-top:3px solid var(--laranja);margin:7mm auto}
+.capa h1{font-size:48pt;text-transform:uppercase;line-height:.95}
+.capa .sub{font-size:13pt;color:var(--creme-2);margin-top:6mm}
+.capa .versao{font-size:9.5pt;color:var(--creme-3);margin-top:8mm}
+
+/* Blocos */
+.ouro{border:1px solid var(--laranja);background:var(--breu-2);border-radius:6px;padding:4mm 5mm;font-style:italic;font-weight:800;font-stretch:90%;font-size:14pt}
+.destaque{border:1px solid var(--vermelho);background:linear-gradient(135deg,rgba(224,69,43,.10),transparent 60%),var(--breu-2);border-radius:8px;padding:4.5mm 5mm}
+.destaque h3{color:var(--creme);margin-bottom:2mm}
+.destaque h3 span{color:var(--vermelho)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;overflow:hidden;font-size:9.3pt}
+th{text-align:left;color:var(--laranja);font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;background:var(--breu-3);padding:2.4mm 3.5mm}
+td{padding:2.2mm 3.5mm;border-top:1px solid var(--linha);vertical-align:top;color:var(--creme-2)}
+td:first-child{color:var(--creme);font-weight:700;width:38%}
+tr.novo td{background:rgba(224,69,43,.08)}
+tr.novo td:first-child{box-shadow:inset 3px 0 0 var(--vermelho)}
+ul.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.3mm}
+ul.lista li{padding-left:6mm;position:relative}
+ul.lista li::before{position:absolute;left:0;top:0;font-weight:800}
+ul.sim li::before{content:"✓";color:var(--verde)}
+ul.nao li::before{content:"✕";color:var(--vermelho)}
+ul.ponto li::before{content:"●";color:var(--laranja);font-size:7pt;top:1.3mm}
+
+/* Desenhos */
+.figs{display:grid;gap:3.5mm}
+.c2{grid-template-columns:1fr 1fr} .estreita{width:74%;margin:0 auto} .c3{grid-template-columns:1fr 1fr 1fr}
+figure{margin:0;background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+figure svg{display:block;width:100%;height:auto;background:#1a2215}
+figcaption{padding:2mm 3mm 2.4mm;font-size:8.6pt;line-height:1.35;color:var(--creme-2);border-top:1px solid var(--linha)}
+figcaption b{color:var(--creme)}
+figcaption .ok,figcaption .x{font-weight:800;margin-right:1.2mm}
+figcaption .ok{color:var(--verde)} figcaption .x{color:var(--vermelho)}
+.legenda{display:flex;gap:6mm;font-size:8.4pt;color:var(--creme-2);align-items:center}
+.legenda i{display:inline-block;width:5mm;height:2.6mm;border-radius:1mm;margin-right:1.5mm;vertical-align:middle}
+
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
+.passos div{background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:3mm;font-size:8.8pt;color:var(--creme-2)}
+.passos b{display:block;color:var(--laranja);font-style:italic;font-stretch:85%;font-size:13pt;line-height:1}
+.passos strong{color:var(--creme)}
+
+.bolso{display:flex;flex-direction:column;gap:2.2mm}
+.bolso div{display:flex;align-items:center;gap:4mm;background:var(--breu-2);border:1px solid var(--linha);border-radius:6px;padding:2.6mm 4mm}
+.bolso span{flex:none;width:7mm;height:7mm;border-radius:50%;background:var(--laranja);color:var(--breu);font-weight:800;font-size:9pt;display:grid;place-items:center}
+
+/* ---------- Na tela (página /regras do site): uma página corrida, sem as folhas A4 ---------- */
+.barra{display:none}
+@media screen{
+  body{font-size:15.5px}
+  .barra{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;
+    padding:10px 16px;background:rgba(23,17,12,.94);border-bottom:1px solid var(--linha);backdrop-filter:blur(6px)}
+  .barra a,.barra button{color:var(--creme);font:inherit;font-size:14px;font-weight:700;text-decoration:none;background:none;border:0;cursor:pointer;padding:6px 0}
+  .barra button{color:var(--laranja)}
+  .indice{display:flex;flex-wrap:wrap;gap:8px}
+  .indice a{color:var(--creme);text-decoration:none;font-size:13px;border:1px solid var(--linha);border-radius:999px;padding:5px 11px;background:var(--breu-2)}
+  .indice a.forte{border-color:var(--laranja);color:var(--laranja)}
+  .pagina{width:auto;max-width:820px;height:auto;margin:0 auto;padding:36px 16px 8px;overflow:visible;gap:14px;scroll-margin-top:56px}
+  .pagina:last-child{padding-bottom:48px}
+  .capa{min-height:72vh;padding-top:48px}
+  .capa img{width:150px}
+  .capa .marca{font-size:28px}
+  .capa h1{font-size:clamp(40px,11vw,64px)}
+  .capa .sub{font-size:17px}
+  .capa .versao{font-size:13px}
+  h2{font-size:clamp(22px,6vw,30px);gap:12px;padding-bottom:10px}
+  h2 .n{font-size:13px;padding:2px 9px}
+  .rodape{display:none}
+  table{font-size:14px}
+  th{font-size:11px;padding:9px 12px}
+  td{padding:9px 12px}
+  figcaption{font-size:13.5px;padding:8px 11px 10px}
+  .passos div{font-size:14px;padding:12px}
+  .bolso div{padding:10px 14px}
+  .bolso span{width:28px;height:28px;font-size:13px}
+}
+@media screen and (max-width:640px){
+  .c2,.c3{grid-template-columns:1fr}
+  .estreita{width:100%}
+  .passos{grid-template-columns:1fr 1fr}
+  td:first-child{width:auto}
+  table.punicoes th:nth-child(2),table.punicoes td:nth-child(2){font-size:13px}
+}
+@media print{.barra,.indice{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Navegação">
+  <a href="/">← Racing Ignition</a>
+  <button type="button" onclick="window.print()">Salvar em PDF</button>
+</nav>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="m-laranja" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ee8a2c"/></marker>
+    <marker id="m-creme" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f6eee3"/></marker>
+    <marker id="m-verde" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6fbf73"/></marker>
+    <marker id="m-vermelho" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0452b"/></marker>
+    <marker id="m-cinza" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f7f6d"/></marker>
+  </defs>
+</svg>
+
+<!-- 1 · Capa -->
+<section class="pagina capa">
+  <img src="../icons/simbolo.svg" alt="">
+  <div class="marca">Racing <b>Ignition</b></div>
+  <hr>
+  <h1>Regras de<br>ultrapassagem</h1>
+  <div class="sub">Quem tem direito ao espaço numa disputa de posição,<br>para a corrida ser dura e limpa.</div>
+  <div class="versao">Versão de 11/11/2026 · racingignition.com.br</div>
+  <nav class="indice" aria-label="Seções" style="justify-content:center;margin-top:28px">
+    <a href="#punicoes" class="forte">Tabela de punições</a><a href="#resumo">Resumo de bolso</a><a href="#quem-ataca">Quem ataca</a>
+    <a href="#quem-defende">Quem defende</a><a href="#lado-a-lado">Lado a lado</a><a href="#contato">Contato</a><a href="#incidente">Relatar um lance</a>
+  </nav>
+</section>
+
+<!-- 2 · Para que serve e regra de ouro -->
+<section class="pagina" id="para-que-serve">
+  <h2><span class="n">01</span>Para que serve</h2>
+  <p>Estas regras dizem quem tem direito ao espaço numa disputa de posição, para a corrida ser dura e limpa. Elas valem para os lobbies do Racing Ignition, no Gran Turismo 7 e na F1 25.</p>
+  <p>Valem em toda corrida do app: competitiva, amistosa, corrida em time e etapa de campeonato. Na competitiva e no campeonato, quebrar uma regra pode virar incidente julgado pelo comissário.</p>
+  <p>O host pode acrescentar regras próprias no lobby. Se a regra do host for mais rígida que esta, vale a do host.</p>
+
+  <h2><span class="n">02</span>A regra de ouro</h2>
+  <div class="ouro">Ultrapassagem boa é a que os dois carros terminam na pista.</div>
+  <p>Quem ataca é responsável por fazer a manobra com o carro sob controle, e quem defende é responsável por deixar o espaço de um carro quando o outro já está ao lado.</p>
+  <p>Na dúvida, alivie. Perder meio segundo custa menos que um DSQ.</p>
+
+  <div class="legenda">
+    <span><i style="background:#ee8a2c"></i>quem ataca</span>
+    <span><i style="background:#f6eee3"></i>quem defende</span>
+    <span><i style="background:#8f7f6d"></i>outro carro</span>
+    <span>Vista de cima. Os carros apontam no sentido da corrida.</span>
+  </div>
+  <div class="figs c2">
+    <figure><svg data-d="ouro"></svg><figcaption><span class="ok">✓</span><b>Dura e limpa.</b> Lado a lado na curva, cada um na sua faixa, e os dois saem dela na pista.</figcaption></figure>
+    <figure><svg data-d="ouroRuim"></svg><figcaption><span class="x">✕</span><b>Ganhou, mas tirou o outro.</b> Se a manobra só deu certo porque o outro saiu da pista, ela não vale.</figcaption></figure>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>2</span></div>
+</section>
+
+<!-- 3 · Quem ataca -->
+<section class="pagina" id="quem-ataca">
+  <h2><span class="n">03</span>Quem ataca</h2>
+  <p>Quem vem de trás responde pela manobra até estar ao lado do outro carro. Só depois disso o espaço passa a ser dividido.</p>
+  <table>
+    <tr><th>Situação</th><th>O que o atacante precisa fazer</th></tr>
+    <tr><td>Por dentro</td><td>Chegar com o eixo dianteiro pelo menos na altura do retrovisor do carro da frente, antes da tangente da curva ou nela.</td></tr>
+    <tr><td>Por fora</td><td>Estar com o eixo dianteiro emparelhado com o eixo dianteiro do rival na tangente e na saída da curva.</td></tr>
+    <tr><td>Em qualquer caso</td><td>Fazer a curva com o carro sob controle, dentro dos limites da pista, sem usar o rival como apoio para frear ou contornar.</td></tr>
+  </table>
+  <div class="figs c2 estreita">
+    <figure><svg data-d="dentroOk"></svg><figcaption><span class="ok">✓</span><b>Por dentro, a tempo.</b> O eixo dianteiro chegou na altura do retrovisor antes da tangente: a curva é dos dois.</figcaption></figure>
+    <figure><svg data-d="dentroTarde"></svg><figcaption><span class="x">✕</span><b>Ainda atrás.</b> O bico não chegou ao retrovisor. A curva é só do carro da frente, e quem ataca alivia.</figcaption></figure>
+    <figure><svg data-d="foraOk"></svg><figcaption><span class="ok">✓</span><b>Por fora, eixo com eixo.</b> Emparelhado na tangente e na saída: o de dentro deixa a largura de um carro.</figcaption></figure>
+    <figure><svg data-d="mergulho"></svg><figcaption><span class="x">✕</span><b>Mergulho tardio.</b> Freou muito depois do ponto e só fez a curva porque bateu no outro.</figcaption></figure>
+  </div>
+  <div class="rotulo vermelho">O que não vale como ultrapassagem</div>
+  <ul class="lista nao">
+    <li><b>Mergulho tardio:</b> frear muito depois do ponto e só fazer a curva porque bateu no outro ou o empurrou para fora.</li>
+    <li><b>Empurrão:</b> tocar a traseira do carro da frente na frenagem ou no meio da curva para tirá-lo da linha.</li>
+    <li><b>Ganho por fora da pista:</b> completar a ultrapassagem com as quatro rodas fora das linhas brancas.</li>
+  </ul>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>3</span></div>
+</section>
+
+<!-- 4 · Quem defende -->
+<section class="pagina" id="quem-defende">
+  <h2><span class="n">04</span>Quem defende</h2>
+  <p>Quem está na frente escolhe a linha, mas só pode mudar de direção uma vez para defender. Voltar para a linha de corrida antes da curva é permitido, desde que sobre a largura de um carro para quem já está ao lado.</p>
+  <div class="rotulo verde">Pode</div>
+  <ul class="lista sim">
+    <li>Fazer <b>um</b> movimento para cobrir a linha de dentro ou a de fora.</li>
+    <li>Frear no seu ponto normal e fazer a sua trajetória, se ninguém estiver ao lado.</li>
+  </ul>
+  <div class="rotulo vermelho">Não pode</div>
+  <ul class="lista nao">
+    <li><b>Zigue-zague:</b> mudar de lado mais de uma vez na reta para quebrar o vácuo ou bloquear.</li>
+    <li><b>Fechar a porta em cima:</b> mover-se para o lado depois que o atacante já colocou o carro ali.</li>
+    <li><b>Mudar de linha na frenagem:</b> trocar de lado quando os dois já estão freando.</li>
+    <li><b>Frear de propósito</b> antes do ponto ou no meio da reta para provocar a batida de quem vem atrás.</li>
+    <li><b>Espremer:</b> levar o rival para fora da pista ou contra o muro sem deixar a largura de um carro.</li>
+  </ul>
+  <div class="figs c2">
+    <figure><svg data-d="defesaOk"></svg><figcaption><span class="ok">✓</span><b>Um movimento.</b> Fechou a linha de dentro uma vez, antes de o outro chegar ao lado, e ficou nela.</figcaption></figure>
+    <figure><svg data-d="zigue"></svg><figcaption><span class="x">✕</span><b>Zigue-zague.</b> Trocou de lado várias vezes na reta para quebrar o vácuo.</figcaption></figure>
+    <figure><svg data-d="porta"></svg><figcaption><span class="x">✕</span><b>Fechar a porta em cima.</b> O atacante já estava ao lado quando o da frente veio para cima dele.</figcaption></figure>
+    <figure><svg data-d="espremer"></svg><figcaption><span class="x">✕</span><b>Espremer.</b> Levou o rival contra o muro sem deixar a largura de um carro.</figcaption></figure>
+    <figure><svg data-d="linhaFrenagem"></svg><figcaption><span class="x">✕</span><b>Mudar de linha na frenagem.</b> Os dois já freavam quando o da frente trocou de lado.</figcaption></figure>
+    <figure><svg data-d="freadaProposito"></svg><figcaption><span class="x">✕</span><b>Frear de propósito.</b> Freou no meio da reta, longe do ponto, para provocar a batida.</figcaption></figure>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>4</span></div>
+</section>
+
+<!-- 5 · Lado a lado -->
+<section class="pagina" id="lado-a-lado">
+  <h2><span class="n">05</span>Lado a lado</h2>
+  <p>Quando o atacante cumpre a condição da seção 03, os dois têm direito à curva e cada um deve deixar a largura de um carro para o outro, <b>da entrada até a saída</b>.</p>
+  <table>
+    <tr><th>Quem chegou como</th><th>Quem tem direito ao espaço</th></tr>
+    <tr><td>Atacante por dentro, com o eixo dianteiro na altura do retrovisor até a tangente</td><td>Os dois. O de fora não fecha a tangente, e o de dentro não abre a saída até jogar o outro para fora.</td></tr>
+    <tr><td>Atacante por fora, emparelhado eixo com eixo na tangente e na saída</td><td>Os dois. O de dentro deixa a largura de um carro na saída.</td></tr>
+    <tr><td>Atacante que não chegou a essas posições</td><td>Só o carro da frente. Ele pode fazer a trajetória normal, e o atacante precisa aliviar.</td></tr>
+  </table>
+  <div class="figs c2">
+    <figure><svg data-d="faixas"></svg><figcaption><span class="ok">✓</span><b>Cada um na sua faixa.</b> O de dentro segura a linha de dentro até a saída; o de fora segura a de fora.</figcaption></figure>
+    <figure><svg data-d="sequencia"></svg><figcaption><span class="ok">✓</span><b>Curvas em sequência.</b> Quem estava por fora na primeira fica por dentro na segunda, e o espaço continua dele.</figcaption></figure>
+  </div>
+  <p>Com três carros lado a lado, cada um mantém a sua faixa até a disputa se resolver. Quem está no meio é o que tem menos para onde ir, então os de fora não fecham.</p>
+  <div class="figs c2">
+    <figure><svg data-d="tres"></svg><figcaption><span class="ok">✓</span><b>Três lado a lado.</b> Os de fora seguram a sua faixa e deixam o do meio passar reto.</figcaption></figure>
+    <figure><svg data-d="tresRuim"></svg><figcaption><span class="x">✕</span><b>Fechar o do meio.</b> Ele não tem para onde ir: quem fecha responde pelo contato.</figcaption></figure>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>5</span></div>
+</section>
+
+<!-- 6 · Perda de aderência -->
+<section class="pagina">
+  <h2><span class="n">05</span>Lado a lado · perda de aderência</h2>
+  <div class="destaque">
+    <h3><span>Perder aderência não é desculpa.</span> Quem está por dentro responde pelo carro até o fim da saída.</h3>
+    <p>Se o carro de dentro escorrega na saída da curva (sai de frente, perde a traseira, pega a zebra, entrou rápido demais ou o pneu está frio ou gasto) e leva o carro de fora para fora da pista, <b>a culpa é de quem estava por dentro</b>. Para o comissário, é o mesmo que fechar sobre quem já estava ao lado.</p>
+    <p style="margin:0">O espaço de quem está por fora vai até o fim da saída. Se o seu carro começar a escorregar, alivie o acelerador e segure a sua faixa, mesmo que isso custe a posição.</p>
+  </div>
+  <div class="figs">
+    <figure><svg data-d="aderencia"></svg><figcaption><span class="x">✕</span><b>Saiu de frente e levou o de fora.</b> Os dois entraram lado a lado e com direito à curva. Na saída, o de dentro perdeu aderência, abriu a trajetória e jogou o de fora na grama. Responde quem estava por dentro.</figcaption></figure>
+  </div>
+  <div class="figs c2 estreita">
+    <figure><svg data-d="aderenciaOk"></svg><figcaption><span class="ok">✓</span><b>Sentiu escorregar? Alivie.</b> Tirar o pé e perder a posição é o certo. Os dois terminam na pista.</figcaption></figure>
+    <figure><svg data-d="rodou"></svg><figcaption><span class="x">✕</span><b>Vale para qualquer lado.</b> Quem perde o carro e acerta outro, por dentro ou por fora, responde pelo contato.</figcaption></figure>
+  </div>
+  <ul class="lista ponto">
+    <li>Pneu frio, pneu gasto, chuva e zebra fazem parte da corrida: quem está no limite é que tem de prever a perda de aderência.</li>
+    <li>Se o outro saiu da pista ou perdeu a posição por causa da sua escorregada, <b>devolva a posição</b> (seção 06).</li>
+  </ul>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>6</span></div>
+</section>
+
+<!-- 7 · Contato -->
+<section class="pagina" id="contato">
+  <h2><span class="n">06</span>Contato</h2>
+  <p>Toque leve de lado numa disputa justa é incidente de corrida e não tem culpado. Contato que tira o outro da pista, faz rodar ou rende posição tem um responsável.</p>
+  <table>
+    <tr><th>O que aconteceu</th><th>Quem responde</th></tr>
+    <tr><td>Batida na traseira na frenagem</td><td>Quem vinha atrás</td></tr>
+    <tr><td>Mergulho tardio que acerta o carro da frente</td><td>O atacante</td></tr>
+    <tr><td>Fechada sobre quem já estava ao lado</td><td>Quem fechou</td></tr>
+    <tr class="novo"><td>Carro de dentro perde aderência e leva o de fora para fora da pista</td><td>Quem estava por dentro</td></tr>
+    <tr class="novo"><td>Carro perde o controle (escorrega ou roda) e acerta outro</td><td>Quem perdeu o controle</td></tr>
+    <tr><td>Freada de propósito fora do ponto</td><td>Quem freou</td></tr>
+    <tr><td>Dois carros lado a lado, cada um na sua faixa, se tocam</td><td>Ninguém: incidente de corrida</td></tr>
+  </table>
+  <div class="figs c2">
+    <figure><svg data-d="traseira"></svg><figcaption><span class="x">✕</span><b>Batida na traseira.</b> Responde quem vinha atrás.</figcaption></figure>
+    <figure><svg data-d="toque"></svg><figcaption><b>Toque leve, cada um na sua faixa.</b> Incidente de corrida, sem culpado.</figcaption></figure>
+    <figure><svg data-d="porta"></svg><figcaption><span class="x">✕</span><b>Fechada sobre quem estava ao lado.</b> Responde quem fechou.</figcaption></figure>
+    <figure><svg data-d="devolve"></svg><figcaption><span class="ok">✓</span><b>Devolveu.</b> Ganhou no contato e deixou passar de volta, na reta.</figcaption></figure>
+  </div>
+  <p><b>Devolva a posição.</b> Se você ganhou a posição por causa de um contato que provocou, ou cortando a pista, deixe o outro piloto passar de volta, em lugar seguro. Pode ser em qualquer volta, mas tem de devolver antes da bandeirada. Quem devolve mostra boa-fé: a punição desce um nível (seção 10).</p>
+  <p>O fantasma e as penalidades automáticas do jogo não substituem estas regras. Atravessar um carro em modo fantasma para ganhar a posição também conta como ganho indevido.</p>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>7</span></div>
+</section>
+
+<!-- 8 · Largada -->
+<section class="pagina" id="largada">
+  <h2><span class="n">07</span>Largada e primeira volta</h2>
+  <p>Na largada e na primeira volta o cuidado é dobrado: os pneus estão frios, o pelotão está junto e um erro tira vários carros de uma vez.</p>
+  <ul class="lista ponto">
+    <li>Freie mais cedo que o normal na primeira curva. O carro da frente também vai frear mais cedo.</li>
+    <li>Mantenha a sua faixa até o pelotão se alongar. Trocar de lado no meio do bolo é a causa mais comum de batida.</li>
+    <li>Não tente ganhar várias posições na primeira freada. Corrida não se ganha na primeira curva, mas se perde.</li>
+    <li>Um contato na primeira volta é julgado com as mesmas regras, sem desconto por ser largada.</li>
+  </ul>
+  <div class="figs c2">
+    <figure><svg data-d="largadaOk"></svg><figcaption><span class="ok">✓</span><b>Cada fila na sua faixa.</b> Freada mais cedo e o pelotão contorna em duas linhas.</figcaption></figure>
+    <figure><svg data-d="largadaRuim"></svg><figcaption><span class="x">✕</span><b>Trocou de lado no bolo.</b> Mergulhou entre as filas na primeira freada e levou dois carros.</figcaption></figure>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>8</span></div>
+</section>
+
+<!-- 9 · Retardatários -->
+<section class="pagina" id="retardatarios">
+  <h2><span class="n">08</span>Retardatários e volta à pista</h2>
+  <p><b>Retardatário.</b> Quem vai levar uma volta mantém a linha previsível e facilita a passagem no primeiro trecho seguro, de preferência numa reta. Ele não disputa posição com o líder e não precisa frear no meio da curva para sair da frente. Quem ultrapassa o retardatário continua responsável por fazer a manobra com segurança.</p>
+  <p><b>Carro mais lento ou com dano.</b> Mantenha-se fora da linha de corrida e não mude de lado de repente.</p>
+  <p><b>Voltar à pista.</b> Quem saiu da pista ou rodou só volta quando houver espaço, entrando em paralelo ao traçado e sem atravessar a linha de corrida. Se você rodou e ficou parado no meio da pista, espere o pelotão passar antes de se mexer.</p>
+  <p><b>Limites da pista.</b> A pista vai até as linhas brancas. Cortar caminho ou alargar a saída para ganhar tempo ou posição é ganho indevido, mesmo que o jogo não aplique penalidade.</p>
+  <p><b>Box.</b> Na entrada e na saída do box, respeite a linha. Quem está na pista tem a preferência.</p>
+  <div class="figs c2">
+    <figure><svg data-d="retardatario"></svg><figcaption><span class="ok">✓</span><b>Retardatário facilita na reta.</b> Vai para um lado, sem frear forte, e o líder passa.</figcaption></figure>
+    <figure><svg data-d="limites"></svg><figcaption><span class="x">✕</span><b>Ganho por fora da pista.</b> Passou com as quatro rodas além da linha branca.</figcaption></figure>
+    <figure><svg data-d="voltaOk"></svg><figcaption><span class="ok">✓</span><b>Volta em paralelo.</b> Esperou o espaço e entrou rente à borda, sem cruzar a linha de corrida.</figcaption></figure>
+    <figure><svg data-d="voltaRuim"></svg><figcaption><span class="x">✕</span><b>Atravessou a pista.</b> Voltou cruzando a linha de corrida na frente de quem vinha.</figcaption></figure>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>9</span></div>
+</section>
+
+<!-- 10 · Se alguém quebrar a regra -->
+<section class="pagina" id="incidente">
+  <h2><span class="n">09</span>Se alguém quebrar a regra</h2>
+  <p>Reclamação de conduta se resolve com prova, e não no chat da sala. Guarde o replay ou grave o clipe do lance no console e aponte o lance pelo app.</p>
+  <div class="passos">
+    <div><b>1</b><strong>Grave o clipe</strong> do lance, com até 10 segundos.</div>
+    <div><b>2</b>Na página do lobby, toque em <strong>Relatar um problema</strong>.</div>
+    <div><b>3</b>Escolha <strong>Com um piloto na pista</strong>, até 24 h após o início do lobby.</div>
+    <div><b>4</b>O <strong>comissário decide</strong> e os dois pilotos recebem o aviso.</div>
+  </div>
+  <p class="fraco">Vale em competitiva e etapa de campeonato, para quem estava no grid. Cada piloto aponta até 2 lances por corrida.</p>
+  <p>O comissário não escolhe a punição de cabeça: ele diz <b>qual infração</b> foi cometida e a punição sai da <b>tabela padrão</b> (seção 10). Assim, o mesmo lance tem a mesma punição, seja quem for o comissário.</p>
+  <ul class="lista ponto">
+    <li>Toda decisão procedente conta na ficha de conduta do piloto.</li>
+    <li><b>3 incidentes procedentes em 60 dias</b> suspendem o piloto das competitivas por 2 dias. Em caso grave, o comissário pode suspender direto.</li>
+    <li>Erro do resultado publicado (ordem ou status errado) não é incidente: em <b>Relatar um problema</b>, escolha <b>No lançamento do resultado</b>.</li>
+  </ul>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>10</span></div>
+</section>
+
+<!-- 11 · Tabela padrão de punições -->
+<section class="pagina" id="punicoes">
+  <h2><span class="n">10</span>Tabela padrão de punições</h2>
+  <p>Cada lance procedente cai num nível. O nível define a punição, igual para todos.</p>
+  <table class="punicoes">
+    <tr><th>Nível</th><th>Infração</th><th>Punição</th></tr>
+    <tr><td>0 · Sem culpa</td><td>Toque leve numa disputa justa, cada um na sua faixa (incidente de corrida)</td><td>Improcedente, nada na ficha</td></tr>
+    <tr><td>1 · Leve</td><td>Contato ou erro que atrapalhou sem tirar o outro da pista; zigue-zague ou mudança de linha na frenagem sem contato</td><td>Advertência</td></tr>
+    <tr><td>2 · Ganho indevido</td><td>Ganhou posição no contato ou cortando a pista e não devolveu até a bandeirada</td><td>Perde 2 posições</td></tr>
+    <tr><td>3 · Médio</td><td>Fez o outro rodar ou sair da pista: mergulho tardio, batida na traseira, fechar a porta, espremer, perder aderência por dentro, voltar à pista atravessando</td><td>Perde 5 pontos de PI</td></tr>
+    <tr><td>4 · Grave</td><td>Como o nível 3, e o outro abandonou (DNF) ou perdeu 3 posições ou mais</td><td>Perde 10 pontos de PI</td></tr>
+    <tr><td>5 · Intencional</td><td>Batida intencional, freada de propósito</td><td>DSQ</td></tr>
+    <tr><td>Conduta</td><td>Ofensa no chat ou na sala</td><td>Advertência; no caso grave (preconceito, ameaça), suspensão direta de 7 dias</td></tr>
+  </table>
+  <ul class="lista ponto">
+    <li><b>Devolveu a posição</b> (em qualquer volta, antes da bandeirada): a punição desce um nível.</li>
+    <li><b>Reincidência na mesma corrida:</b> o 2º lance procedente do mesmo piloto sobe um nível; o 3º é DSQ.</li>
+    <li>Caso fora da curva: o comissário pode subir ou descer <b>um nível</b>, sempre com o motivo escrito na decisão.</li>
+    <li>Toda decisão procedente conta na ficha de conduta. <b>3 procedentes em 60 dias</b> suspendem das competitivas por 2 dias.</li>
+    <li>Na etapa de campeonato, a perda de PI não se aplica (a etapa não vale PI): o nível 3 vira perda de 2 posições e o nível 4, de 4 posições.</li>
+  </ul>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>11</span></div>
+</section>
+
+<!-- 12 · Resumo de bolso -->
+<section class="pagina" id="resumo">
+  <h2><span class="n">11</span>Resumo de bolso</h2>
+  <p>Versão curta, para colar no grupo antes da corrida:</p>
+  <div class="bolso">
+    <div><span>1</span>Os dois carros terminam a ultrapassagem na pista.</div>
+    <div><span>2</span>Por dentro: eixo dianteiro na altura do retrovisor do rival até a tangente.</div>
+    <div><span>3</span>Por fora: eixo com eixo na tangente e na saída.</div>
+    <div><span>4</span>Quem está ao lado tem direito à largura de um carro até o fim da saída. Perdeu aderência por dentro e levou o outro? A culpa é sua.</div>
+    <div><span>5</span>Defesa: um movimento só. Sem zigue-zague e sem mudar de linha na frenagem.</div>
+    <div><span>6</span>Nada de mergulho tardio, empurrão ou freada de propósito.</div>
+    <div><span>7</span>Ganhou posição no contato ou cortando a pista? Devolva, em qualquer volta, antes da bandeirada.</div>
+    <div><span>8</span>Primeira curva: freie mais cedo e mantenha a sua faixa.</div>
+    <div><span>9</span>Retardatário facilita na reta. Quem volta à pista espera ter espaço.</div>
+    <div><span>10</span>Reclamação é com vídeo para o comissário, pelo app, e não no chat da sala.</div>
+  </div>
+  <div class="rodape"><span><b>Racing Ignition</b> · Regras de ultrapassagem</span><span>12</span></div>
+</section>
+
+<script>
+/* ---------- Peças dos desenhos ---------- */
+const COR = {laranja:'#ee8a2c', creme:'#f6eee3', cinza:'#8f7f6d', verde:'#6fbf73', vermelho:'#e0452b'};
+const GRAMA = '#1a2215', ASFALTO = '#3a3631', BORDA = '#e9e2d6';
+const rad = g => g*Math.PI/180;
+const f = n => +n.toFixed(1);
+
+// Carro visto de cima, apontando para +x antes de girar (h = direção em graus).
+function carro(x, y, h, cor, o = {}) {
+  const c = COR[cor] || cor;
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(h)})" opacity="${o.fantasma ? .4 : 1}">
+    <rect x="7" y="-10.2" width="8" height="3.6" rx="1" fill="#0d0906"/><rect x="7" y="6.6" width="8" height="3.6" rx="1" fill="#0d0906"/>
+    <rect x="-15" y="-10.2" width="8" height="3.6" rx="1" fill="#0d0906"/><rect x="-15" y="6.6" width="8" height="3.6" rx="1" fill="#0d0906"/>
+    <rect x="-17" y="-8" width="34" height="16" rx="5" fill="${c}" stroke="#0d0906" stroke-width="1.2"/>
+    <rect x="1.5" y="-6" width="5.5" height="12" rx="1.5" fill="#0d0906" opacity=".6"/>
+    <rect x="-12" y="-5.5" width="3.5" height="11" rx="1" fill="#0d0906" opacity=".45"/>
+    <rect x="3" y="-10.6" width="2.6" height="2.6" rx=".6" fill="${c}" stroke="#0d0906" stroke-width=".8"/>
+    <rect x="3" y="8" width="2.6" height="2.6" rx=".6" fill="${c}" stroke="#0d0906" stroke-width=".8"/>
+  </g>`;
+}
+function seta(d, cor, o = {}) {
+  return `<path d="${d}" fill="none" stroke="${COR[cor]}" stroke-width="${o.w || 2}" stroke-linecap="round"
+    ${o.cheia ? '' : 'stroke-dasharray="5 4"'} ${o.semPonta ? '' : `marker-end="url(#m-${cor})"`} opacity="${o.op || .95}"/>`;
+}
+function batida(x, y, s = 1, cor = COR.vermelho) {
+  const p = [];
+  for (let i = 0; i < 16; i++) { const r = (i % 2 ? 4.5 : 11) * s, a = rad(i * 22.5 - 10); p.push(`${f(x + r*Math.cos(a))},${f(y + r*Math.sin(a))}`); }
+  return `<polygon points="${p.join(' ')}" fill="${cor}" stroke="#ffd166" stroke-width="1.2"/>`;
+}
+function texto(x, y, t, o = {}) {
+  return `<text x="${x}" y="${y}" fill="${o.cor || COR.creme}" font-size="${o.tam || 10}" font-family="Saira" font-weight="${o.peso || 600}"
+    font-style="${o.it ? 'italic' : 'normal'}" text-anchor="${o.ancora || 'start'}" opacity="${o.op || .9}">${t}</text>`;
+}
+function selo(ok) {
+  const c = ok ? COR.verde : COR.vermelho;
+  return `<g class="selo"><circle cx="18" cy="18" r="11" fill="#17110c" stroke="${c}" stroke-width="2"/>` +
+    texto(18, 22.5, ok ? '✓' : '✕', {cor: c, tam: 13, peso: 800, ancora: 'middle', op: 1}) + '</g>';
+}
+
+/* Curva de 90° para a direita: entra subindo, sai para a direita.
+   Centro (150,170), raio da linha central 90, pista de 80 (borda de dentro r 50, de fora r 130). */
+const CX = 150, CY = 170, R = 90, L = 80;
+const P = (r, t) => [CX + r*Math.cos(rad(t)), CY + r*Math.sin(rad(t))];   // t: 180 = entrada, 270 = saída
+const H = t => t + 90;
+function curva(alt = 250, fim = 310) {
+  const ri = R - L/2, ro = R + L/2;
+  const centro = `M${CX-R} ${alt+10} L${CX-R} ${CY} A${R} ${R} 0 0 1 ${CX} ${CY-R} L${fim} ${CY-R}`;
+  const zebra = `M${CX-ri} ${CY+8} L${CX-ri} ${CY} A${ri} ${ri} 0 0 1 ${CX} ${CY-ri} L${CX+8} ${CY-ri}`;
+  const zebraFora = `M${CX+60} ${CY-ro} L${Math.min(fim, CX+150)} ${CY-ro}`;
+  return `<rect x="-400" width="1200" height="${alt}" fill="${GRAMA}"/>
+    <path d="${centro}" fill="none" stroke="${BORDA}" stroke-width="${L+5}"/>
+    <path d="${centro}" fill="none" stroke="${ASFALTO}" stroke-width="${L}"/>
+    <path d="${zebra}" fill="none" stroke="${COR.vermelho}" stroke-width="4.5"/>
+    <path d="${zebra}" fill="none" stroke="#fff" stroke-width="4.5" stroke-dasharray="6 6"/>
+    <path d="${zebraFora}" fill="none" stroke="${COR.vermelho}" stroke-width="4.5"/>
+    <path d="${zebraFora}" fill="none" stroke="#fff" stroke-width="4.5" stroke-dasharray="6 6"/>`;
+}
+function tangente() {
+  const [x, y] = P(R - L/2 + 2, 225);
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="3.5" fill="#ffd166"/>` + texto(x + 8, y + 16, 'tangente', {tam: 9, cor: '#ffd166'});
+}
+/* Reta com o sentido da corrida para a direita. Faixas: y 41 (cima), 60 (meio), 79 (baixo). */
+function reta(alt = 120, topo = 22, base = 98) {
+  return `<rect width="300" height="${alt}" fill="${GRAMA}"/>
+    <rect x="-5" y="${topo-2.5}" width="310" height="${base-topo+5}" fill="${BORDA}"/>
+    <rect x="-5" y="${topo}" width="310" height="${base-topo}" fill="${ASFALTO}"/>`;
+}
+const svg = (alt, corpo) => [`0 0 300 ${alt}`, corpo];
+// curva cortada no alto (a grama de cima sobra); o selo desce junto
+const svgC = (alt, corpo, y0 = 16) => [`0 ${y0} 300 ${alt - y0}`, corpo.replace('<g class="selo">', `<g class="selo" transform="translate(0 ${y0})">`)];
+// eixo dianteiro (11 à frente do centro) de um carro em (x,y) com direção h
+const eixo = (x, y, h) => [x + 11*Math.cos(rad(h)), y + 11*Math.sin(rad(h))];
+
+/* ---------- Os desenhos ---------- */
+const D = {
+  ouro() {
+    const a = P(70, 250), b = P(110, 250);
+    return svgC(230, curva(230) +
+      seta(`M${f(a[0])} ${f(a[1])} A70 70 0 0 1 150 100 L285 100`, 'verde') +
+      seta(`M${f(b[0])} ${f(b[1])} A110 110 0 0 1 150 60 L285 60`, 'verde') +
+      carro(...a, H(250), 'laranja') + carro(...b, H(250), 'creme') + selo(true));
+  },
+  ouroRuim() {
+    const a = P(70, 250), b = P(110, 236);
+    return svgC(230, curva(230) +
+      seta(`M${f(a[0])} ${f(a[1])} A70 70 0 0 1 150 100 L285 100`, 'laranja') +
+      seta(`M135 56 C 170 46 195 36 214 31`, 'vermelho') +
+      carro(...a, H(250), 'laranja') + carro(...b, H(236), 'creme') +
+      carro(236, 27, -12, 'creme', {fantasma: true}) + texto(262, 30, 'na grama', {tam: 9}) + selo(false));
+  },
+  dentroOk() {
+    return svgC(250, curva() + tangente() +
+      seta('M82 180 L82 170 A68 68 0 0 1 150 102 L285 102', 'laranja') +
+      seta('M42 172 L42 170 A108 108 0 0 1 150 62 L285 62', 'creme') +
+      `<line x1="26" y1="187" x2="104" y2="187" stroke="#ffd166" stroke-width="1.4" stroke-dasharray="3 3"/>` +
+      texto(108, 191, 'eixo dianteiro na', {tam: 9, cor: '#ffd166'}) + texto(108, 202, 'altura do retrovisor', {tam: 9, cor: '#ffd166'}) +
+      carro(42, 190, -90, 'creme') + carro(82, 198, -90, 'laranja') + selo(true));
+  },
+  dentroTarde() {
+    return svgC(250, curva() + tangente() +
+      seta('M42 172 C42 140 80 140 108 134 S 190 52 285 48', 'creme') +
+      seta('M82 214 L82 200', 'laranja') +
+      `<line x1="26" y1="187" x2="104" y2="187" stroke="#ffd166" stroke-width="1.4" stroke-dasharray="3 3"/>` +
+      texto(108, 191, 'retrovisor', {tam: 9, cor: '#ffd166'}) + texto(96, 238, 'alivia', {tam: 10, cor: COR.laranja, peso: 700}) +
+      carro(42, 190, -90, 'creme') + carro(82, 232, -90, 'laranja') + selo(false));
+  },
+  foraOk() {
+    const t = 228, a = P(112, t), b = P(68, t), ea = eixo(...a, H(t)), eb = eixo(...b, H(t));
+    return svgC(250, curva() +
+      seta(`M${f(P(112, t+8)[0])} ${f(P(112, t+8)[1])} A112 112 0 0 1 150 58 L285 58`, 'laranja') +
+      seta(`M${f(P(68, t+8)[0])} ${f(P(68, t+8)[1])} A68 68 0 0 1 150 102 L285 102`, 'creme') +
+      carro(...a, H(t), 'laranja') + carro(...b, H(t), 'creme') +
+      `<line x1="${f(ea[0])}" y1="${f(ea[1])}" x2="${f(eb[0])}" y2="${f(eb[1])}" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="3 2"/>` +
+      `<circle cx="${f(ea[0])}" cy="${f(ea[1])}" r="2.4" fill="#ffd166"/><circle cx="${f(eb[0])}" cy="${f(eb[1])}" r="2.4" fill="#ffd166"/>` +
+      texto(118, 150, 'eixo com eixo', {tam: 9, cor: '#ffd166'}) + selo(true));
+  },
+  mergulho() {
+    const t = 212, b = P(78, t);
+    return svgC(250, curva() + tangente() +
+      seta('M90 248 L90 190', 'laranja') + texto(104, 228, 'freou tarde', {tam: 9, cor: COR.laranja}) +
+      seta(`M${f(b[0]-6)} ${f(b[1]-12)} C 70 90 60 70 40 50`, 'vermelho') +
+      carro(...b, H(t), 'creme') + carro(97, 164, -82, 'laranja') + batida(96, 145) + selo(false));
+  },
+  defesaOk() {
+    return svg(120, reta() +
+      seta('M178 60 C 210 60 215 79 250 79 L288 79', 'creme') + texto(214, 112, 'um movimento', {tam: 9}) +
+      carro(160, 60, 0, 'creme') + carro(80, 62, 0, 'laranja') + texto(292, 15, 'próxima curva à direita ↘', {tam: 8.5, ancora: 'end', op: .7}) + selo(true));
+  },
+  zigue() {
+    return svg(120, reta() +
+      seta('M110 60 L130 41 L160 79 L190 41 L218 79 L236 62', 'vermelho', {semPonta: true}) +
+      carro(258, 60, 0, 'creme') + carro(70, 60, 0, 'laranja') + selo(false));
+  },
+  porta() {
+    return svg(120, reta() +
+      carro(160, 79, 0, 'laranja') + carro(176, 43, 18, 'creme') +
+      seta('M190 46 C 200 52 204 58 206 64', 'vermelho', {cheia: true}) + batida(184, 69, .8) +
+      texto(70, 112, 'o atacante já estava ao lado', {tam: 9}) + selo(false));
+  },
+  espremer() {
+    return svg(120, reta(120, 18, 92) +
+      `<rect x="-5" y="100" width="310" height="9" fill="#6a5d50"/><rect x="-5" y="100" width="310" height="2" fill="#a89a8a"/>` +
+      carro(170, 88, 4, 'laranja') + carro(176, 62, 10, 'creme') +
+      seta('M195 70 C 205 74 210 78 214 82', 'vermelho', {cheia: true}) + batida(182, 76, .7) +
+      texto(60, 116, 'muro', {tam: 8.5, op: .7}) + selo(false));
+  },
+  linhaFrenagem() {
+    return svg(120, reta() +
+      `<g opacity=".8">${[0,1,2].map(i => `<rect x="${150+i*40}" y="6" width="14" height="10" fill="#f6eee3"/><text x="${157+i*40}" y="14.5" font-size="7" font-family="Saira" font-weight="800" text-anchor="middle" fill="#17110c">${[150,100,50][i]}</text>`).join('')}</g>` +
+      carro(150, 79, 0, 'laranja') + carro(176, 49, 10, 'creme') +
+      seta('M194 52 C 206 58 214 66 222 74', 'vermelho', {cheia: true}) + texto(90, 112, 'os dois já freando', {tam: 9}) + selo(false));
+  },
+  freadaProposito() {
+    return svg(120, reta() +
+      carro(190, 60, 0, 'creme') + carro(156, 60, 0, 'laranja') + batida(173, 60, .8) +
+      texto(218, 46, 'freou aqui', {tam: 9, cor: COR.vermelho, peso: 700}) + texto(30, 112, 'reta, longe do ponto de frenagem', {tam: 9}) + selo(false));
+  },
+  faixas() {
+    const t = 228, a = P(70, t), b = P(110, t);
+    return svgC(250, curva() +
+      `<path d="M80 260 L80 170 A70 70 0 0 1 150 100 L310 100" fill="none" stroke="${COR.laranja}" stroke-width="22" opacity=".22"/>` +
+      `<path d="M40 260 L40 170 A110 110 0 0 1 150 60 L310 60" fill="none" stroke="${COR.creme}" stroke-width="22" opacity=".18"/>` +
+      carro(...a, H(t), 'laranja') + carro(...b, H(t), 'creme') +
+      texto(200, 120, 'faixa de dentro', {tam: 9, cor: COR.laranja}) + texto(200, 34, 'faixa de fora', {tam: 9}) + selo(true));
+  },
+  sequencia() {
+    // S: direita e depois esquerda
+    const c = 'M60 260 L60 200 C60 140 240 160 240 100 L240 -10';
+    return svgC(250, `<rect width="300" height="250" fill="${GRAMA}"/>
+      <path d="${c}" fill="none" stroke="${BORDA}" stroke-width="85"/><path d="${c}" fill="none" stroke="${ASFALTO}" stroke-width="80"/>` +
+      seta('M78 214 L78 200 C78 156 258 168 258 104 L258 30', 'laranja') +
+      seta('M42 214 L42 200 C42 130 222 150 222 96 L222 30', 'creme') +
+      carro(78, 230, -90, 'laranja') + carro(42, 230, -90, 'creme') +
+      carro(258, 70, -90, 'laranja', {fantasma: true}) + carro(222, 70, -90, 'creme', {fantasma: true}) +
+      texto(104, 244, 'curva 1: laranja por dentro', {tam: 8.5}) + texto(118, 34, 'curva 2: creme por dentro', {tam: 8.5}) + selo(true));
+  },
+  tres() {
+    return svg(120, reta(120, 16, 104) +
+      seta('M178 37 L280 37', 'verde') + seta('M178 60 L280 60', 'verde') + seta('M178 83 L280 83', 'verde') +
+      carro(160, 37, 0, 'creme') + carro(160, 60, 0, 'laranja') + carro(160, 83, 0, 'cinza') + selo(true));
+  },
+  tresRuim() {
+    return svg(120, reta(120, 16, 104) +
+      carro(160, 37, 12, 'creme') + carro(156, 60, 0, 'laranja') + carro(160, 83, -12, 'cinza') +
+      seta('M180 42 C 190 46 194 50 198 52', 'vermelho', {cheia: true}) + seta('M180 78 C 190 74 194 70 198 68', 'vermelho', {cheia: true}) +
+      batida(172, 49, .55) + batida(172, 71, .55) + selo(false));
+  },
+  aderencia() {
+    const t = 214, a = P(66, t), b = P(112, t);
+    const a1 = P(66, 226), a2 = P(66, 254), b1 = P(112, 226), b2 = P(112, 254);
+    return ['0 0 600 240', `<rect width="600" height="240" fill="${GRAMA}"/><g transform="translate(120 10)">${curva(260, 500)}
+        ${seta(`M${f(a1[0])} ${f(a1[1])} A66 66 0 0 1 ${f(a2[0])} ${f(a2[1])} C 162 96 190 70 214 60`, 'laranja')}
+        ${seta(`M${f(b1[0])} ${f(b1[1])} A112 112 0 0 1 ${f(b2[0])} ${f(b2[1])} C 150 48 190 34 226 22`, 'creme')}
+        ${seta('M258 16 C 272 10 284 6 298 3', 'vermelho')}
+        ${carro(...a, H(t), 'laranja')}${carro(...b, H(t), 'creme')}
+        ${carro(222, 56, -28, 'laranja', {fantasma: true})}${carro(246, 24, -22, 'creme', {fantasma: true})}
+        ${batida(236, 40, .9)}
+      </g>` +
+      texto(232, 220, '1 · entram lado a lado,', {tam: 11}) +
+      texto(232, 234, 'os dois com direito à curva', {tam: 11}) +
+      texto(330, 160, '2 · na saída, o de dentro perde', {tam: 11, cor: COR.laranja, peso: 700}) +
+      texto(330, 174, 'aderência e abre a trajetória', {tam: 11, cor: COR.laranja, peso: 700}) +
+      texto(430, 24, '3 · o de fora vai para a grama', {tam: 11, cor: COR.vermelho, peso: 700}) +
+      `<g transform="scale(1.2)">${selo(false)}</g>`];
+  },
+  aderenciaOk() {
+    const t = 236, a = P(68, t), b = P(112, t);
+    return svgC(250, curva() +
+      seta(`M${f(P(68, t+8)[0])} ${f(P(68, t+8)[1])} A68 68 0 0 1 150 102 L 190 102 C 215 102 230 96 250 92`, 'laranja') +
+      seta(`M${f(P(112, t+8)[0])} ${f(P(112, t+8)[1])} A112 112 0 0 1 150 58 L285 58`, 'verde') +
+      carro(...a, H(t), 'laranja') + carro(...b, H(t), 'creme') +
+      texto(168, 128, 'tira o pé', {tam: 10, cor: COR.laranja, peso: 700}) + texto(168, 141, 'e segura a faixa', {tam: 10, cor: COR.laranja, peso: 700}) + selo(true));
+  },
+  rodou() {
+    const t = 226, b = P(70, t);
+    return svgC(250, curva() +
+      seta(`M${f(P(112, 214)[0])} ${f(P(112, 214)[1])} C 66 92 80 100 96 106`, 'vermelho') +
+      carro(...b, H(t), 'creme') + carro(80, 92, 160, 'laranja') + batida(96, 112, .8) +
+      texto(14, 60, 'perdeu a traseira', {tam: 9, cor: COR.laranja, peso: 700}) + texto(14, 72, 'por fora', {tam: 9, cor: COR.laranja, peso: 700}) + selo(false));
+  },
+  traseira() {
+    return svg(120, reta() + carro(200, 60, 0, 'creme') + carro(168, 60, 0, 'laranja') + batida(184, 60, .7) +
+      texto(150, 112, 'frenagem', {tam: 9, ancora: 'middle'}) + selo(false));
+  },
+  toque() {
+    return svg(120, reta() + carro(160, 49, 0, 'creme') + carro(158, 72, 0, 'laranja') + batida(162, 60.5, .45, '#c2b3a1') +
+      seta('M180 49 L270 49', 'verde') + seta('M178 72 L270 72', 'verde'));
+  },
+  devolve() {
+    return svg(120, reta() +
+      seta('M150 41 L285 41', 'verde') + seta('M205 79 L260 79', 'laranja') +
+      carro(132, 41, 0, 'creme') + carro(188, 79, 0, 'laranja') + texto(150, 112, 'deixa passar', {tam: 9, cor: COR.laranja, ancora: 'middle'}) + selo(true));
+  },
+  largadaOk() {
+    const alt = 330;
+    return svgC(alt, curva(alt) +
+      seta('M80 178 L80 170 A70 70 0 0 1 150 100 L285 100', 'laranja') +
+      seta('M42 178 L42 170 A108 108 0 0 1 150 62 L285 62', 'creme') +
+      [195, 240, 285].map((y, i) => carro(80, y + 10, -90, i ? 'cinza' : 'laranja') + carro(42, y, -90, i ? 'cinza' : 'creme')).join('') +
+      `<rect x="6" y="300" width="10" height="16" fill="#f6eee3"/>` + texto(20, 312, 'freia mais cedo', {tam: 8.5}) + selo(true));
+  },
+  largadaRuim() {
+    const alt = 330;
+    return svgC(alt, curva(alt) +
+      seta('M60 300 C 60 260 70 245 64 215', 'vermelho', {cheia: true}) +
+      carro(80, 205, -90, 'cinza') + carro(42, 195, -90, 'cinza') + carro(80, 250, -90, 'cinza') + carro(42, 240, -90, 'cinza') +
+      carro(62, 222, -92, 'laranja') + batida(58, 205, .6) + batida(70, 228, .6) + selo(false));
+  },
+  retardatario() {
+    return svg(140, reta(140, 14, 86) +
+      seta('M120 50 C 150 50 155 69 180 69 L200 69', 'cinza') + seta('M110 31 L288 31', 'verde') +
+      carro(220, 69, 0, 'cinza') + carro(92, 31, 0, 'laranja') +
+      texto(220, 110, 'retardatário', {tam: 9, ancora: 'middle'}) + texto(92, 110, 'líder', {tam: 9, ancora: 'middle', cor: COR.laranja}) + selo(true));
+  },
+  limites() {
+    return svg(140, reta(140, 14, 86) +
+      `<path d="M-5 88.5 H305" stroke="${COR.vermelho}" stroke-width="5"/><path d="M-5 88.5 H305" stroke="#fff" stroke-width="5" stroke-dasharray="7 7"/>` +
+      seta('M60 69 C 110 69 120 108 170 108 C 210 108 220 69 270 69', 'vermelho') +
+      carro(150, 50, 0, 'cinza') + carro(176, 108, 0, 'laranja') +
+      texto(150, 134, 'as quatro rodas fora da linha branca', {tam: 9, cor: COR.vermelho, peso: 700, ancora: 'middle'}) + selo(false));
+  },
+  voltaOk() {
+    return svg(140, reta(140, 14, 86) +
+      seta('M96 116 C 150 110 200 100 260 76', 'verde') +
+      carro(80, 118, -4, 'laranja') + carro(220, 36, 0, 'cinza') + texto(30, 136, 'espera o espaço e entra rente à borda', {tam: 9}) + selo(true));
+  },
+  voltaRuim() {
+    return svg(140, reta(140, 14, 86) +
+      seta('M170 104 L170 26', 'vermelho', {cheia: true}) +
+      carro(170, 120, -90, 'laranja') + carro(118, 50, 0, 'cinza') + seta('M138 50 L160 50', 'cinza') + selo(false));
+  },
+};
+
+document.querySelectorAll('svg[data-d]').forEach(el => {
+  const [vb, corpo] = D[el.dataset.d]();
+  el.setAttribute('viewBox', vb);
+  el.innerHTML = corpo;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<title>Público ou privado</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: o topo do Criar lobby com a escolha Público/Privado como primeira decisão, em dois cartões grandes; a cor da escolha (verde público, roxo privado) tinge a prévia e a barra de criar. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --verde: #4fb36a; --roxo: #9a6cff; --ouro: #e9b949;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button { font-family: inherit; }
+button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { padding: 16px 14px 120px; display: grid; gap: 14px; }
+h1 { margin: 0; font: italic 900 28px var(--fonte); }
+.passo { font: 800 10px var(--fonte); letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); }
+
+/* a escolha principal */
+.onde { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.op { border: 2px solid var(--linha); background: var(--breu-2); color: var(--creme-2); border-radius: 14px; padding: 12px 10px; cursor: pointer; display: grid; gap: 4px; justify-items: center; text-align: center; transition: border-color .15s, background .15s; }
+.op .ic { font-size: 26px; line-height: 1; }
+.op b { font: italic 900 18px var(--fonte); letter-spacing: .02em; }
+.op small { font-size: 11px; line-height: 1.3; color: var(--creme-3); }
+.op.publico[aria-pressed="true"] { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 16%, var(--breu-2)); color: var(--creme); box-shadow: 0 0 0 3px rgb(79 179 106 / .18); }
+.op.privado[aria-pressed="true"] { border-color: var(--roxo); background: color-mix(in srgb, var(--roxo) 16%, var(--breu-2)); color: var(--creme); box-shadow: 0 0 0 3px rgb(154 108 255 / .2); }
+.op[aria-pressed="true"] small { color: var(--creme-2); }
+.paddocks { display: grid; gap: 6px; border: 1px solid rgb(154 108 255 / .45); border-radius: 12px; padding: 10px; background: color-mix(in srgb, var(--roxo) 6%, var(--breu-2)); }
+.paddocks span { font-size: 11.5px; color: var(--creme-2); }
+.pad { display: flex; align-items: center; gap: 8px; border: 1px solid var(--linha); background: var(--breu); color: var(--creme-2); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: 700 13px var(--fonte); text-align: left; }
+.pad i { font-style: normal; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--roxo); color: #d8c6ff; display: grid; place-items: center; font: 800 8px var(--fonte); }
+.pad[aria-pressed="true"] { border-color: var(--roxo); color: var(--creme); }
+.pad[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: #d8c6ff; }
+
+/* faixa de confirmação logo abaixo */
+.faixa { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.35; }
+.faixa b { font: italic 900 14px var(--fonte); display: block; letter-spacing: .03em; }
+.faixa.publico { background: color-mix(in srgb, var(--verde) 14%, var(--breu-2)); border: 1px solid rgb(79 179 106 / .5); }
+.faixa.privado { background: color-mix(in srgb, var(--roxo) 14%, var(--breu-2)); border: 1px solid rgb(154 108 255 / .5); }
+.faixa .ic { font-size: 22px; }
+
+.tipo { display: flex; gap: 4px; }
+.tipo button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 13px var(--fonte); }
+.tipo span { display: block; padding: 8px; text-align: center; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgb(238 138 44 / .55); }
+.tipo button[aria-pressed="true"] { color: var(--breu); }
+.tipo button[aria-pressed="true"] span { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+
+/* prévia com a fita */
+.card { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: var(--breu-2); }
+.foto { position: relative; aspect-ratio: 10 / 4; max-width: 100%; background: repeating-linear-gradient(135deg, #201710 0 12px, #241a13 12px 24px); }
+.fita { position: absolute; top: 0; left: 0; right: 0; padding: 6px 12px; font: italic 900 12px var(--fonte); letter-spacing: .08em; display: flex; align-items: center; gap: 6px; }
+.fita.publico { background: var(--verde); color: #0d1f12; }
+.fita.privado { background: var(--roxo); color: #160b2e; }
+.foto .hora { position: absolute; left: 12px; bottom: 8px; font: italic 900 26px var(--fonte); }
+.corpo { padding: 10px 12px; font: italic 600 14px var(--fonte); color: var(--creme-3); }
+
+.barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, var(--breu) 30%); display: grid; gap: 6px; }
+.chip-onde { justify-self: center; font: italic 900 12px var(--fonte); letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; }
+.chip-onde.publico { background: var(--verde); color: #0d1f12; }
+.chip-onde.privado { background: var(--roxo); color: #160b2e; }
+.criar { width: 100%; border: 0; border-radius: 11px; padding: 12px; font: italic 900 15px var(--fonte); color: var(--breu); background: var(--laranja); cursor: pointer; }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+.faixa.exclusivo { background: color-mix(in srgb, var(--ouro) 14%, var(--breu-2)); border: 1px solid rgb(233 185 73 / .6); }
+.fita.exclusivo { background: var(--ouro); color: #2a1d05; }
+.chip-onde.exclusivo { background: var(--ouro); color: #2a1d05; }
+.quem { display: grid; gap: 6px; border-top: 1px dashed rgb(154 108 255 / .4); padding-top: 8px; margin-top: 2px; }
+.quem .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.qop { border: 1px solid var(--linha); background: var(--breu); color: var(--creme-2); border-radius: 10px; padding: 8px; cursor: pointer; display: grid; gap: 2px; text-align: left; font: 700 12.5px var(--fonte); }
+.qop small { font: 600 10.5px var(--fonte); color: var(--creme-3); }
+.qop.todos[aria-pressed="true"] { border-color: var(--roxo); color: var(--creme); background: color-mix(in srgb, var(--roxo) 14%, var(--breu)); }
+.qop.apo[aria-pressed="true"] { border-color: var(--ouro); color: var(--creme); background: color-mix(in srgb, var(--ouro) 16%, var(--breu)); }
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+</style>
+
+<div class="painel"><span>Ver como:</span><span class="seg" id="seg"><button type="button" data-quem="lider" aria-pressed="true">Líder do VITU</button><button type="button" data-quem="membro">Membro</button></span></div>
+<div class="celular"><div class="tela" id="tela"></div><div class="barra" id="barra"></div></div>
+<p class="nota">Esboço do topo do Criar lobby. Toque em Público e Privado para ver a cor da escolha passar pela faixa, pela prévia e pelo botão de criar. Como Líder do VITU, escolha Privado no DOVITU e depois "Só apoiadores" para o lobby exclusivo.</p>
+
+<script>
+let onde = 'publico', pad = 'vitu', tipo = 'comp', quem = 'lider', ex = false;
+const PADS = { vitu: ['VITU', 'DOVITU', true], mand: ['MAND', 'Membros Paddock Exemplo', false] };
+function desenhar() {
+  const pub = onde === 'publico', [sig, nome, souLiderAqui] = PADS[pad];
+  const lider = quem === 'lider' && souLiderAqui;
+  const exc = !pub && lider && ex;
+  const modo = pub ? 'publico' : exc ? 'exclusivo' : 'privado';
+  const rotulo = pub ? '🌐 PÚBLICO' : exc ? `★ EXCLUSIVO · ${sig}` : `🔒 PRIVADO · ${sig}`;
+  const texto = pub ? 'Qualquer piloto da plataforma pode entrar no grid.'
+    : exc ? `Só os apoiadores do ${nome}, os moderadores e você correm. Os outros veem o lobby com cadeado e o botão "Torne-se apoiador do canal".`
+    : `Só os membros do ${nome} entram no grid. Os outros veem e podem entrar no paddock.`;
+  document.getElementById('tela').innerHTML = `
+    <h1>Criar lobby</h1>
+    <span class="passo">1 · Onde vai ser o lobby?</span>
+    <div class="onde">
+      <button type="button" class="op publico" data-onde="publico" aria-pressed="${pub}"><span class="ic">🌐</span><b>PÚBLICO</b><small>Todos da plataforma veem e participam</small></button>
+      <button type="button" class="op privado" data-onde="privado" aria-pressed="${!pub}"><span class="ic">🔒</span><b>PRIVADO</b><small>Dentro de um paddock: todos veem, só membros participam</small></button>
+    </div>
+    ${pub ? '' : `<div class="paddocks"><span>Em qual paddock?</span>${Object.entries(PADS).map(([k, [s, n]]) => `<button type="button" class="pad" data-pad="${k}" aria-pressed="${pad === k}"><i>${s}</i>${n}</button>`).join('')}
+      ${lider ? `<div class="quem"><span>Quem pode correr? <small style="color:var(--creme-3)">(só o líder escolhe)</small></span><div class="ops">
+        <button type="button" class="qop todos" data-ex="0" aria-pressed="${!ex}">🔒 Todos os membros<small>Lobby privado do paddock</small></button>
+        <button type="button" class="qop apo" data-ex="1" aria-pressed="${ex}">★ Só apoiadores<small>Lobby exclusivo</small></button></div></div>` : ''}</div>`}
+    <div class="faixa ${modo}"><span class="ic">${pub ? '🌐' : exc ? '★' : '🔒'}</span><span><b>LOBBY ${rotulo.replace(/^\S+ /, '')}</b>${texto} Não muda depois de criado.</span></div>
+    <span class="passo">2 · Tipo</span>
+    <div class="tipo"><button type="button" data-tipo="comp" aria-pressed="${tipo === 'comp'}"><span>Competitiva</span></button><button type="button" data-tipo="amis" aria-pressed="${tipo === 'amis'}"><span>Amistosa</span></button></div>
+    <span class="passo">Prévia na lista de lobbies</span>
+    <div class="card"><div class="foto"><span class="fita ${modo}">${rotulo}</span><span class="hora">22:00</span></div><div class="corpo">Nome do lobby</div></div>`;
+  document.getElementById('barra').innerHTML = `<span class="chip-onde ${modo}">${rotulo} · ${tipo === 'comp' ? 'COMPETITIVA' : 'AMISTOSA'}</span><button type="button" class="criar">Criar lobby ${pub ? 'público' : exc ? 'exclusivo' : 'privado'}</button>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.onde) onde = t.dataset.onde;
+  else if (t.dataset.pad) pad = t.dataset.pad;
+  else if (t.dataset.tipo) tipo = t.dataset.tipo;
+  else if (t.dataset.ex) ex = t.dataset.ex === '1';
+  else if (t.dataset.quem) { quem = t.dataset.quem; document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else return;
+  desenhar();
+});
+desenhar();
+</script>

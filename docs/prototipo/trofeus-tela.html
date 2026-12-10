@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sala de Troféus</title>
+<style>
+  :root {
+    --laranja: #EE8A2C; --creme: #F6EEE3; --creme-2: #d9ccbb; --creme-3: #8f7f6d;
+    --breu: #0e0a07; --breu-2: #17110C; --breu-3: #2c2017; --linha: #3a2a1c;
+    --ignicao: #FFE7C2; --combustao: #E0452B; --chama: #EE8A2C; --faisca: #E2B53A;
+    --ouro: #F2C230;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050302; color: var(--creme); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .tela { max-width: 430px; margin: 0 auto; min-height: 100vh; background:
+      radial-gradient(120% 60% at 50% -10%, #3a2312 0%, transparent 60%),
+      radial-gradient(80% 50% at 50% 110%, #24150b 0%, transparent 70%), var(--breu);
+    padding: 0 16px 40px; overflow-x: hidden; position: relative; }
+
+  /* topo */
+  .barra { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; }
+  .barra button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--linha); background: var(--breu-2); color: var(--creme); font-size: 1.1rem; }
+  .barra small { color: var(--creme-3); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+  .titulo { text-align: center; padding: 8px 0 14px; }
+  .titulo h1 { margin: 0; font-size: 1.9rem; font-style: italic; font-weight: 900; letter-spacing: .01em;
+    background: linear-gradient(180deg, #FFE9B0, #E9A23A 70%, #B56A1E); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(238,138,44,.35)); }
+  .titulo p { margin: 4px 0 0; color: var(--creme-3); font-size: .8rem; }
+
+  .abas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border: 1px solid var(--linha); border-radius: 14px; background: rgba(23,17,12,.8); }
+  .abas button { padding: .55rem; border: 0; border-radius: 10px; background: none; color: var(--creme-2); font: inherit; font-weight: 800; font-size: .86rem; }
+  .abas button[aria-pressed='true'] { background: linear-gradient(180deg, #3b2717, #24170e); color: var(--laranja); box-shadow: inset 0 0 0 1px #5a3a22; }
+  .turnos { display: flex; gap: 6px; margin: 12px 0 4px; overflow-x: auto; scrollbar-width: none; }
+  .turnos button { flex: 0 0 auto; padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--linha); background: var(--breu-2); color: var(--creme-2); font: inherit; font-size: .75rem; font-weight: 700; }
+  .turnos button[aria-pressed='true'] { border-color: var(--laranja); color: var(--laranja); }
+
+  /* pódio de uma categoria */
+  .categoria { position: relative; margin-top: 18px; border-radius: 22px; padding: 16px 10px 14px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.25)), var(--breu-2); border: 1px solid #2e2116; isolation: isolate; }
+  .categoria::before { /* a aura da divisão girando atrás do pódio */
+    content: ''; position: absolute; inset: -40%; z-index: -1; opacity: .5;
+    background: conic-gradient(from 0deg, transparent 0 12%, var(--cor) 18%, transparent 30% 46%, var(--cor) 54%, transparent 66% 80%, var(--cor) 88%, transparent 96%);
+    filter: blur(28px); animation: girar 9s linear infinite; mask: radial-gradient(circle at 50% 55%, #000 22%, transparent 58%); }
+  @keyframes girar { to { transform: rotate(1turn); } }
+  .cab { display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+  .cab b { font-style: italic; font-weight: 900; font-size: 1.05rem; color: var(--cor); text-shadow: 0 0 14px color-mix(in srgb, var(--cor) 55%, transparent); }
+  .cab small { font-size: .68rem; color: var(--creme-3); letter-spacing: .1em; text-transform: uppercase; }
+  .podio { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); align-items: end; gap: 4px; margin-top: 8px; }
+  .lugar { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+  .lugar .vitrine { position: relative; width: 100%; display: grid; place-items: end center; }
+  .lugar .vitrine::after { /* cone de luz de cima */
+    content: ''; position: absolute; left: 50%; bottom: 4%; width: 120%; height: 120%; transform: translateX(-50%); z-index: -1;
+    background: radial-gradient(ellipse 45% 55% at 50% 60%, color-mix(in srgb, var(--cor-p, var(--cor)) 45%, transparent), transparent 70%);
+    animation: pulsar 3.2s ease-in-out infinite; }
+  @keyframes pulsar { 50% { opacity: .55; transform: translateX(-50%) scale(.94); } }
+  .lugar img { width: 82%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); transition: transform .25s; }
+  .lugar:active img { transform: scale(.96); }
+  .lugar.p1 img { width: 100%; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--cor-p, var(--cor)) 60%, transparent)) drop-shadow(0 10px 16px rgba(0,0,0,.6)); }
+  .degrau { width: 100%; margin-top: -2px; border-radius: 10px 10px 4px 4px; padding: 6px 4px 7px;
+    background: linear-gradient(180deg, #2a1d13, #170f09); border: 1px solid #3a2a1c; }
+  .p1 .degrau { padding-top: 12px; border-color: #6a4a22; background: linear-gradient(180deg, #3a2614, #1c120a); }
+  .pos { display: inline-block; font-size: .64rem; font-weight: 900; letter-spacing: .08em; padding: 1px 7px; border-radius: 999px; color: #1a120b; }
+  .p1 .pos { background: linear-gradient(180deg, #FFE38A, #E9A23A); }
+  .p2 .pos { background: linear-gradient(180deg, #F2F4F7, #AEB4BD); }
+  .p3 .pos { background: linear-gradient(180deg, #F0B07E, #B8642E); }
+  .nome { display: block; margin-top: 4px; font-weight: 800; font-size: .78rem; overflow-wrap: break-word; line-height: 1.15; }
+  .p1 .nome { font-size: .9rem; }
+  .info { display: block; font-size: .66rem; color: var(--creme-3); }
+  .eu .nome { color: var(--laranja); }
+  .eu .nome::after { content: ' · você'; font-weight: 700; font-size: .62rem; color: var(--creme-3); }
+
+  /* meus troféus: prateleiras */
+  .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .resumo div { text-align: center; padding: 10px 4px; border-radius: 14px; background: var(--breu-2); border: 1px solid var(--linha); }
+  .resumo b { display: block; font-size: 1.3rem; font-style: italic; font-weight: 900; }
+  .resumo small { font-size: .66rem; color: var(--creme-3); letter-spacing: .08em; text-transform: uppercase; }
+  .resumo .o b { color: #FFD24A; } .resumo .p b { color: #DDE2E8; } .resumo .b b { color: #E39058; }
+  .prateleira { position: relative; margin-top: 18px; padding: 18px 8px 0; border-radius: 18px 18px 6px 6px;
+    background: linear-gradient(180deg, #120c08, #1b130c); border: 1px solid #2a1e14; }
+  .prateleira h3 { margin: 0 0 6px; padding: 0 6px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); }
+  .itens { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; align-items: end; }
+  .item { position: relative; background: none; border: 0; padding: 0 0 8px; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; cursor: pointer; isolation: isolate; }
+  .item::before { /* holofote de cima */
+    content: ''; position: absolute; top: -18px; left: 50%; width: 90%; height: 100%; transform: translateX(-50%); z-index: -1;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 30%, transparent), transparent 80%);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .7; }
+  .item::after { /* aura girando, a cor do vórtice */
+    content: ''; position: absolute; inset: 8% 6% 30%; z-index: -1; border-radius: 50%;
+    background: conic-gradient(var(--cor), transparent 30%, var(--cor) 50%, transparent 80%, var(--cor));
+    filter: blur(14px); opacity: .45; animation: girar 6s linear infinite; }
+  .item img { width: 86%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)); }
+  .item .placa { margin-top: 4px; padding: 2px 6px; border-radius: 5px; background: #0d0906; border: 1px solid #6a4a22; font-size: .6rem; font-weight: 800; color: #E9B640; white-space: nowrap; }
+  .item small { margin-top: 2px; font-size: .6rem; color: var(--creme-3); }
+  .vazio { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 4px; padding-bottom: 8px; min-height: 150px; opacity: .55; }
+  .vazio .silhueta { width: 60%; aspect-ratio: 3/4; border-radius: 40% 40% 8px 8px; border: 1.5px dashed #5a4330; display: grid; place-items: center; font-size: 1.2rem; color: #5a4330; }
+  .vazio small { font-size: .6rem; text-align: center; color: var(--creme-3); }
+  .tabua { height: 12px; margin: 0 -8px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #5a3a22, #2a1a0f); box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,220,170,.25); }
+  .meta { margin-top: 16px; padding: 12px 14px; border-radius: 14px; border: 1px dashed #5a3a22; color: var(--creme-2); font-size: .8rem; }
+  .meta b { color: var(--laranja); }
+
+  /* detalhe: o 3D com o vórtice */
+  .detalhe { position: fixed; inset: 0; z-index: 10; display: none; background: #050302; }
+  .detalhe.aberto { display: block; animation: surgir .35s ease-out; }
+  @keyframes surgir { from { opacity: 0; transform: scale(1.04); } }
+  .detalhe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .detalhe .cima { position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .detalhe .cima > * { pointer-events: auto; }
+  .detalhe .fechar { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(23,17,12,.8); color: var(--creme); font-size: 1.1rem; }
+  .detalhe .legenda { text-align: right; }
+  .detalhe .legenda small { display: block; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); }
+  .detalhe .legenda b { font-style: italic; font-weight: 900; font-size: 1.2rem; }
+  .detalhe .baixo { position: absolute; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .detalhe .baixo button { padding: .7rem; border-radius: 12px; font: inherit; font-weight: 800; border: 1px solid var(--linha); background: rgba(23,17,12,.85); color: var(--creme); }
+  .detalhe .baixo .principal { background: linear-gradient(180deg, #F59A3E, #D9731A); border-color: #F59A3E; color: #17110C; }
+  .exemplo { margin-top: 18px; text-align: center; font-size: .7rem; color: var(--creme-3); }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<div class="tela">
+  <div class="barra"><button aria-label="Voltar">‹</button><small>Racing Ignition</small></div>
+  <div class="titulo">
+    <h1>Sala de Troféus</h1>
+    <p>Os campeões de cada turno, para sempre na vitrine</p>
+  </div>
+
+  <div class="abas" role="group" aria-label="Aba">
+    <button type="button" aria-pressed="true" data-aba="hall">Hall do turno</button>
+    <button type="button" aria-pressed="false" data-aba="meus">Meus troféus</button>
+  </div>
+
+  <section id="hall">
+    <div class="turnos"><button aria-pressed="true">Turno 1 · 05/10 a 04/11</button><button aria-pressed="false" disabled>Turno 2 · em andamento</button></div>
+    <div id="categorias"></div>
+  </section>
+
+  <section id="meus" class="oculto">
+    <div class="resumo">
+      <div class="o"><b>1</b><small>Ouro</small></div>
+      <div class="p"><b>0</b><small>Prata</small></div>
+      <div class="b"><b>0</b><small>Bronze</small></div>
+    </div>
+    <div class="prateleira">
+      <h3>Turno 1</h3>
+      <div class="itens" id="meusItens"></div>
+      <div class="tabua"></div>
+    </div>
+    <div class="meta">Próximo troféu: termine o <b>Turno 2</b> no Top 3 da sua divisão, ou some mais pontos nos eventos da coruja.</div>
+  </section>
+
+  <p class="exemplo">Esboço · nomes do Top 3 de hoje (03/11), só como exemplo: o resultado real sai no fechamento do Turno 1.</p>
+</div>
+
+<div class="detalhe" id="detalhe" role="dialog" aria-modal="true" aria-label="Troféu">
+  <iframe id="vista" title="Troféu em 3D"></iframe>
+  <div class="cima">
+    <button class="fechar" id="fechar" aria-label="Fechar">✕</button>
+    <div class="legenda"><small id="dSub"></small><b id="dNome"></b></div>
+  </div>
+  <div class="baixo"><button type="button">Ver perfil</button><button type="button" class="principal">Compartilhar</button></div>
+</div>
+
+<script>
+// Exemplo: Top 3 de cada divisão em 03/11 e as Corujas somadas (o real vem do fechamento).
+const EU = 'vitorsoodre';
+const CATEGORIAS = [
+  { nome: 'Ignição', cor: 'ignicao', titulo: 'Divisão', podio: [['FW_Speedkid', '2128 PI'], ['bianco1983', '1896 PI'], ['Renan_Lima77', '1862 PI']] },
+  { nome: 'Combustão', cor: 'combustao', titulo: 'Divisão', podio: [['vitorsoodre', '1658 PI'], ['marta4410', '1653 PI'], ['Ren_Live', '1620 PI']] },
+  { nome: 'Chama', cor: 'chama', titulo: 'Divisão', podio: [['renatoaugusto', '1408 PI'], ['Tatu360', '1382 PI'], ['alexsantos', '1379 PI']] },
+  { nome: 'Faísca', cor: 'faisca', titulo: 'Divisão', podio: [['LEONARDO_SR_YT', '1229 PI'], ['dasilva812', '1229 PI'], ['smarcosdias', '1225 PI']] },
+  // Nas Corujas, cada troféu tem o vórtice da divisão de quem ganhou.
+  { nome: 'Corujas', cor: 'chama', titulo: 'Evento', icone: '🦉', podio: [['marta4410', '180 pts', 'combustao'], ['tiagomoura7', '167 pts', 'chama'], ['FW_Speedkid', '161 pts', 'ignicao']] },
+];
+const METAL = ['ouro', 'prata', 'bronze'];
+const ORDEM = [1, 0, 2]; // 2º, 1º, 3º
+
+function lugarHtml(cat, i) {
+  const [nome, info, div] = cat.podio[i];
+  const corP = div ? `--cor-p: var(--${div});` : '';
+  return `<button class="lugar p${i+1}${nome === EU ? ' eu' : ''}" style="${corP}" data-cat="${cat.nome}" data-i="${i}">
+      <span class="vitrine"><img src="trofeus/trofeu-${METAL[i]}.png" alt="Troféu de ${METAL[i]}"></span>
+      <span class="degrau"><span class="pos">${i+1}º</span><span class="nome">${nome.replace(/_/g, '_<wbr>')}</span><span class="info">${info}</span></span>
+    </button>`;
+}
+document.getElementById('categorias').innerHTML = CATEGORIAS.map((c) => `
+  <article class="categoria" style="--cor: var(--${c.cor})">
+    <div class="cab"><b>${c.icone ? c.icone + ' ' : ''}${c.nome}</b><small>${c.titulo} · Turno 1</small></div>
+    <div class="podio">${ORDEM.map((i) => lugarHtml(c, i)).join('')}</div>
+  </article>`).join('');
+
+// Meus troféus (do exemplo): o que o piloto ganhou + espaços vazios
+const meus = [];
+CATEGORIAS.forEach((c) => c.podio.forEach(([nome, , div], i) => { if (nome === EU) meus.push({ c, i, div: div || c.cor }); }));
+document.getElementById('meusItens').innerHTML = meus.map(({ c, i, div }) => `
+  <button class="item" style="--cor: var(--${div})" data-cat="${c.nome}" data-i="${i}">
+    <img src="trofeus/trofeu-${METAL[i]}.png" alt="">
+    <span class="placa">${i+1}º · ${c.nome}</span><small>Turno 1</small>
+  </button>`).join('') + Array.from({ length: Math.max(0, 3 - meus.length) }, () => `
+  <div class="vazio"><span class="silhueta">?</span><small>Ainda não<br>conquistado</small></div>`).join('');
+
+// Abas
+document.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  document.getElementById('hall').classList.toggle('oculto', b.dataset.aba !== 'hall');
+  document.getElementById('meus').classList.toggle('oculto', b.dataset.aba !== 'meus');
+});
+
+// Detalhe: abre o 3D com o vórtice na cor da divisão de quem ganhou
+const detalhe = document.getElementById('detalhe'), vista = document.getElementById('vista');
+document.addEventListener('click', (e) => {
+  const alvo = e.target.closest('[data-cat]'); if (!alvo) return;
+  const c = CATEGORIAS.find((x) => x.nome === alvo.dataset.cat), i = +alvo.dataset.i;
+  const [nome, , div] = c.podio[i];
+  const sub = `${i === 0 ? 'Campeão' : i + 'º lugar'} · ${c.nome} · Turno 1`;
+  document.getElementById('dNome').textContent = nome;
+  document.getElementById('dSub').textContent = sub;
+  const q = new URLSearchParams({ divisao: div || c.cor, metal: METAL[i], nome, sub, limpo: '1' });
+  vista.src = '../trofeus/trofeu-vortice.html?' + q;
+  detalhe.classList.add('aberto');
+});
+document.getElementById('fechar').onclick = () => { detalhe.classList.remove('aberto'); vista.src = 'about:blank'; };
+// prévia direta: ?aba=meus ou ?abrir=Corujas,0
+const Q = new URLSearchParams(location.search);
+if (Q.get('aba') === 'meus') document.querySelector('[data-aba="meus"]').click();
+if (Q.get('abrir')) { const [cat, i] = Q.get('abrir').split(','); document.querySelector(`[data-cat="${cat}"][data-i="${i}"]`)?.click(); }
+</script>
+</body>
+</html>

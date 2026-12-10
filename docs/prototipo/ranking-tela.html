@@ -1,0 +1,262 @@
+<title>Ranking Racing Ignition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: celular no centro (largura do app), pódio com banners grandes, faixas com banner do 4º ao 10º, lista simples depois. Visual escuro único, igual ao app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --verde: #6fbf73; --vermelho: #e0452b;
+  --div-faisca: #c9a227; --div-chama: #ee8a2c; --div-combustao: #e0452b; --div-ignicao: #fff4e4;
+  --ouro: #f2c230; --prata: #d8d2c8; --bronze: #c98a4b;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+.painel { max-width: 430px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--creme-2); }
+.painel b { color: var(--creme); font-weight: 700; margin-right: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 10px; font: 600 12px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+.seg button:focus-visible, button:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.celular { max-width: 430px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; position: relative; }
+.tela { padding: 18px 14px 90px; }
+
+.topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+h1 { margin: 0; font-style: italic; font-weight: 900; font-size: 30px; letter-spacing: .01em; line-height: 1; }
+.sub { font-size: 12px; color: var(--creme-3); margin-top: 6px; }
+/* "Como funciona o PI": selo PI inclinado + texto em duas linhas */
+.guia { flex: none; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); border: 1px solid var(--linha); color: var(--creme); border-radius: 10px; padding: 5px 10px 5px 6px; font: 600 11px var(--fonte); cursor: pointer; text-align: left; line-height: 1.15; transition: border-color .15s, transform .15s; }
+.guia .selo-pi { display: grid; place-items: center; width: 30px; height: 26px; background: var(--laranja); color: var(--breu); font: italic 900 13px var(--fonte); clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); }
+.guia small { display: block; color: var(--creme-3); font-weight: 600; font-size: 10px; }
+.guia:hover { border-color: var(--laranja); transform: translateY(-1px); }
+.guia:active { transform: scale(.97); }
+
+/* filtro de divisões: faixa estilo placar, abas inclinadas com a cor da divisão */
+.filtro { display: flex; gap: 4px; overflow-x: auto; margin: 16px -14px 16px; padding: 4px 14px 6px; scrollbar-width: none; }
+.filtro button { --cor: var(--laranja); flex: none; position: relative; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 12px var(--fonte); letter-spacing: .02em; }
+.filtro button .aba { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 64px; padding: 7px 14px 8px 12px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cor) 70%, transparent); transition: background .2s, color .2s, transform .15s; }
+.filtro button .aba small { font: 600 9.5px var(--fonte); color: var(--creme-3); letter-spacing: .04em; text-transform: uppercase; font-style: normal; }
+.filtro button:hover .aba { transform: translateY(-2px); color: var(--creme); }
+.filtro button:active .aba { transform: scale(.96); }
+.filtro button[aria-pressed="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--cor) 45%, transparent)); }
+.filtro button[aria-pressed="true"] .aba { background: linear-gradient(135deg, color-mix(in srgb, var(--cor) 80%, #fff), var(--cor)); box-shadow: none; }
+.filtro button[aria-pressed="true"] .aba small { color: color-mix(in srgb, var(--breu) 75%, transparent); }
+.filtro button:focus-visible { outline: none; }
+.filtro button:focus-visible .aba { background: var(--breu-3); box-shadow: inset 0 0 0 2px var(--cor); }
+
+/* banner: fundo pronto ou imagem, escurecido para o texto */
+.banner { position: absolute; inset: 0; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(23 17 12 / .1), rgb(23 17 12 / .85)); }
+
+.foto { flex: none; border-radius: 50%; background: var(--breu-3); color: var(--creme-2); display: grid; place-items: center; font: italic 800 12px var(--fonte); border: 2px solid var(--breu); background-size: cover; }
+.div { display: inline-flex; align-items: center; gap: 5px; font: italic 700 11px var(--fonte); color: var(--creme-2); }
+.div i { width: 8px; height: 8px; border-radius: 2px; transform: skewX(-15deg); background: var(--cor); }
+.var { font: 700 11px var(--fonte); font-variant-numeric: tabular-nums; }
+.var.sobe { color: var(--verde); } .var.desce { color: var(--vermelho); } .var.igual { color: var(--creme-3); }
+.pi { font: italic 800 20px var(--fonte); font-variant-numeric: tabular-nums; line-height: 1; }
+.pi small { font: 600 10px var(--fonte); color: var(--creme-3); margin-left: 3px; font-style: normal; }
+
+/* pódio */
+.podio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.card { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--linha); min-height: 128px; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; text-decoration: none; color: inherit; }
+.card.p1 { grid-column: 1 / -1; min-height: 0; aspect-ratio: 10 / 4.2; max-width: 100%; border-color: color-mix(in srgb, var(--ouro) 60%, var(--linha)); box-shadow: 0 0 0 1px rgb(242 194 48 / .15), 0 10px 30px rgb(238 138 44 / .18); padding: 12px 14px; }
+.card.p2 { border-color: color-mix(in srgb, var(--prata) 45%, var(--linha)); }
+.card.p3 { border-color: color-mix(in srgb, var(--bronze) 55%, var(--linha)); }
+.card > *:not(.banner) { position: relative; z-index: 1; }
+.medalha { position: absolute !important; top: 8px; left: 10px; font: italic 900 30px var(--fonte); line-height: 1; color: var(--m); text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+.medalha sup { font-size: .45em; }
+.card.p1 .medalha { font-size: 46px; top: 10px; left: 14px; }
+.card .linha1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.card .nome { font: italic 800 14px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+.card.p1 .nome { font-size: 19px; }
+.card .meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; margin-top: 6px; }
+.card.p1 .pi { font-size: 30px; }
+.card .quem { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* faixas 4º–10º */
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.faixa { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--linha); display: grid; grid-template-columns: 30px 38px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; min-height: 58px; }
+.faixa .banner { right: 35%; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+.faixa .banner::after { background: rgb(23 17 12 / .55); }
+.faixa > *:not(.banner) { position: relative; z-index: 1; }
+.pos { font: italic 900 18px var(--fonte); text-align: center; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgb(0 0 0 / .8); }
+.nomes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nomes b { font: italic 800 14px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+.direita { text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+
+/* 11º em diante */
+.simples { display: grid; grid-template-columns: 30px 30px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-bottom: 1px solid var(--linha); }
+.simples .pos { font-size: 14px; color: var(--creme-2); text-shadow: none; }
+.simples b { font-size: 13px; }
+.simples .pi { font-size: 16px; }
+.corte { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font: 700 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.corte::before, .corte::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+
+/* botão e caixa de filtro */
+.barra-filtro { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; }
+.bt-filtro { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); border: 1px solid var(--linha); color: var(--creme); border-radius: 10px; padding: 7px 12px; font: italic 800 12px var(--fonte); cursor: pointer; transition: border-color .15s, transform .15s; }
+.bt-filtro svg { width: 15px; height: 15px; fill: none; stroke: var(--laranja); stroke-width: 2.2; stroke-linejoin: round; }
+.bt-filtro:hover, .bt-filtro[aria-expanded="true"] { border-color: var(--laranja); }
+.bt-filtro:active { transform: scale(.97); }
+.contador { background: var(--laranja); color: var(--breu); border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; font: 800 10px var(--fonte); font-style: normal; padding: 0 5px; }
+.resumo { font-size: 11.5px; color: var(--creme-3); min-width: 0; }
+.caixa-filtro { background: var(--breu-2); border: 1px solid color-mix(in srgb, var(--laranja) 40%, var(--linha)); border-radius: 12px; padding: 12px; margin: -6px 0 14px; display: grid; gap: 8px; }
+.rotulo { font: 700 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); }
+.busca { display: flex; align-items: center; gap: 8px; background: var(--breu); border: 1px solid var(--linha); border-radius: 8px; padding: 0 10px; margin-bottom: 4px; }
+.busca:focus-within { border-color: var(--laranja); }
+.busca svg { width: 16px; height: 16px; fill: none; stroke: var(--creme-3); stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.busca input { flex: 1; min-width: 0; background: none; border: 0; color: var(--creme); font: 600 14px var(--fonte); padding: 9px 0; outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.chips button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 6px 11px; font: 600 12px var(--fonte); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--laranja) 18%, var(--breu)); border-color: var(--laranja); color: var(--creme); }
+.acoes { display: flex; justify-content: space-between; gap: 8px; }
+.bt-limpar { background: none; border: 0; color: var(--creme-3); font: 600 12px var(--fonte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.bt-aplicar { background: var(--laranja); color: var(--breu); border: 0; border-radius: 8px; padding: 8px 14px; font: italic 800 12px var(--fonte); cursor: pointer; }
+.fim-top { text-align: center; margin: 14px 0 0; font-size: 11.5px; color: var(--creme-3); }
+.fim-top button { background: none; border: 0; color: var(--laranja); font: 700 11.5px var(--fonte); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.quando { font-size: 10.5px; color: var(--creme-3); }
+
+.eu { outline: 2px solid var(--laranja); outline-offset: -2px; }
+
+/* barra "sua posição" */
+.minha { position: absolute; left: 10px; right: 10px; bottom: 10px; background: color-mix(in srgb, var(--breu-3) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--laranja) 55%, var(--linha)); border-radius: 12px; padding: 8px 12px; display: grid; grid-template-columns: auto 30px 1fr auto; gap: 10px; align-items: center; }
+.minha .pos { font-size: 20px; color: var(--laranja); text-shadow: none; }
+.minha small { display: block; color: var(--creme-3); font-size: 11px; }
+.minha b { font: italic 800 13px var(--fonte); }
+
+.nota { max-width: 430px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .card, .faixa { animation: entra .35s both; animation-delay: calc(var(--n, 0) * 40ms); }
+  @keyframes entra { from { opacity: .4; transform: translateY(6px); } }
+}
+</style>
+
+<div class="painel">
+  <span><b>Você:</b></span>
+  <span class="seg" id="seg-eu"><button type="button" data-eu="vitorsoodre" aria-pressed="true">no 3º</button><button type="button" data-eu="Dudu_GT">no 13º</button></span>
+</div>
+
+<div class="celular">
+  <div class="tela">
+    <div class="topo">
+      <div>
+        <h1>Ranking</h1>
+        <div class="sub">Estabelecidos ativos nos últimos 60 dias · atualizado hoje, 16:54</div>
+      </div>
+      <button type="button" class="guia"><span class="selo-pi">PI</span><span>Como funciona<small>Guia em PDF</small></span></button>
+    </div>
+    <div class="filtro" id="filtro"></div>
+    <div class="barra-filtro">
+      <button type="button" class="bt-filtro" id="bt-filtro" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtrar<span class="contador" id="contador" hidden></span></button>
+      <span class="resumo" id="resumo"></span>
+    </div>
+    <div class="caixa-filtro" id="caixa-filtro" hidden>
+      <label class="rotulo" for="busca">Piloto</label>
+      <div class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="busca" type="search" placeholder="Buscar pelo ID da PSN" autocomplete="off"></div>
+      <span class="rotulo">Última corrida competitiva</span>
+      <div class="chips" id="periodos"></div>
+      <div class="acoes"><button type="button" class="bt-limpar" id="limpar">Limpar filtros</button><button type="button" class="bt-aplicar" id="fechar-filtro">Ver resultado</button></div>
+    </div>
+    <div id="conteudo"></div>
+  </div>
+  <div class="minha" id="minha"></div>
+</div>
+<p class="nota">Esboço com dados de exemplo e fundos prontos no lugar dos banners. Sem filtro, a tela mostra só o top 10. Com busca ou período, aparece a lista de quem bate com o filtro, mantendo a posição real no ranking. A variação (▲ ▼) é a mudança de PI na última corrida competitiva.</p>
+
+<script>
+const FUNDOS = {
+  asfalto: 'repeating-linear-gradient(115deg,#241a13 0 14px,#2b2018 14px 15px),linear-gradient(180deg,#3a2b1f,#17110c)',
+  bandeira: 'conic-gradient(#f6eee3 25%,#17110c 0 50%,#f6eee3 0 75%,#17110c 0) 0 0/28px 28px',
+  ignicao: 'radial-gradient(120% 90% at 20% 110%,#ee8a2c,#a33a12 45%,#17110c 80%)',
+  noite: 'radial-gradient(80% 120% at 80% 0%,#2e3a5c,#101522 60%,#17110c)',
+  zebra: 'repeating-linear-gradient(90deg,#e0452b 0 22px,#f6eee3 22px 44px)',
+  verde: 'linear-gradient(135deg,#1f3d27,#17110c 70%),radial-gradient(60% 80% at 90% 10%,#3fae5a,transparent)',
+  roxo: 'radial-gradient(90% 120% at 10% 0%,#5b3aa6,#1c1430 60%,#17110c)',
+};
+const DIV = { ignicao: ['Ignição', '--div-ignicao'], combustao: ['Combustão', '--div-combustao'], chama: ['Chama', '--div-chama'], faisca: ['Faísca', '--div-faisca'] };
+const PILOTOS = [
+  ['CarlosBraga', 1516, 'chama', 'ignicao', +12], ['Ren_Live', 1512, 'chama', 'noite', +8], ['vitorsoodre', 1508, 'chama', 'zebra', -4],
+  ['FW_Speedkid', 1504, 'chama', 'roxo', +4], ['bia_nogueira', 1500, 'chama', 'asfalto', 0], ['Ry_Vuelta', 1496, 'chama', 'bandeira', -4],
+  ['Play_Fastt', 1492, 'chama', 'verde', -8], ['dasilva812', 1488, 'chama', 'ignicao', -12], ['Renan_Lima77', 1484, 'chama', 'noite', -16],
+  ['Mk_Turbo', 1471, 'chama', 'asfalto', +6], ['Leo_Apex', 1452, 'chama', 'roxo', -3], ['Bia_Racing', 1418, 'chama', 'zebra', +10],
+  ['Dudu_GT', 1395, 'faisca', 'asfalto', -7], ['Kart_Zero', 1362, 'faisca', 'bandeira', +2],
+  ['Tiago_Slip', 1351, 'faisca', 'noite', -5], ['Nina_Drift', 1340, 'faisca', 'verde', +3],
+].map(([nome, pi, div, fundo, v], i) => ({ pos: i + 1, nome, pi, div, fundo, v, dias: [0, 1, 0, 3, 9, 2, 15, 5, 22, 1, 31, 4, 12, 44, 6, 57][i] }));
+const PERIODOS = [[60, 'Qualquer (60 dias)'], [7, 'Últimos 7 dias'], [30, 'Últimos 30 dias']];
+
+const TOP = 10;
+let eu = 'vitorsoodre', filtro = null, busca = '', periodo = 60, caixaAberta = false;
+
+const ini = n => n.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+const fotoHtml = (p, t) => `<span class="foto" style="width:${t}px;height:${t}px;background-image:${FUNDOS[p.fundo]}">${ini(p.nome)}</span>`;
+const divHtml = p => `<span class="div" style="--cor:var(${DIV[p.div][1]})"><i></i>${DIV[p.div][0]}</span>`;
+const varHtml = p => p.v > 0 ? `<span class="var sobe">▲ ${p.v}</span>` : p.v < 0 ? `<span class="var desce">▼ ${-p.v}</span>` : `<span class="var igual">=</span>`;
+const piHtml = p => `<span class="pi">${p.pi}<small>PI</small></span>`;
+const ban = p => `<span class="banner" style="background:${FUNDOS[p.fundo]}"></span>`;
+const ord = n => n + 'º';
+const quando = d => d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
+
+function card(p, n) {
+  const cls = ['p1', 'p2', 'p3'][n], cor = ['--ouro', '--prata', '--bronze'][n];
+  return `<a href="#" class="card ${cls} ${p.nome === eu ? 'eu' : ''}" style="--n:${n}">${ban(p)}
+    <span class="medalha" style="--m:var(${cor})">${p.pos}<sup>º</sup></span>
+    <div class="linha1">${fotoHtml(p, n === 0 ? 46 : 34)}<div class="quem"><span class="nome">${p.nome}</span>${divHtml(p)}</div></div>
+    <div class="meta">${varHtml(p)}${piHtml(p)}</div></a>`;
+}
+function faixa(p, n) {
+  return `<li class="faixa ${p.nome === eu ? 'eu' : ''}" style="--n:${n}">${ban(p)}<span class="pos">${p.pos}</span>${fotoHtml(p, 38)}
+    <span class="nomes"><b>${p.nome}</b>${divHtml(p)}</span><span class="direita">${piHtml(p)}${varHtml(p)}</span></li>`;
+}
+function simples(p) {
+  return `<li class="simples ${p.nome === eu ? 'eu' : ''}"><span class="pos">${p.pos}</span>${fotoHtml(p, 30)}
+    <span class="nomes"><b>${p.nome}</b><span style="display:flex;gap:8px;align-items:center">${divHtml(p)}<span class="quando">${quando(p.dias)}</span></span></span><span class="direita">${piHtml(p)}${varHtml(p)}</span></li>`;
+}
+
+function desenhar() {
+  document.getElementById('filtro').innerHTML = [[null, 'Todas', '--laranja'], ...Object.entries(DIV).map(([k, [n, c]]) => [k, n, c])]
+    .map(([k, n, c]) => `<button type="button" data-div="${k ?? ''}" style="--cor:var(${c})" aria-pressed="${filtro === k}"><span class="aba">${n}<small>${PILOTOS.filter(p => !k || p.div === k).length} pilotos</small></span></button>`).join('');
+  const daDivisao = PILOTOS.filter(p => !filtro || p.div === filtro);
+  const ativos = (busca ? 1 : 0) + (periodo !== 60 ? 1 : 0);
+  const cont = document.getElementById('contador'); cont.hidden = !ativos; cont.textContent = ativos;
+  document.getElementById('bt-filtro').setAttribute('aria-expanded', caixaAberta);
+  document.getElementById('caixa-filtro').hidden = !caixaAberta;
+  document.getElementById('periodos').innerHTML = PERIODOS.map(([d, n]) => `<button type="button" data-periodo="${d}" aria-pressed="${periodo === d}">${n}</button>`).join('');
+  const c = document.getElementById('conteudo'), resumo = document.getElementById('resumo');
+  if (!ativos) {
+    const top = daDivisao.slice(0, TOP);
+    resumo.textContent = daDivisao.length > TOP ? `Top ${TOP} de ${daDivisao.length} pilotos` : `${daDivisao.length} pilotos`;
+    c.innerHTML = !top.length ? '<p class="sub">Ninguém nesta divisão por enquanto.</p>' : `<div class="podio">${top.slice(0, 3).map(card).join('')}</div>
+      ${top.length > 3 ? `<ol class="lista">${top.slice(3).map(faixa).join('')}</ol>` : ''}
+      ${daDivisao.length > TOP ? `<p class="fim-top">Para ver os outros ${daDivisao.length - TOP} pilotos, <button type="button" data-abrir-filtro>use o filtro</button>.</p>` : ''}`;
+  } else {
+    const q = busca.toLowerCase();
+    const achados = daDivisao.filter(p => p.dias <= periodo && (!q || p.nome.toLowerCase().includes(q)));
+    resumo.textContent = `${achados.length} ${achados.length === 1 ? 'piloto encontrado' : 'pilotos encontrados'}`;
+    c.innerHTML = achados.length ? `<ol class="lista">${achados.map(simples).join('')}</ol>`
+      : '<p class="sub">Nenhum piloto com esse filtro. Tente outro nome ou um período maior.</p>';
+  }
+  const me = PILOTOS.find(p => p.nome === eu), acima = PILOTOS[me.pos - 2];
+  document.getElementById('minha').innerHTML = `<span class="pos">${ord(me.pos)}</span>${fotoHtml(me, 30)}
+    <span><b>Sua posição</b><small>${acima ? `Faltam ${acima.pi - me.pi} PI para o ${ord(acima.pos)}` : 'Você lidera o ranking'}</small></span>${piHtml(me)}`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); return; }
+  if (t.dataset.eu) { eu = t.dataset.eu; document.querySelectorAll('#seg-eu button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else if ('div' in t.dataset) { filtro = t.dataset.div || null; }
+  else if (t.id === 'bt-filtro') { caixaAberta = !caixaAberta; if (caixaAberta) setTimeout(() => document.getElementById('busca').focus(), 0); }
+  else if ('abrirFiltro' in t.dataset) { caixaAberta = true; setTimeout(() => document.getElementById('busca').focus(), 0); }
+  else if (t.dataset.periodo) { periodo = +t.dataset.periodo; }
+  else if (t.id === 'limpar') { busca = ''; periodo = 60; document.getElementById('busca').value = ''; }
+  else if (t.id === 'fechar-filtro') { caixaAberta = false; }
+  else return;
+  desenhar();
+});
+document.getElementById('busca').addEventListener('input', e => { busca = e.target.value.trim(); desenhar(); });
+desenhar();
+</script>

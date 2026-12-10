@@ -1,0 +1,474 @@
+<title>Racing Ignition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,75..125,300..900;1,75..125,300..900&display=swap">
+<style>
+/* Página de apresentação: capacete 3D fixo atrás, o texto rola por cima em seções de tela cheia. Visual escuro de propósito (a marca). */
+:root {
+  --breu: #0E0A07; --breu-2: #17110C; --breu-3: #241A12; --linha: #3A2B1F;
+  --creme: #F6EEE3; --creme-2: #C2B3A1; --creme-3: #8F7F6D;
+  --laranja: #EE8A2C; --vermelho: #E0452B; --ouro: #E2B84A; --verde: #6FBF73;
+  --ignicao: #FFF4E4; --combustao: #E0452B; --chama: #EE8A2C; --faisca: #C9A227;
+  --display: 'Saira', 'Arial Narrow', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--breu); color: var(--creme); font-family: var(--display); overflow-x: hidden; }
+#palco3d { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#palco3d canvas { display: block; width: 100%; height: 100%; }
+.faixa-fundo { position: fixed; left: -10vw; width: 120vw; height: 18vh; top: 64vh; background: var(--laranja); opacity: .07; transform: rotate(-8deg); z-index: 0; pointer-events: none; }
+.topo { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: linear-gradient(to bottom, rgba(14,10,7,.85), rgba(14,10,7,0)); }
+.marca { font-weight: 900; font-style: italic; font-stretch: 80%; font-size: 18px; letter-spacing: .02em; text-transform: uppercase; }
+.marca b { color: var(--laranja); }
+.topo a.entrar { color: var(--creme); text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; border: 1px solid var(--linha); border-radius: 999px; background: rgba(23,17,12,.6); }
+main { position: relative; z-index: 2; }
+section { min-height: 100vh; display: flex; align-items: center; padding-block: 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.miolo { width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; }
+.lado { max-width: 520px; }
+.lado.dir { margin-left: auto; }
+.rotulo { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--laranja); margin-bottom: 14px; }
+h1, h2 { margin: 0; font-weight: 900; font-style: italic; font-stretch: 75%; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: clamp(64px, 15vw, 210px); }
+h1 .contorno { color: transparent; -webkit-text-stroke: 2px var(--creme); }
+h1 .lar { color: var(--laranja); }
+h2 { font-size: clamp(46px, 9vw, 120px); }
+h2 em { font-style: italic; color: var(--laranja); }
+p.lead { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.5; color: var(--creme-2); max-width: min(46ch, 100%); margin: 22px 0 0; }
+.hero { align-items: flex-end; padding-bottom: 12vh; }
+.hero .miolo { display: flex; flex-direction: column; gap: 6px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.bt { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 999px; font: 800 15px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer; border: 0; }
+.bt.cheio { background: var(--laranja); color: var(--breu); box-shadow: 0 10px 30px rgba(238,138,44,.35); }
+.bt.vazio { background: rgba(23,17,12,.6); color: var(--creme); border: 1px solid var(--linha); }
+.bt:focus-visible, .topo a:focus-visible { outline: 2px solid var(--laranja); outline-offset: 3px; }
+.desce { margin-top: 36px; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--creme-3); }
+
+/* revelar ao rolar: parte de um estado já visível (só desliza) */
+.rev { transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .9s; }
+.js .rev:not(.visivel) { transform: translateY(40px); opacity: .35; }
+
+/* cartões de exemplo */
+.cartao { background: rgba(23,17,12,.82); border: 1px solid var(--linha); border-radius: 16px; padding: 18px; backdrop-filter: blur(6px); }
+.lobbies { display: grid; gap: 12px; margin-top: 28px; }
+.lobby { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.lobby b { font-size: 18px; font-style: italic; text-transform: uppercase; font-weight: 800; }
+.lobby small { color: var(--creme-3); font-size: 13px; }
+.lobby .vagas { grid-row: span 2; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--breu); background: var(--laranja); border-radius: 999px; padding: 6px 12px; }
+.lobby .vagas.fila { background: transparent; color: var(--creme-2); border: 1px solid var(--linha); }
+.etiqueta { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); }
+
+.divisoes { display: grid; gap: 12px; margin-top: 28px; }
+.div { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 12px; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 15px; }
+.div .barra { height: 14px; border-radius: 999px; background: var(--breu-3); overflow: hidden; }
+.div .barra i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--c); transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+.js .divisoes:not(.visivel) .barra i { width: 8%; }
+.div span:last-child { text-align: right; color: var(--creme-3); font-style: normal; font-size: 13px; }
+
+.incidente { position: relative; margin-top: 28px; overflow: hidden; }
+.incidente .video { aspect-ratio: 16/9; border-radius: 10px; background: repeating-linear-gradient(115deg, #1b140e 0 22px, #221911 22px 44px); display: grid; place-items: center; color: var(--creme-3); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.incidente .play { width: 54px; height: 54px; border-radius: 50%; background: rgba(238,138,44,.9); display: grid; place-items: center; }
+.incidente .linha { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--creme-2); font-size: 14px; }
+.carimbo { position: absolute; right: 18px; top: 26%; padding: 8px 16px; border: 4px solid var(--vermelho); color: var(--vermelho); font-weight: 900; font-style: italic; font-size: clamp(24px, 4vw, 34px); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-12deg); border-radius: 8px; background: rgba(14,10,7,.75); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .3s; }
+.js .incidente:not(.visivel) .carimbo { transform: rotate(-12deg) scale(2.2); opacity: 0; }
+
+.carta-demo { width: min(250px, 70vw); aspect-ratio: 260/380; margin-top: 28px; border-radius: 18px; padding: 4px; background: linear-gradient(135deg, #FF7AB6, #7AD7FF 30%, #E2B84A 60%, #9B7BFF); background-size: 300% 300%; animation: holo 5s ease-in-out infinite alternate; transform: perspective(800px) rotateY(var(--ry, -12deg)) rotateX(4deg); transition: transform .2s; }
+.carta-demo .dentro { height: 100%; border-radius: 14px; background: linear-gradient(165deg, #3A1636, #1F1430 45%, #0E1A24); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; position: relative; overflow: hidden; }
+.carta-demo .nota { font-size: 54px; font-weight: 900; font-style: italic; line-height: .9; }
+.carta-demo .nota small { display: block; font-size: 11px; letter-spacing: .2em; font-style: normal; color: #9FD8FF; }
+.carta-demo .nome { font-size: 22px; font-weight: 900; font-style: italic; text-transform: uppercase; text-align: center; border-top: 2px solid #9FD8FF; padding-top: 8px; }
+.carta-demo .pilares { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; font-size: 10px; letter-spacing: .1em; color: #9C9AC0; }
+.carta-demo .pilares b { display: block; font-size: 18px; color: #fff; }
+.carta-demo svg { position: absolute; right: -10px; top: 40px; width: 70%; opacity: .9; }
+@keyframes holo { to { background-position: 100% 50%; } }
+
+.final { text-align: center; }
+.final .miolo { display: flex; flex-direction: column; align-items: center; }
+.final p.lead { margin-inline: auto; }
+.aviso { margin-top: 16px; font-size: 13px; color: var(--creme-3); }
+footer { position: relative; z-index: 2; text-align: center; padding-block: 28px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); color: var(--creme-3); font-size: 13px; border-top: 1px solid var(--linha); background: var(--breu); }
+.fallback { display: none; }
+.sem3d .fallback { display: block; position: fixed; right: -6vw; top: 14vh; width: min(70vw, 520px); opacity: .9; z-index: 0; }
+
+@media (max-width: 720px) {
+  .lado, .lado.dir { margin: 0; max-width: none; }
+  section { align-items: flex-end; }
+  .cartao { background: rgba(23,17,12,.9); }
+  .div { grid-template-columns: 92px 1fr 36px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rev, .div .barra i, .carimbo, .carta-demo { transition: none; animation: none; }
+  .js .rev:not(.visivel) { transform: none; opacity: 1; }
+  .js .divisoes:not(.visivel) .barra i { width: var(--w); }
+  .js .incidente:not(.visivel) .carimbo { transform: rotate(-12deg); opacity: 1; }
+}
+</style>
+
+<div id="palco3d" aria-hidden="true"></div>
+<div class="faixa-fundo" aria-hidden="true"></div>
+<svg class="fallback" viewBox="36 34 184 192" aria-hidden="true">
+  <polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#EE8A2C"/>
+  <polygon points="66,60 94,92 56,112" fill="#17110C"/><polygon points="190,60 162,92 200,112" fill="#17110C"/>
+  <polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#F6EEE3"/>
+  <polygon points="80,118 110,126 92,132" fill="#17110C"/><polygon points="176,118 146,126 164,132" fill="#17110C"/>
+  <polygon points="114,202 142,202 128,220" fill="#17110C"/>
+</svg>
+
+<header class="topo">
+  <div class="marca">Racing <b>Ignition</b></div>
+  <a href="#entrar" class="entrar">Entrar</a>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="miolo">
+      <span class="rotulo">Lobbies de Gran Turismo 7 e F1 25</span>
+      <h1><span class="contorno">Nos vemos</span><br><span class="lar">na pista!</span></h1>
+      <p class="lead">Lobbies de Gran Turismo 7 e F1 25 organizados, ranking de verdade e regras que valem pra todo mundo.</p>
+      <div class="botoes">
+        <a class="bt cheio" href="#criar">Criar conta grátis</a>
+        <a class="bt vazio" href="#lobbies">Como funciona</a>
+      </div>
+      <div class="desce">Role para baixo ↓</div>
+    </div>
+  </section>
+
+  <section id="lobbies">
+    <div class="miolo"><div class="lado rev">
+      <span class="rotulo">01 · Lobbies</span>
+      <h2>Corrida com <em>hora marcada</em></h2>
+      <p class="lead">Gran Turismo 7 ou F1 25: escolha a pista, o carro e o horário. Meia hora antes, confirme presença e pegue o código da sala. Lotou? Você entra na fila.</p>
+      <div class="lobbies">
+        <div class="cartao lobby"><b>Interlagos · Gr.3</b><span class="vagas">4 vagas</span><small><span class="etiqueta">Competitiva</span> · hoje às 21:30 · BoP ligado</small></div>
+        <div class="cartao lobby"><b>Spa-Francorchamps · Gr.4</b><span class="vagas fila">Fila: 2</span><small><span class="etiqueta">Amistosa</span> · amanhã às 20:00</small></div>
+        <div class="cartao lobby"><b>Monza · F1 25</b><span class="vagas">12 vagas</span><small><span class="etiqueta">Amistosa</span> · sábado às 19:00 · crossplay</small></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="ranking">
+    <div class="miolo"><div class="lado dir rev">
+      <span class="rotulo">02 · Ranking</span>
+      <h2>Suba de <em>divisão</em></h2>
+      <p class="lead">Cada competitiva de Gran Turismo 7 vale PI, os Pontos Ignition. Turnos de 30 dias e quatro divisões, da Faísca até a Ignição.</p>
+      <div class="divisoes rev">
+        <div class="div"><span style="color:var(--ignicao)">Ignição</span><span class="barra"><i style="--w:22%;--c:var(--ignicao)"></i></span><span>10%</span></div>
+        <div class="div"><span style="color:var(--combustao)">Combustão</span><span class="barra"><i style="--w:42%;--c:var(--combustao)"></i></span><span>20%</span></div>
+        <div class="div"><span style="color:var(--chama)">Chama</span><span class="barra"><i style="--w:64%;--c:var(--chama)"></i></span><span>30%</span></div>
+        <div class="div"><span style="color:var(--faisca)">Faísca</span><span class="barra"><i style="--w:86%;--c:var(--faisca)"></i></span><span>40%</span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="incidente">
+    <div class="miolo"><div class="lado rev">
+      <span class="rotulo">03 · Conduta</span>
+      <h2>Bateu? <em>Tem consequência</em></h2>
+      <p class="lead">Mande o vídeo do lance, até 10 segundos, em até 24 horas. O comissário julga e o resultado é corrigido.</p>
+      <div class="cartao incidente rev">
+        <div class="video"><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#0E0A07"/></svg></span></div>
+        <div class="linha"><span>Volta 3 · curva 1</span><span>Incidente de corrida</span></div>
+        <div class="carimbo">Procedente</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="carta">
+    <div class="miolo"><div class="lado dir rev">
+      <span class="rotulo">04 · Sua carta</span>
+      <h2>Mostre quem <em>você é</em></h2>
+      <p class="lead">Sua carta de piloto com a nota de 40 a 99: posição, velocidade, segurança e experiência. Compartilhe e compare.</p>
+      <div class="carta-demo" id="cartaDemo">
+        <div class="dentro">
+          <div class="nota">86<small>Chama</small></div>
+          <svg viewBox="36 34 184 192" aria-hidden="true"><polygon points="60,40 100,92 156,92 196,40 214,130 170,168 128,220 86,168 42,130" fill="#9FD8FF" opacity=".55"/><polygon points="42,130 100,138 128,178 156,138 214,130 170,168 128,220 86,168" fill="#F6EEE3" opacity=".6"/></svg>
+          <div>
+            <div class="nome">vitorsoodre</div>
+            <div class="pilares"><span><b>99</b>POS</span><span><b>81</b>VEL</span><span><b>92</b>SEG</span><span><b>64</b>EXP</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="final" id="criar">
+    <div class="miolo rev">
+      <span class="rotulo">Bora pra pista</span>
+      <h2>Corrida limpa.<br><em>Ranking de verdade.</em></h2>
+      <p class="lead">Crie sua conta grátis e ganhe 30 dias de Piloto Plus.</p>
+      <div class="botoes" style="justify-content:center">
+        <a class="bt cheio" href="#criar" id="entrar">Criar conta grátis</a>
+        <a class="bt vazio" href="#criar">Já tenho conta</a>
+      </div>
+      <p class="aviso">Depois do cadastro, confirme o e-mail. Ele pode cair no spam.</p>
+    </div>
+  </section>
+</main>
+<footer>racingignition.com.br · @racingignition · prova de conceito</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  doc.classList.add('js');
+
+  // revelar ao rolar
+  var alvos = document.querySelectorAll('.rev');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visivel'); }); }, { threshold: .25 });
+    alvos.forEach(function (a) { io.observe(a); });
+  } else alvos.forEach(function (a) { a.classList.add('visivel'); });
+
+  // carta acompanha o dedo/mouse
+  var carta = document.getElementById('cartaDemo');
+  window.addEventListener('pointermove', function (e) {
+    var r = carta.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+    carta.style.setProperty('--ry', (dx * 40).toFixed(1) + 'deg');
+  });
+
+  // ---------------- capacete 3D ----------------
+  var palco = document.getElementById('palco3d');
+  if (!window.THREE) { doc.classList.add('sem3d'); return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { doc.classList.add('sem3d'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMappingExposure = 1;
+  palco.appendChild(renderer.domElement);
+
+  var cena = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1, .1, 50);
+  camera.position.set(0, 0, 7);
+
+  // estúdio para os reflexos
+  var estudio = new THREE.Scene();
+  estudio.background = new THREE.Color(.01, .008, .006);
+  function luzEst(r, g, b, w, h, x, y, z) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.setRGB(r, g, b); m.position.set(x, y, z); m.lookAt(0, 0, 0); estudio.add(m); }
+  luzEst(2.4, 2.25, 2.1, 1, 8, -5, 1, 3); luzEst(1.6, 1.5, 1.4, .7, 8, 5.5, 1, 2); luzEst(.35, .32, .3, 3, 1.2, 0, 7, 0); luzEst(2.2, 1.0, .3, 7, 2, 0, -3, -5);
+  cena.environment = new THREE.PMREMGenerator(renderer).fromScene(estudio, .02).texture;
+  var chave = new THREE.DirectionalLight('#fff3e0', 1.6); chave.position.set(3, 4, 5); cena.add(chave);
+  var contra = new THREE.DirectionalLight('#ff9a4a', 1.4); contra.position.set(-4, 2, -4); cena.add(contra);
+
+  // ---------- Pintura nova: topo laranja, faixa creme de frente para trás, saia preta em "flecha" e a raposa nas laterais ----------
+  // Mapa da esfera: u = .25 é a frente (viseira), .75 a nuca, 0/.5 as laterais; v vai do topo (0) até a borda de baixo (1).
+  function pintura() {
+    var W = 2048, H = 1024;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.fillStyle = '#EE8A2C'; x.fillRect(0, 0, W, H);
+    // brilho mais claro no topo
+    var g = x.createLinearGradient(0, 0, 0, H * .5); g.addColorStop(0, '#F59A3E'); g.addColorStop(1, 'rgba(238,138,44,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H * .5);
+    // saia preta: mais baixa na frente, sobe em direção à nuca, com filete creme
+    function saia(desloc, cor) {
+      x.fillStyle = cor; x.beginPath(); x.moveTo(0, H);
+      for (var i = 0; i <= 64; i++) {
+        var u = i / 64, d = Math.abs(((u - .25 + 1) % 1) - .5) * 2; // 0 na nuca, 1 na frente
+        x.lineTo(u * W, H * (.56 + .2 * d) + desloc);
+      }
+      x.lineTo(W, H); x.closePath(); x.fill();
+    }
+    saia(-18, '#F6EEE3'); saia(0, '#17110C');
+    // faixa creme de corrida passando por cima (frente até a nuca), com filetes pretos
+    function faixa(u, ate) {
+      x.fillStyle = '#17110C'; x.fillRect(u * W - 100, 0, 200, H * ate);
+      x.fillStyle = '#F6EEE3'; x.fillRect(u * W - 86, 0, 172, H * ate);
+      x.fillStyle = '#EE8A2C'; x.fillRect(u * W - 14, 0, 28, H * ate);
+    }
+    faixa(.25, .5); faixa(.75, .6);
+    // raposa nas laterais (u = 0 e .5)
+    function raposa(cx, cy, k) {
+      function P(pts, cor) { x.fillStyle = cor; x.beginPath(); pts.forEach(function (p, i) { var px = cx + (p[0] - 128) * k, py = cy + (p[1] - 130) * k; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.fill(); }
+      P([[60,40],[100,92],[156,92],[196,40],[214,130],[170,168],[128,220],[86,168],[42,130]], '#17110C');
+      P([[42,130],[100,138],[128,178],[156,138],[214,130],[170,168],[128,220],[86,168]], '#F6EEE3');
+      P([[66,60],[94,92],[56,112]], '#EE8A2C'); P([[190,60],[162,92],[200,112]], '#EE8A2C');
+      P([[80,118],[110,126],[92,132]], '#EE8A2C'); P([[176,118],[146,126],[164,132]], '#EE8A2C');
+    }
+    raposa(W * .5, H * .42, 1.25); raposa(0, H * .42, 1.25); raposa(W, H * .42, 1.25);
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
+  }
+
+  // ---------- Forma de capacete de verdade: esfera deformada (queixeira para a frente, nuca alongada, base achatada) ----------
+  function suave(a, b, v) { var t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function deformar(geo, s) {
+    var p = geo.attributes.position, v = new THREE.Vector3();
+    for (var i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).divideScalar(s);
+      var frente = suave(.1, .7, v.z), baixo = suave(-.05, -.55, v.y), nuca = suave(-.2, -.8, v.z);
+      v.z *= 1 + .34 * frente * baixo;          // queixeira projetada
+      v.y *= 1 - .08 * baixo;                  // base mais curta
+      v.z *= 1 + .1 * nuca;                    // nuca alongada
+      v.x *= 1 - .1 * frente * baixo - .05 * baixo;         // queixo mais estreito
+      if (v.y > .55) v.y = .55 + (v.y - .55) * .9; // topo um pouco mais baixo
+      v.multiplyScalar(s);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  var ESCALA = new THREE.Vector3(.95, .98, 1.12);
+  var BASE = Math.PI * .8;
+  function peca(geo, mat) { var m = new THREE.Mesh(geo, mat); m.scale.copy(ESCALA); capacete.add(m); return m; }
+
+  var capacete = new THREE.Group();
+  cena.add(capacete);
+  var verniz = { metalness: .05, roughness: .38, clearcoat: .7, clearcoatRoughness: .1, envMapIntensity: .55 };
+  peca(deformar(new THREE.SphereGeometry(1, 128, 96, 0, Math.PI * 2, 0, BASE), 1), new THREE.MeshPhysicalMaterial(Object.assign({ map: pintura() }, verniz)));
+  peca(deformar(new THREE.SphereGeometry(.96, 64, 48, 0, Math.PI * 2, 0, BASE), .96), new THREE.MeshStandardMaterial({ color: '#0b0806', side: THREE.BackSide, roughness: .9 }));
+  // abertura do rosto: moldura preta + viseira fumê espelhada
+  var JANELA = [Math.PI * .5 - .78, 1.56, Math.PI * .39, Math.PI * .16];
+  peca(deformar(new THREE.SphereGeometry(1.012, 96, 24, JANELA[0] - .06, JANELA[1] + .12, JANELA[2] - .03, JANELA[3] + .06), 1.012), new THREE.MeshStandardMaterial({ color: '#17110C', roughness: .5 }));
+  peca(deformar(new THREE.SphereGeometry(1.03, 96, 24, JANELA[0], JANELA[1], JANELA[2], JANELA[3]), 1.03), new THREE.MeshPhysicalMaterial({ color: '#160b04', metalness: .95, roughness: .05, clearcoat: 1, clearcoatRoughness: .02, transparent: true, opacity: .96 }));
+  // botões da viseira nas laterais
+  [-1, 1].forEach(function (l) {
+    var b = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .04, 24), new THREE.MeshPhysicalMaterial({ color: '#17110C', metalness: .4, roughness: .3, clearcoat: 1 }));
+    b.rotation.z = Math.PI / 2; b.position.set(l * .93, .05, .32); capacete.add(b);
+  });
+  // borda de borracha embaixo (gola)
+  var gola = new THREE.Mesh(new THREE.TorusGeometry(.6, .05, 16, 96), new THREE.MeshStandardMaterial({ color: '#120d09', roughness: .8 }));
+  gola.rotation.x = Math.PI / 2; gola.scale.set(1.05, 1.5, 1); gola.position.set(0, -.74, .05); /* gola fica escondida */
+  // aerofólio na nuca
+  var aero = new THREE.Mesh(new THREE.BoxGeometry(.62, .05, .26), new THREE.MeshPhysicalMaterial({ color: '#17110C', roughness: .35, clearcoat: 1 }));
+  aero.position.set(0, .5, -1.0); aero.rotation.x = -.5; capacete.add(aero);
+  // entradas de ar na testa
+  [-.16, .16].forEach(function (dx) {
+    var e = new THREE.Mesh(new THREE.BoxGeometry(.12, .045, .08), new THREE.MeshStandardMaterial({ color: '#17110C', roughness: .4 }));
+    e.position.set(dx, .66, .74); e.rotation.x = -.75; capacete.add(e);
+  });
+  // orelhas de raposa no topo (pirâmides facetadas: laranja por fora, preto por dentro)
+  var orelhaFora = new THREE.MeshPhysicalMaterial(Object.assign({ color: '#EE8A2C', flatShading: true }, verniz));
+  var orelhaDentro = new THREE.MeshStandardMaterial({ color: '#17110C', flatShading: true, roughness: .5 });
+  [-1, 1].forEach(function (l) {
+    var g = new THREE.Group();
+    var fora = new THREE.Mesh(new THREE.ConeGeometry(.33, .52, 4), orelhaFora); fora.rotation.y = Math.PI / 4; fora.scale.set(1, 1, .7);
+    var dentro = new THREE.Mesh(new THREE.ConeGeometry(.19, .34, 3), orelhaDentro); dentro.position.set(0, -.04, .14); dentro.scale.set(1, 1, .45);
+    var ponta = new THREE.Mesh(new THREE.ConeGeometry(.06, .12, 4), orelhaDentro); ponta.rotation.y = Math.PI / 4; ponta.position.y = .23; ponta.scale.set(1, 1, .6);
+    g.add(fora, dentro, ponta);
+    g.position.set(l * .44, .95, .0); g.rotation.set(-.12, 0, -l * .42);
+    capacete.add(g);
+  });
+  capacete.rotation.order = 'YXZ';
+
+  // ---------- Efeito de velocidade: riscos de luz que saem de trás do capacete quando ele se move ----------
+  var vento = new THREE.Group(); cena.add(vento);
+  var CORES_VENTO = ['#EE8A2C', '#F6EEE3', '#E0452B', '#F59A3E'];
+  var riscos = [];
+  var nRiscos = window.innerWidth < 720 ? 16 : 30;
+  for (var ri = 0; ri < nRiscos; ri++) {
+    var mat = new THREE.MeshBasicMaterial({ color: CORES_VENTO[ri % 4], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    var r = new THREE.Mesh(new THREE.PlaneGeometry(1, .018 + Math.random() * .035), mat);
+    r.userData = { lado: Math.random() * 2 - 1, ritmo: .4 + Math.random() * .9, fase: Math.random(), tam: .35 + Math.random() * .9, forca: .35 + Math.random() * .6, prof: Math.random() * .8 - .5 };
+    vento.add(r); riscos.push(r);
+  }
+  var anterior = { x: 0, y: 0, ry: 0, ok: false }, velS = 0, direcao = new THREE.Vector2(1, 0);
+  // ---------- Raios azuis: aparecem quando o capacete se move rápido, piscando como faísca elétrica ----------
+  var raios = [];
+  var nRaios = window.innerWidth < 720 ? 2 : 4;
+  for (var qi = 0; qi < nRaios; qi++) {
+    var nucleo = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#E8F7FF', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    var brilho = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#4FC3FF', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    vento.add(brilho, nucleo);
+    raios.push({ nucleo: nucleo, brilho: brilho, proximo: 0 });
+  }
+  function desenharRaio(raio, pos, esc, dir) {
+    var px = -dir.y, py = dir.x;
+    var lado = (Math.random() * 2 - 1) * .7 * esc;
+    var x0 = pos.x - dir.x * .55 * esc + px * lado, y0 = pos.y - dir.y * .55 * esc + py * lado;
+    var comp = (.7 + Math.random() * 1.3) * esc, n = 9, pts = [];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, tremor = (i === 0 ? 0 : (Math.random() * 2 - 1) * .16 * esc);
+      pts.push(new THREE.Vector3(x0 - dir.x * comp * t + px * tremor, y0 - dir.y * comp * t + py * tremor, .35 + Math.random() * .1));
+    }
+    var curva = new THREE.CurvePath(); for (var k = 0; k < pts.length - 1; k++) curva.add(new THREE.LineCurve3(pts[k], pts[k + 1]));
+    raio.nucleo.geometry.dispose(); raio.brilho.geometry.dispose();
+    raio.nucleo.geometry = new THREE.TubeGeometry(curva, 54, .01 * esc, 3, false);
+    raio.brilho.geometry = new THREE.TubeGeometry(curva, 54, .04 * esc, 5, false);
+  }
+  function animarRaios(ms, pos, esc, dir) {
+    raios.forEach(function (raio) {
+      var forca = calmo ? 0 : Math.max(0, velS - .15) * 2;
+      if (forca <= 0) { raio.nucleo.visible = raio.brilho.visible = false; return; }
+      if (ms > raio.proximo) { desenharRaio(raio, pos, esc, dir); raio.proximo = ms + 60 + Math.random() * 90; }
+      var pisca = Math.random() < .25 ? .25 : 1;
+      raio.nucleo.material.opacity = Math.min(1, forca) * pisca;
+      raio.brilho.material.opacity = Math.min(.75, forca * .6) * pisca;
+      raio.nucleo.visible = raio.brilho.visible = true;
+    });
+  }
+  function animarVento(ms) {
+    var pos = capacete.position, esc = capacete.scale.x;
+    if (!anterior.ok) { anterior.x = pos.x; anterior.y = pos.y; anterior.ry = capacete.rotation.y; anterior.ok = true; }
+    var vx = pos.x - anterior.x, vy = pos.y - anterior.y, dr = capacete.rotation.y - anterior.ry;
+    anterior.x = pos.x; anterior.y = pos.y; anterior.ry = capacete.rotation.y;
+    var desloc = Math.hypot(vx, vy);
+    var vel = Math.min(1, desloc * 14 + Math.abs(dr) * 2.5);
+    velS += (vel - velS) * (vel > velS ? .25 : .06);
+    if (desloc > .0015) direcao.lerp(new THREE.Vector2(vx, vy).normalize(), .2);
+    else if (Math.abs(dr) > .002) direcao.lerp(new THREE.Vector2(dr > 0 ? -1 : 1, 0), .1);
+    direcao.normalize();
+    // inclina o capacete para dentro do movimento
+    capacete.rotation.z += ((-vx * 6) - capacete.rotation.z) * .1;
+    var ang = Math.atan2(direcao.y, direcao.x), px = -direcao.y, py = direcao.x;
+    riscos.forEach(function (r) {
+      var u = r.userData;
+      var curso = (u.fase + ms * .0011 * u.ritmo) % 1;           // caminho de trás do capacete para longe
+      var comp = u.tam * (.35 + velS * 2.2) * esc;
+      var dist = (.75 + curso * 2.2) * esc;
+      var cx = pos.x - direcao.x * (dist + comp / 2) + px * u.lado * .95 * esc;
+      var cy = pos.y - direcao.y * (dist + comp / 2) + py * u.lado * .95 * esc;
+      r.position.set(cx, cy, u.prof);
+      r.rotation.z = ang;
+      r.scale.x = comp;
+      r.material.opacity = calmo ? 0 : Math.min(1, Math.max(0, velS - .03) * 1.8) * (1 - curso) * u.forca;
+      r.visible = r.material.opacity > .01;
+    });
+    animarRaios(ms, pos, esc, direcao);
+  }
+
+  // ---------- Movimento: só a rolagem decide o lado que aparece (sem giro solto) ----------
+  var alvoMouse = { x: 0, y: 0 }, mouse = { x: 0, y: 0 };
+  window.addEventListener('pointermove', function (e) { alvoMouse.x = e.clientX / window.innerWidth - .5; alvoMouse.y = e.clientY / window.innerHeight - .5; });
+  function ajustar() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', ajustar); ajustar();
+
+  // pontos-chave por seção: [progresso, x, y, escala, giroY, inclinaX]
+  // abertura de 3/4; lobbies mostra a lateral com a raposa; ranking a outra lateral; conduta de frente; carta de 3/4; final de frente
+  var chaves = [
+    [0,   1.05, .3,  .82, -.55, .1],
+    [.2, -1.3,  .1,  .7,  1.35, .05],
+    [.4,  1.35, .1,  .7, -1.45, .05],
+    [.6, -1.3,  .1,  .7,  .25, .18],
+    [.8,  1.3,  .15, .7, -.7,  .08],
+    [1,   0,    .9,  .64, 0,   .12]
+  ];
+  function interp(p) {
+    for (var i = 0; i < chaves.length - 1; i++) {
+      var a = chaves[i], b = chaves[i + 1];
+      if (p <= b[0]) { var t = (p - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t); return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
+    }
+    return chaves[chaves.length - 1].slice();
+  }
+  var atual = interp(0);
+  function quadro(ms) {
+    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var p = Math.min(1, Math.max(0, window.scrollY / max));
+    var alvo = interp(p);
+    var estreito = window.innerWidth < 720;
+    var k = calmo ? 1 : .07;
+    for (var i = 0; i < atual.length; i++) atual[i] += (alvo[i] - atual[i]) * k;
+    mouse.x += (alvoMouse.x - mouse.x) * .05; mouse.y += (alvoMouse.y - mouse.y) * .05;
+    var balanco = calmo ? 0 : Math.sin(ms / 1800) * .06; // respiração leve, sem girar
+    capacete.position.set(estreito ? atual[1] * .3 : atual[1], (estreito ? atual[2] + 1.05 : atual[2]) + (calmo ? 0 : Math.sin(ms / 1300) * .04), 0);
+    capacete.scale.setScalar(atual[3] * (estreito ? .62 : 1));
+    capacete.rotation.y = atual[4] + mouse.x * .45 + balanco;
+    capacete.rotation.x = atual[5] + mouse.y * .2;
+    animarVento(ms);
+    renderer.render(cena, camera);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+})();
+</script>

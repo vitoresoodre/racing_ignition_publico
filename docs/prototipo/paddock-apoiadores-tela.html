@@ -1,0 +1,230 @@
+<title>Paddock com apoiadores</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<style>
+/* Layout: uma tela de celular; cabeçalho do paddock com a minha categoria, abas placar (Lobbies · Campeonato · Membros · Gestão), lobbies com filtro Paddock/Exclusivos e cadeado, membros por categoria com validade do apoiador, e Gestão juntando convite, pedidos e vencimentos. Visual escuro do app. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --vermelho: #e0452b; --verde: #6fbf73; --amarelo: #f2c230; --roxo: #a57cff;
+  --ouro: #e9b949;
+  --fonte: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: #0f0b08; color: var(--creme); font-family: var(--fonte); margin: 0; padding-block: 20px 40px; padding-inline: 16px; }
+button, input { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+
+.painel { max-width: 400px; margin: 0 auto 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--creme-2); }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--breu-2); color: var(--creme-2); border: 0; padding: 6px 9px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--laranja); color: var(--breu); }
+
+.celular { max-width: 400px; margin: 0 auto; background: var(--breu); border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
+.tela { display: grid; gap: 14px; padding-bottom: 22px; }
+.pad { padding: 0 14px; }
+
+/* cabeçalho do paddock */
+.cab { position: relative; }
+.banner { aspect-ratio: 10 / 3; max-width: 100%; background: linear-gradient(120deg, #3a1d0e, #a33a12 45%, #ee8a2c); position: relative; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, var(--breu)); }
+.cab .id { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: end; padding: 0 14px; margin-top: -30px; position: relative; }
+.escudo { width: 60px; height: 60px; border-radius: 14px; background: var(--breu-3); border: 2px solid var(--laranja); display: grid; place-items: center; font: italic 900 14px var(--fonte); color: var(--laranja); }
+.cab h1 { margin: 0; font: italic 900 22px var(--fonte); line-height: 1.05; }
+.cab .meta { font-size: 11.5px; color: var(--creme-3); }
+.sino { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linha); background: var(--breu-2); color: var(--creme-2); display: grid; place-items: center; cursor: pointer; }
+.sino svg { width: 17px; height: 17px; }
+.eu { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 14px; margin-top: 10px; font-size: 12px; color: var(--creme-2); }
+.cat { display: inline-flex; align-items: center; gap: 5px; font: 800 11px var(--fonte); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--linha); background: var(--breu-2); }
+.cat.lider { color: var(--laranja); border-color: color-mix(in srgb, var(--laranja) 55%, var(--linha)); }
+.cat.mod { color: #d8c6ff; border-color: rgb(165 124 255 / .55); }
+.cat.apo { color: var(--ouro); border-color: rgb(233 185 73 / .6); background: color-mix(in srgb, var(--ouro) 10%, var(--breu-2)); }
+.cat.pil { color: var(--creme-2); }
+.cat.fora { color: var(--creme-3); border-style: dashed; }
+.recado { border-left: 3px solid var(--laranja); background: var(--breu-2); border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 12.5px; }
+.recado small { display: block; font: 800 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--laranja); margin-bottom: 2px; }
+
+/* abas placar */
+.abas { display: flex; gap: 4px; }
+.abas button { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; color: var(--creme-2); font: italic 800 12px var(--fonte); position: relative; }
+.abas .aba { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 9px; background: linear-gradient(180deg, var(--breu-3), var(--breu-2)); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); box-shadow: inset 0 -3px 0 rgb(238 138 44 / .55); }
+.abas .aba small { font: 600 9px var(--fonte); color: var(--creme-3); font-style: normal; }
+.abas button[aria-selected="true"] { color: var(--breu); filter: drop-shadow(0 4px 10px rgb(238 138 44 / .35)); }
+.abas button[aria-selected="true"] .aba { background: linear-gradient(135deg, #f7b26b, var(--laranja)); box-shadow: none; }
+.abas button[aria-selected="true"] .aba small { color: rgb(23 17 12 / .7); }
+.bolinha { position: absolute; top: -4px; right: 6px; background: var(--vermelho); color: #fff; border-radius: 999px; min-width: 17px; height: 17px; display: grid; place-items: center; font: 800 9.5px var(--fonte); font-style: normal; padding: 0 4px; z-index: 2; }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { background: var(--breu-2); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 5px 10px; font: 600 11.5px var(--fonte); cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--laranja); color: var(--creme); background: color-mix(in srgb, var(--laranja) 14%, var(--breu-2)); }
+.chips button.ex[aria-pressed="true"] { border-color: var(--ouro); background: color-mix(in srgb, var(--ouro) 14%, var(--breu-2)); }
+.bt { border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); border-radius: 10px; padding: 8px 12px; font: italic 800 12.5px var(--fonte); cursor: pointer; }
+.bt.laranja { background: var(--laranja); border-color: var(--laranja); color: var(--breu); }
+.linha-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rot { font: 800 10px var(--fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--creme-3); display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+.rot::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+.dica { font-size: 11px; color: var(--creme-3); }
+
+/* lobbies */
+.lobbies { display: grid; gap: 8px; }
+.lob { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); }
+.lob.ex { border-color: rgb(233 185 73 / .55); background: linear-gradient(90deg, color-mix(in srgb, var(--ouro) 10%, var(--breu-2)), var(--breu-2) 60%); }
+.lob.trancado { opacity: .75; }
+.hora { text-align: center; display: grid; line-height: 1.05; }
+.hora b { font: italic 900 17px var(--fonte); }
+.hora small { font: 700 10px var(--fonte); color: var(--laranja); text-transform: uppercase; }
+.info { min-width: 0; display: grid; gap: 3px; }
+.info b { font: 700 13.5px var(--fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; font-size: 11px; color: var(--creme-3); align-items: center; }
+.tag { border: 1px solid var(--linha); border-radius: 5px; padding: 0 5px; font: 700 10px var(--fonte); color: var(--creme-2); }
+.tag.comp { color: var(--laranja); border-color: color-mix(in srgb, var(--laranja) 45%, var(--linha)); }
+.tag.ex { color: var(--ouro); border-color: rgb(233 185 73 / .6); }
+.vagas { font: 700 11px var(--fonte); color: var(--creme-2); text-align: right; }
+.cadeado { font-size: 11px; color: var(--ouro); text-align: right; max-width: 82px; line-height: 1.25; }
+
+/* membros */
+.busca { display: flex; align-items: center; gap: 8px; background: var(--breu-2); border: 1px solid var(--linha); border-radius: 10px; padding: 0 10px; }
+.busca input { flex: 1; min-width: 0; background: none; border: 0; color: var(--creme); font: 600 13px var(--fonte); padding: 9px 0; outline: none; }
+.membros { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--breu-2); }
+.mem { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; }
+.mem + .mem { border-top: 1px solid var(--linha); }
+.av { width: 34px; height: 34px; border-radius: 50%; background: var(--breu-3); display: grid; place-items: center; font: italic 800 11px var(--fonte); color: var(--creme-2); border: 2px solid var(--b, var(--linha)); }
+.mem b { font: 700 13px var(--fonte); display: block; }
+.mem small { font-size: 11px; color: var(--creme-3); }
+.mem small.vence { color: var(--amarelo); }
+.mais { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--linha); background: var(--breu-3); color: var(--creme); cursor: pointer; font-size: 15px; }
+.menu { grid-column: 1 / -1; display: grid; gap: 6px; padding: 8px 0 2px; }
+.menu .linha { display: flex; gap: 6px; flex-wrap: wrap; }
+.menu .bt { font-size: 11.5px; padding: 6px 10px; }
+.menu .bt.ouro { border-color: var(--ouro); color: var(--ouro); }
+.menu .bt.perigo { border-color: rgb(224 69 43 / .55); color: #ff8a73; }
+.validade { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--creme-2); }
+.validade button { background: var(--breu); border: 1px solid var(--linha); color: var(--creme-2); border-radius: 999px; padding: 4px 9px; font: 600 11px var(--fonte); cursor: pointer; }
+.validade button[aria-pressed="true"] { border-color: var(--ouro); color: var(--creme); }
+
+/* gestão */
+.alerta { border: 1px solid rgb(242 194 48 / .55); background: color-mix(in srgb, var(--amarelo) 8%, var(--breu-2)); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+.alerta b { font: 700 13px var(--fonte); }
+.alerta .lin { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; font-size: 12.5px; }
+.alerta .lin small { color: var(--amarelo); font-size: 11px; display: block; }
+.caixa { border: 1px solid var(--linha); border-radius: 12px; background: var(--breu-2); padding: 10px 12px; display: grid; gap: 8px; }
+.caixa .form { display: flex; gap: 6px; }
+.caixa input { flex: 1; min-width: 0; background: var(--breu); border: 1px solid var(--linha); border-radius: 8px; color: var(--creme); font: 600 13px var(--fonte); padding: 8px 10px; }
+.cod { font: 600 11.5px ui-monospace, monospace; color: var(--creme-2); background: var(--breu); border: 1px dashed var(--linha); border-radius: 8px; padding: 7px 9px; overflow-wrap: anywhere; }
+.pedido { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 8px; align-items: center; }
+.opcoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.opcoes label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--breu-2); }
+.opcoes input { accent-color: var(--laranja); width: 18px; height: 18px; }
+.folha { border: 1px solid var(--linha); border-radius: 14px; background: var(--breu-2); padding: 12px; display: grid; gap: 8px; }
+.folha h3 { margin: 0; font: italic 800 15px var(--fonte); }
+.nota { max-width: 400px; margin: 14px auto 0; font-size: 12px; color: var(--creme-3); line-height: 1.5; }
+</style>
+
+<div class="painel"><span>Ver como:</span>
+  <span class="seg" id="seg"><button type="button" data-p="lider" aria-pressed="true">Líder</button><button type="button" data-p="apo">Apoiador</button><button type="button" data-p="pil">Piloto</button><button type="button" data-p="fora">De fora</button></span>
+</div>
+<div class="celular"><div class="tela" id="tela"></div></div>
+<p class="nota">Esboço com dados de exemplo da seção 60 (piloto apoiador e lobby exclusivo). Troque o "Ver como" e toque num lobby com cadeado (como Piloto ou De fora) para ver o botão de entrar no paddock ou de virar apoiador. Como Líder, o "⋯" de um membro marca ou tira apoiador.</p>
+
+<script>
+const LOBBIES = [
+  { hora: '21:00', dia: 'Hoje', nome: 'Treino da semana', ex: false, tipo: 'Amistosa', pista: 'Interlagos', vagas: '9/16' },
+  { hora: '22:00', dia: 'Hoje', nome: 'Liga dos apoiadores · Gr.3', ex: true, tipo: 'Competitiva', pista: 'Suzuka', vagas: '7/16' },
+  { hora: '20:30', dia: 'Sáb', nome: 'Endurance dos membros', ex: true, tipo: 'Amistosa', pista: 'Spa', vagas: '4/12' },
+  { hora: '21:00', dia: 'Dom', nome: 'Gr.4 de domingo', ex: false, tipo: 'Competitiva', pista: 'Monza', vagas: '12/16' },
+];
+const MEMBROS = [
+  { n: 'vitorsoodre', c: 'lider', txt: 'Líder do paddock' },
+  { n: 'CarlosBraga', c: 'mod', txt: 'Moderador · cria lobbies, convida, pedidos' },
+  { n: 'Ren_Live', c: 'apo', txt: 'Apoiador desde 12/10' },
+  { n: 'FW_Speedkid', c: 'apo', txt: 'Apoiador desde 15/10' },
+  { n: 'bia_nogueira', c: 'apo', txt: 'Apoiador desde 18/10' },
+  { n: 'Ry_Vuelta', c: 'pil', txt: 'Piloto · entrou em 08/10' },
+  { n: 'Play_Fastt', c: 'pil', txt: 'Piloto · entrou em 11/10' },
+  { n: 'dasilva812', c: 'pil', txt: 'Piloto · entrou em 15/10' },
+];
+const NOMES = { lider: 'Líder', mod: 'Moderador', apo: 'Apoiador', pil: 'Piloto' };
+const BORDA = { lider: 'var(--laranja)', mod: 'var(--roxo)', apo: 'var(--ouro)', pil: 'var(--linha)' };
+
+let papel = 'lider', aba = 'lobbies', filtroLob = 'todos', filtroMem = 'todos', menu = null, sino = false, aberto = null;
+const gestor = () => papel === 'lider';
+const ini = n => n.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+
+function lobbies() {
+  const fora = papel === 'fora', pode = papel === 'lider' || papel === 'apo';
+  const vis = LOBBIES.filter(l => filtroLob === 'todos' || (filtroLob === 'ex') === l.ex);
+  return `<div class="linha-topo"><div class="chips">${[['todos', 'Todos'], ['pad', 'Paddock'], ['ex', '🔒 Exclusivos']].map(([k, n]) => `<button type="button" class="${k === 'ex' ? 'ex' : ''}" data-fl="${k}" aria-pressed="${filtroLob === k}">${n}</button>`).join('')}</div>
+    ${fora ? '' : '<button type="button" class="bt laranja">+ Criar lobby</button>'}</div>
+    ${gestor() ? '<span class="dica">Só você cria o lobby Exclusivo (para apoiadores). Os membros Plus e Elite criam lobbies do paddock pelo plano deles.</span>' : fora ? '' : '<span class="dica">Você cria lobbies do paddock pelo seu plano (Plus: competitiva 2 por semana; Elite: sem limite).</span>'}
+    <div class="lobbies">${vis.map(l => {
+      const trancado = fora || (l.ex && !pode);
+      return `<a href="#" data-lob="${LOBBIES.indexOf(l)}" class="lob ${l.ex ? 'ex' : ''} ${trancado ? 'trancado' : ''}"><span class="hora"><b>${l.hora}</b><small>${l.dia}</small></span>
+        <span class="info"><b>${l.nome}</b><span class="tags">${l.ex ? '<span class="tag ex">🔒 Exclusivo</span>' : ''}<span class="tag ${l.tipo === 'Competitiva' ? 'comp' : ''}">${l.tipo}</span><span>${l.pista}</span></span></span>
+        ${trancado ? `<span class="cadeado">${fora ? 'Só membros do paddock' : 'Só para apoiadores'}</span>` : `<span class="vagas">${l.vagas}</span>`}</a>
+        ${aberto === LOBBIES.indexOf(l) && trancado ? `<div class="folha">${fora
+          ? '<h3>Lobby do paddock DOVITU</h3><span class="dica">Para correr, você precisa ser membro do paddock. Ele é aberto: é só entrar.</span><button type="button" class="bt laranja">Entrar no paddock</button>'
+          : '<h3>🔒 Exclusivo para apoiadores</h3><span class="dica">Para correr, torne-se apoiador do canal. Depois de apoiar, o líder marca você como apoiador.</span><span class="bt laranja" style="text-align:center">Torne-se apoiador do canal ↗</span>'}</div>` : ''}`; }).join('')}</div>
+    <span class="dica">Todos da plataforma veem todos os lobbies; para correr, é preciso ser membro (e apoiador, nos exclusivos).</span>`;
+}
+
+function membros() {
+  const vis = MEMBROS.filter(m => filtroMem === 'todos' || m.c === filtroMem || (filtroMem === 'mod' && m.c === 'lider'));
+  const conta = c => MEMBROS.filter(m => m.c === c).length;
+  return `<div class="busca"><input type="search" placeholder="Buscar membro pelo ID da PSN" aria-label="Buscar membro"></div>
+    <div class="chips">${[['todos', `Todos · ${MEMBROS.length}`], ['mod', `Moderação · ${conta('mod') + 1}`], ['apo', `Apoiadores · ${conta('apo')}`], ['pil', `Pilotos · ${conta('pil')}`]].map(([k, n]) => `<button type="button" class="${k === 'apo' ? 'ex' : ''}" data-fm="${k}" aria-pressed="${filtroMem === k}">${n}</button>`).join('')}</div>
+    <ul class="membros">${vis.map((m, i) => `<li class="mem"><span class="av" style="--b:${BORDA[m.c]}">${ini(m.n)}</span>
+      <span><b>${m.n} <span class="cat ${m.c}" style="padding:0 6px;font-size:9.5px;vertical-align:1px">${NOMES[m.c]}</span></b><small class="${m.vence ? 'vence' : ''}">${m.txt}</small></span>
+      ${gestor() && m.c !== 'lider' ? `<button type="button" class="mais" data-menu="${i}" aria-label="Ações de ${m.n}">⋯</button>` : '<span></span>'}
+      ${menu === i ? menuMembro(m) : ''}</li>`).join('')}</ul>
+    <span class="dica">${MEMBROS.length} membros (sem limite) · ${conta('apo')} de 32 apoiadores (o limite vem do plano do líder: 32 no Líder, 64 no Líder Plus).</span>`;
+}
+function menuMembro(m) {
+  if (m.c === 'pil') return `<div class="menu"><div class="linha"><button type="button" class="bt ouro">★ Tornar apoiador</button><button type="button" class="bt">Tornar moderador</button><button type="button" class="bt perigo">Remover do paddock</button></div><span class="dica">Remover tira ele de todos os lobbies do paddock que ainda não começaram.</span></div>`;
+  if (m.c === 'apo') return `<div class="menu"><div class="linha"><button type="button" class="bt">Tirar de apoiador</button><button type="button" class="bt">Tornar moderador</button><button type="button" class="bt perigo">Remover do paddock</button></div><span class="dica">Ao tirar de apoiador, ele sai na hora dos lobbies exclusivos que não começaram (a vaga vai para a fila) e é avisado.</span></div>`;
+  return `<div class="menu"><div class="linha"><button type="button" class="bt">Permissões</button><button type="button" class="bt">Deixar de ser moderador</button></div></div>`;
+}
+
+function gestao() {
+  return `<div class="caixa"><b style="font-size:13px">Entrada: Aberto</b><span class="dica">Qualquer piloto entra tocando em "Entrar no paddock". Troque em Personalizar (Só convite, Aceita pedidos ou Aberto).</span></div>
+    <div class="rot">Pedidos de entrada · 2</div>
+    <div class="caixa">${['Mk_Turbo', 'Leo_Apex'].map(n => `<div class="pedido"><span class="av">${ini(n)}</span><span><b style="font-size:13px">${n}</b><small class="dica" style="display:block">pediu há 2 h</small></span><button type="button" class="bt laranja" style="padding:6px 10px;font-size:11.5px">Aceitar</button><button type="button" class="bt" style="padding:6px 10px;font-size:11.5px">Recusar</button></div>`).join('')}</div>
+    <div class="rot">Convidar</div>
+    <div class="caixa"><div class="form"><input placeholder="ID da PSN do piloto" aria-label="ID da PSN"><button type="button" class="bt">Convidar</button></div>
+      <span class="dica">Ou mande o link (quem abrir, já logado, entra direto):</span><span class="cod">racingignition.com.br/convite/8f2k…</span>
+      <div style="display:flex;gap:6px"><button type="button" class="bt">Copiar link</button><button type="button" class="bt" style="font-style:normal;font-weight:600">Gerar novo</button></div></div>
+    <a href="#" class="caixa" style="grid-template-columns:1fr auto;align-items:center"><span><b style="font-size:13px">Personalizar paddock</b><small class="dica" style="display:block">Banner, cor, nome, entrada, links, link para virar apoiador e moderadores</small></span><span>›</span></a>`;
+}
+
+function desenhar() {
+  const fora = papel === 'fora';
+  const abas = [['lobbies', 'Lobbies', '4 · 2 🔒'], ['campeonato', 'Campeonato', 'etapa 3 de 6'], ['membros', 'Membros', '8 · 3 apoiadores'], ...(gestor() ? [['gestao', 'Gestão', '2 pedidos']] : [])];
+  if (!abas.some(([k]) => k === aba)) aba = 'lobbies';
+  const catEu = { lider: '<span class="cat lider">Líder</span>', apo: '<span class="cat apo">★ Apoiador</span>', pil: '<span class="cat pil">Piloto</span>', fora: '<span class="cat fora">Você não é membro</span>' }[papel];
+  document.getElementById('tela').innerHTML = `
+    <div class="cab"><div class="banner"></div>
+      <div class="id"><span class="escudo">VITU</span><div><h1>DOVITU</h1><span class="meta">8 membros · 41 lobbies realizados</span></div>
+        ${fora ? '<button type="button" class="bt laranja">Entrar no paddock</button>' : `<button type="button" class="sino" data-sino aria-label="Minhas opções do paddock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button>`}</div>
+      <div class="eu">${catEu}${papel === 'pil' ? '<span>Os lobbies com 🔒 são dos apoiadores.</span>' : ''}</div></div>
+    ${sino && !fora ? `<div class="pad"><div class="folha"><h3>Minhas opções do paddock</h3><ul class="opcoes"><li><label>Avisar lobby novo <input type="checkbox" checked></label></li><li><label>Avisar recado novo <input type="checkbox" checked></label></li></ul><button type="button" class="bt" data-sino>Fechar</button></div></div>` : ''}
+    ${fora ? '' : '<div class="pad"><div class="recado"><small>📌 Recado</small>Liga dos apoiadores começa quinta. Confirmem até 21h!</div></div>'}
+    <div class="pad"><div class="abas" role="tablist">${abas.map(([k, n, s]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${aba === k}">${k === 'gestao' ? '<span class="bolinha">3</span>' : ''}<span class="aba">${n}<small>${s}</small></span></button>`).join('')}</div></div>
+    <div class="pad" style="display:grid;gap:10px">${aba === 'lobbies' ? lobbies() : aba === 'membros' ? membros() : aba === 'gestao' ? gestao() : '<div class="caixa"><b style="font-size:13px">Copa DOVITU · etapa 3 de 6</b><span class="dica">Classificação, etapas e inscrição, como hoje.</span></div>'}</div>`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.tagName === 'A') { e.preventDefault(); if (t.dataset.lob === undefined) return; }
+  if (t.dataset.p) { papel = t.dataset.p; menu = null; sino = false; document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+  else if (t.dataset.aba) { aba = t.dataset.aba; menu = null; }
+  else if (t.dataset.fl) filtroLob = t.dataset.fl;
+  else if (t.dataset.fm) { filtroMem = t.dataset.fm; menu = null; }
+  else if (t.dataset.menu !== undefined) { const i = +t.dataset.menu; menu = menu === i ? null : i; }
+  else if (t.dataset.lob !== undefined) { const i = +t.dataset.lob; aberto = aberto === i ? null : i; }
+  else if ('sino' in t.dataset) sino = !sino;
+  else return;
+  desenhar();
+});
+desenhar();
+</script>

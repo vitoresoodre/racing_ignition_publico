@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início · banners · esboço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Esboço: como organizar os banners da tela Início (Painel.tsx). Hoje x três modelos. Dia de exemplo: 28/11,
+   etapa da Copa GOJIRA, exposição das pinturas aberta, Discord fixo e o piloto com corrida hoje. */
+:root {
+  --breu: #17110c; --breu-2: #201710; --breu-3: #2c2017; --linha: #3a2b1f;
+  --creme: #f6eee3; --creme-2: #c2b3a1; --creme-3: #8f7f6d;
+  --laranja: #ee8a2c; --amarelo: #f2c230; --verde: #6fbf73; --vermelho: #e0452b; --roxo: #a57cff;
+  --gojira: #39d98a; --discord: #5865f2; --twitch: #9146ff;
+  --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --texto: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f0b08; color: var(--creme); font-family: var(--texto); font-size: 14px; padding: 28px 16px 56px; }
+.cab, .bloco { max-width: 1400px; margin: 0 auto; }
+.cab { display: grid; gap: 8px; margin-bottom: 30px; }
+.cab h1 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 2.2rem; line-height: 1; }
+.cab h1 b { color: var(--laranja); }
+.cab p { margin: 0; color: var(--creme-2); max-width: 75ch; line-height: 1.5; }
+.telas { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.tela { display: grid; gap: 10px; min-width: 0; }
+.tela > h3 { margin: 0; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); font-weight: 800; }
+.tela > h3 b { color: var(--laranja); }
+.tela > h3 .rec { background: var(--laranja); color: var(--breu); padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+.nota { font-size: .8rem; color: var(--creme-3); line-height: 1.45; margin: 0; padding-left: 1.1rem; }
+.nota li { margin-bottom: 4px; }
+.nota b { color: var(--creme-2); }
+
+.cel { background: var(--breu); border: 1px solid var(--linha); border-radius: 26px; padding: 16px 12px 18px; display: grid; gap: 10px; min-width: 0;
+  box-shadow: 0 20px 40px rgb(0 0 0 / .4); align-content: start; height: 640px; overflow: hidden; position: relative; }
+.cel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, var(--breu)); pointer-events: none; }
+.dobra { position: absolute; left: 0; right: 0; top: 560px; border-top: 1px dashed color-mix(in srgb, var(--vermelho) 60%, transparent); z-index: 2; }
+.dobra span { position: absolute; right: 8px; top: -9px; font-size: .58rem; font-weight: 800; letter-spacing: .1em; color: var(--vermelho); background: var(--breu); padding: 0 4px; }
+
+/* cabeçalho */
+.ola { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; }
+.ola .foto { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #5a4030, #2c2017); border: 2px solid var(--laranja); }
+.ola p { margin: 0; font-size: .8rem; color: var(--creme-2); }
+.ola .pi { font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.4rem; line-height: 1; }
+.ola .pi small { font-family: var(--texto); font-style: normal; font-size: .6rem; color: var(--creme-3); margin-left: 3px; }
+.ola .pos { text-align: center; border: 1px solid var(--linha); border-radius: 10px; padding: 4px 8px; }
+.ola .pos b { display: block; font-family: var(--titulo); font-style: italic; font-size: 1.2rem; line-height: 1; }
+.ola .pos small { font-size: .56rem; color: var(--creme-3); }
+
+/* banners de hoje */
+.b { border-radius: 14px; overflow: hidden; display: grid; min-width: 0; }
+.b-gojira { grid-template-columns: 92px 1fr; background: linear-gradient(110deg, #0c2a1b, #13261b 60%, var(--breu-2)); border: 1px solid color-mix(in srgb, var(--gojira) 40%, var(--linha)); }
+.b-gojira .img { background: radial-gradient(circle at 40% 50%, #2fbf74 0 18%, transparent 19%), radial-gradient(circle at 70% 55%, #e0452b 0 14%, transparent 15%), linear-gradient(160deg, #0b3a24, #061a10); }
+.b-gojira .tx { padding: 9px 10px; display: grid; gap: 3px; }
+.selo { justify-self: start; font-size: .54rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: var(--gojira); color: #04130b; }
+.b b { font-size: .86rem; }
+.b small { font-size: .68rem; color: var(--creme-2); }
+.btw { justify-self: start; margin-top: 3px; font-size: .66rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--twitch); color: #fff; }
+.b-expo { grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; background: var(--breu-2); border: 1px solid var(--linha); }
+.b-expo .ic { width: 44px; height: 44px; border-radius: 10px; background: conic-gradient(from 30deg, var(--laranja), var(--roxo), var(--gojira), var(--laranja)); }
+.b-expo .tx { display: grid; gap: 2px; min-width: 0; }
+.b-expo .ac { font-size: .72rem; font-weight: 800; color: var(--breu); background: var(--laranja); border-radius: 8px; padding: 6px 10px; }
+.b-disc { grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px; background: linear-gradient(110deg, color-mix(in srgb, var(--discord) 35%, var(--breu-2)), var(--breu-2)); border: 1px solid color-mix(in srgb, var(--discord) 45%, var(--linha)); }
+.disc-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: grid; place-items: center; font-weight: 900; color: #fff; font-size: .9rem; }
+.b-disc .tx { display: grid; gap: 2px; min-width: 0; }
+.b-disc .ac { font-size: .72rem; font-weight: 800; color: #fff; background: var(--discord); border-radius: 8px; padding: 6px 10px; }
+
+/* agora */
+.agora { border-radius: 14px; padding: 10px 12px; background: linear-gradient(120deg, color-mix(in srgb, var(--laranja) 26%, var(--breu-2)), var(--breu-2) 75%); border: 1px solid color-mix(in srgb, var(--laranja) 55%, var(--linha)); display: grid; gap: 3px; }
+.agora .k { font-size: .56rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--laranja); }
+.agora b { font-size: .92rem; }
+.agora small { font-size: .7rem; color: var(--creme-2); }
+.agora .acao { justify-self: start; margin-top: 4px; font-size: .72rem; font-weight: 800; background: var(--laranja); color: var(--breu); border-radius: 8px; padding: 6px 10px; }
+
+/* organizar e listas */
+.h2 { margin: 6px 0 0; font-size: .6rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--creme-3); }
+.rapidas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rap { border: 1px solid var(--linha); border-radius: 12px; padding: 10px; background: var(--breu-2); display: grid; gap: 2px; }
+.rap.p { background: var(--laranja); color: var(--breu); border-color: var(--laranja); }
+.rap b { font-size: .8rem; }
+.rap small { font-size: .64rem; opacity: .75; }
+.lista { border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; }
+.it { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 9px 10px; border-top: 1px solid var(--linha); font-size: .8rem; }
+.it:first-child { border-top: 0; }
+.it i { width: 26px; height: 26px; border-radius: 8px; background: var(--breu-3); }
+.it i.dc { background: var(--discord); }
+.it small { display: block; font-size: .64rem; color: var(--creme-3); }
+.it em { font-style: normal; color: var(--creme-3); }
+
+/* A · carrossel */
+.carrossel { display: grid; gap: 6px; }
+.trilho { display: grid; grid-auto-flow: column; grid-auto-columns: 88%; gap: 8px; overflow: hidden; }
+.trilho .b { position: relative; }
+.fechar { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: rgb(0 0 0 / .45); color: var(--creme-2); font-size: .7rem; display: grid; place-items: center; }
+.pontos { display: flex; justify-content: center; gap: 5px; }
+.pontos i { width: 6px; height: 6px; border-radius: 99px; background: var(--breu-3); }
+.pontos i.on { width: 16px; background: var(--laranja); }
+.b-gojira.alto { grid-template-columns: 1fr; }
+.b-gojira.alto .img { height: 74px; }
+
+/* B · bolinhas tipo stories */
+.bolas { display: flex; gap: 12px; overflow: hidden; padding: 2px 0; }
+.bola { display: grid; justify-items: center; gap: 4px; width: 58px; flex: none; }
+.bola .anel { width: 54px; height: 54px; border-radius: 50%; padding: 2px; background: conic-gradient(var(--laranja), var(--amarelo), var(--laranja)); }
+.bola .anel.visto { background: var(--linha); }
+.bola .anel span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--breu); }
+.bola small { font-size: .58rem; font-weight: 700; color: var(--creme-2); text-align: center; line-height: 1.15; }
+.bola .vivo { font-size: .5rem; font-weight: 900; background: var(--vermelho); color: #fff; padding: 0 4px; border-radius: 3px; margin-top: -12px; position: relative; }
+
+/* C · destaque + "mais" */
+.mais { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px dashed var(--linha); border-radius: 12px; font-size: .74rem; color: var(--creme-2); }
+.mais b { color: var(--laranja); }
+.miniaturas { display: flex; }
+.miniaturas i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--breu); margin-left: -6px; }
+.folha { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--breu-2); border-top: 1px solid var(--linha); border-radius: 20px 20px 0 0; padding: 10px 12px 16px; display: grid; gap: 8px; box-shadow: 0 -20px 40px rgb(0 0 0 / .6); }
+.folha .alca { justify-self: center; width: 36px; height: 4px; border-radius: 99px; background: var(--linha); }
+.folha .h2 { margin: 0; }
+.veu { position: absolute; inset: 0; background: rgb(0 0 0 / .45); z-index: 2; }
+
+.regras { max-width: 1400px; margin: 40px auto 0; border-top: 1px solid var(--linha); padding-top: 20px; display: grid; gap: 10px; }
+.regras h2 { margin: 0; font-family: var(--titulo); font-style: italic; font-weight: 800; font-size: 1.6rem; }
+.regras ol { margin: 0; padding-left: 1.2rem; color: var(--creme-2); line-height: 1.55; max-width: 80ch; }
+.regras b { color: var(--creme); }
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <h1>Início · <b>banners organizados</b></h1>
+  <p>Exemplo de 28/11: dia de etapa da Copa GOJIRA, exposição das pinturas aberta, Discord fixo e o piloto com corrida hoje às 21:00. A linha tracejada vermelha é onde a tela do celular termina sem rolar.</p>
+</header>
+
+<div class="telas bloco">
+
+  <!-- HOJE -->
+  <div class="tela">
+    <h3>Hoje</h3>
+    <div class="cel">
+      <div class="dobra"><span>FIM DA TELA</span></div>
+      <div class="ola"><span class="foto"></span><div><p>Olá, <b>Vitor</b></p><div class="pi">1.412<small>PI</small></div></div><div class="pos"><b>7º</b><small>ranking</small></div></div>
+      <div class="b b-gojira"><div class="img"></div><div class="tx"><span class="selo">Hoje</span><b>Copa GOJIRA · Etapa 3</b><small>Le Mans · Prata 20:00 · Ouro 21:00</small><span class="btw">Live na Twitch às 20:00</span></div></div>
+      <div class="b b-expo"><span class="ic"></span><div class="tx"><b>Pinturas · Copa GOJIRA</b><small>18 pinturas · votação até 05/12</small></div><span class="ac">Votar</span></div>
+      <div class="b b-disc"><span class="disc-ic">D</span><div class="tx"><b>Entre no nosso Discord</b><small>Combine corridas, ache grid…</small></div><span class="ac">Entrar ↗</span></div>
+      <div class="agora"><span class="k">Sua corrida · hoje 21:00</span><b>Copa GOJIRA · Ouro</b><small>Confirmação abre às 20:30</small><span class="acao">Abrir lobby</span></div>
+      <p class="h2">Organizar uma corrida</p>
+      <div class="rapidas"><div class="rap p"><b>Criar lobby</b><small>GT7, F1 ou ACC</small></div><div class="rap"><b>Usar modelo</b><small>3 salvos</small></div></div>
+    </div>
+    <ul class="nota">
+      <li>3 banners antes da sua corrida: ela cai perto do fim da tela.</li>
+      <li>O Discord ocupa espaço todo dia, para sempre.</li>
+    </ul>
+  </div>
+
+  <!-- A · CARROSSEL -->
+  <div class="tela">
+    <h3><b>A · Carrossel</b> <span class="rec">recomendado</span></h3>
+    <div class="cel">
+      <div class="dobra"><span>FIM DA TELA</span></div>
+      <div class="ola"><span class="foto"></span><div><p>Olá, <b>Vitor</b></p><div class="pi">1.412<small>PI</small></div></div><div class="pos"><b>7º</b><small>ranking</small></div></div>
+      <div class="agora"><span class="k">Sua corrida · hoje 21:00</span><b>Copa GOJIRA · Ouro</b><small>Confirmação abre às 20:30</small><span class="acao">Abrir lobby</span></div>
+      <div class="carrossel">
+        <div class="trilho">
+          <div class="b b-gojira"><div class="img"></div><div class="tx"><span class="selo">Hoje</span><b>Copa GOJIRA · Etapa 3</b><small>Le Mans · Prata 20:00 · Ouro 21:00</small><span class="btw">Live na Twitch às 20:00</span></div></div>
+          <div class="b b-expo"><span class="ic"></span><div class="tx"><b>Pinturas</b><small>votação até 05/12</small></div><span class="ac">Votar</span><span class="fechar">✕</span></div>
+        </div>
+        <div class="pontos"><i class="on"></i><i></i></div>
+      </div>
+      <p class="h2">Organizar uma corrida</p>
+      <div class="rapidas"><div class="rap p"><b>Criar lobby</b><small>GT7, F1 ou ACC</small></div><div class="rap"><b>Usar modelo</b><small>3 salvos</small></div></div>
+      <p class="h2">Comunidade</p>
+      <div class="lista"><div class="it"><i class="dc"></i><span>Discord do Racing Ignition<small>Combine corridas e ache grid</small></span><em>↗</em></div></div>
+    </div>
+    <ul class="nota">
+      <li><b>"Agora" primeiro</b>, logo depois do cabeçalho.</li>
+      <li><b>Um espaço só</b> para os banners: um de cada vez, passa com o dedo, pontinhos embaixo. Com um só, sem pontinhos.</li>
+      <li>Ordem: ao vivo / hoje → com prazo → resto. O próximo aparece cortado na beira, para mostrar que tem mais.</li>
+      <li>✕ fecha o banner (fica guardado no aparelho); o evento ao vivo não tem ✕.</li>
+      <li>Discord vira uma linha na lista "Comunidade".</li>
+    </ul>
+  </div>
+
+  <!-- B · STORIES -->
+  <div class="tela">
+    <h3><b>B · Bolinhas (stories)</b></h3>
+    <div class="cel">
+      <div class="dobra"><span>FIM DA TELA</span></div>
+      <div class="ola"><span class="foto"></span><div><p>Olá, <b>Vitor</b></p><div class="pi">1.412<small>PI</small></div></div><div class="pos"><b>7º</b><small>ranking</small></div></div>
+      <div class="bolas">
+        <div class="bola"><span class="anel"><span style="background:linear-gradient(160deg,#0b3a24,#2fbf74)"></span></span><span class="vivo">HOJE</span><small>Copa GOJIRA</small></div>
+        <div class="bola"><span class="anel"><span style="background:conic-gradient(var(--laranja),var(--roxo),var(--gojira),var(--laranja))"></span></span><small>Pinturas</small></div>
+        <div class="bola"><span class="anel visto"><span style="background:var(--discord)"></span></span><small>Discord</small></div>
+        <div class="bola"><span class="anel visto"><span style="background:linear-gradient(135deg,#3a2b1f,#ee8a2c)"></span></span><small>Ranking do turno</small></div>
+      </div>
+      <div class="agora"><span class="k">Sua corrida · hoje 21:00</span><b>Copa GOJIRA · Ouro</b><small>Confirmação abre às 20:30</small><span class="acao">Abrir lobby</span></div>
+      <p class="h2">Organizar uma corrida</p>
+      <div class="rapidas"><div class="rap p"><b>Criar lobby</b><small>GT7, F1 ou ACC</small></div><div class="rap"><b>Usar modelo</b><small>3 salvos</small></div></div>
+      <p class="h2">Correr</p>
+      <div class="lista"><div class="it"><i></i><span>Lobbies<small>12 abertos hoje</small></span><em>›</em></div><div class="it"><i></i><span>Minhas corridas</span><em>›</em></div></div>
+    </div>
+    <ul class="nota">
+      <li>Uma linha fina de bolinhas: cabe 4 a 5 destaques sem empurrar nada.</li>
+      <li>Anel laranja = não visto; cinza = já visto. Toque abre em tela cheia (como as pinturas e a retrospectiva).</li>
+      <li>Mais bonito e "app", mas esconde o conteúdo: horário e botão da Twitch só depois do toque.</li>
+    </ul>
+  </div>
+
+  <!-- C · DESTAQUE + FOLHA -->
+  <div class="tela">
+    <h3><b>C · Um destaque + "mais"</b></h3>
+    <div class="cel">
+      <div class="ola"><span class="foto"></span><div><p>Olá, <b>Vitor</b></p><div class="pi">1.412<small>PI</small></div></div><div class="pos"><b>7º</b><small>ranking</small></div></div>
+      <div class="agora"><span class="k">Sua corrida · hoje 21:00</span><b>Copa GOJIRA · Ouro</b><small>Confirmação abre às 20:30</small><span class="acao">Abrir lobby</span></div>
+      <div class="b b-gojira"><div class="img"></div><div class="tx"><span class="selo">Hoje</span><b>Copa GOJIRA · Etapa 3</b><small>Le Mans · Prata 20:00 · Ouro 21:00</small><span class="btw">Live na Twitch às 20:00</span></div></div>
+      <div class="mais"><span class="miniaturas"><i style="background:var(--roxo)"></i><i style="background:var(--discord)"></i></span><span>Mais <b>2</b> novidades</span><span>›</span></div>
+      <p class="h2">Organizar uma corrida</p>
+      <div class="rapidas"><div class="rap p"><b>Criar lobby</b><small>GT7, F1 ou ACC</small></div><div class="rap"><b>Usar modelo</b><small>3 salvos</small></div></div>
+      <div class="veu"></div>
+      <div class="folha">
+        <span class="alca"></span>
+        <p class="h2">Novidades</p>
+        <div class="b b-expo"><span class="ic"></span><div class="tx"><b>Pinturas · Copa GOJIRA</b><small>votação até 05/12</small></div><span class="ac">Votar</span></div>
+        <div class="b b-disc"><span class="disc-ic">D</span><div class="tx"><b>Discord</b><small>Combine corridas</small></div><span class="ac">Entrar ↗</span></div>
+      </div>
+    </div>
+    <ul class="nota">
+      <li>Só o banner mais importante aparece; o resto fica num "Mais N novidades" que abre uma folha (aberta no esboço).</li>
+      <li>Simples de fazer; o problema é que quase ninguém toca no "mais".</li>
+    </ul>
+  </div>
+</div>
+
+<section class="regras">
+  <h2>Regras que valem para qualquer modelo</h2>
+  <ol>
+    <li><b>Cartão "agora" sempre em cima</b> dos banners (corrida ou lobby que você hospeda hoje).</li>
+    <li><b>Prioridade</b> de cada banner: ao vivo/hoje (1), com prazo (2), permanente (3). Desempate: o que acaba antes.</li>
+    <li><b>Todo banner tem data de fim</b> no código (nada fixo por esquecimento). O VICE CITY, vencido em 19/11, sai do código.</li>
+    <li><b>Discord fora dos banners</b>, como linha da lista (ele já está em todo lobby).</li>
+    <li>Um lugar só no código para os banners (lista com prioridade, início e fim), para o próximo evento entrar sem mexer na tela.</li>
+  </ol>
+</section>
+
+</body>
+</html>
