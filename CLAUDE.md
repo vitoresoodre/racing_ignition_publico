@@ -128,3 +128,8 @@ Plataforma web (mobile-first, PWA) para organizar lobbies de corrida do **Gran T
 ## Identidade visual (provisória)
 
 Laranja `#D9731A` (fundo claro) / `#EE8A2C` (fundo escuro), preto quente `#17110C`, creme `#F6EEE3`. Interface escura. Roxo para volta mais rápida.
+
+## Modelo local (Nemotron)
+
+- **`local`, ver `~/.claude/CLAUDE.md`:** aqui serve para resumir registros de lobby e rascunhar a linha de `docs/versoes.md` ou um aviso de novidade, que o Claude revisa. Nunca para regras do PI, cotas, planos, preço, pagamento, textos legais, segurança, permissões ou leitura de print.
+- **Créditos do Claude acabaram:** rodar `ia-backup` no PowerShell nesta pasta (opencode com o Nemotron). O modelo local faz só tarefa simples e já especificada e não inventa dado.
